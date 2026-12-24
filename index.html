@@ -107,7 +107,7 @@ const spawn=(()=>{let best,d=1e9;for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){co
 const P={x:spawn[0]*T,y:spawn[1]*T,dir:'down',left:false,step:0};
 
 // ---------- Juego ----------
-const keys={},can=document.getElementById('c'),ctx=can.getContext('2d',{alpha:false}),place=document.getElementById('place');
+let keys={},can=document.getElementById('c'),ctx=can.getContext('2d',{alpha:false}),place=document.getElementById('place');
 const wrap=document.getElementById('mapwrap'),mm=document.getElementById('mm');
 addEventListener('keydown',e=>{if(e.code.startsWith('Arrow'))e.preventDefault();keys[e.code]=1;
   if(e.code=='KeyM'&&!e.repeat){const on=wrap.style.display!='flex';wrap.style.display=on?'flex':'none';if(on)drawMap()}});
@@ -172,7 +172,7 @@ requestAnimationFrame(loop);
 'use strict';
 var donde21=null,cerro21=false;addEventListener('keydown',e=>{cerro21=e.code=='Escape'&&typeof panel!='undefined'&&(panel||wrap.style.display=='flex');if(globalThis.tapa21)tapa21(e)},true);
 const ITEMS={lata:{n:'Lata de conserva',w:1,food:30},fruta:{n:'Fruta fresca',w:1,food:18,life:2},pan:{n:'Pan',w:1,food:22,life:2},
- venda:{n:'Venda',w:1,heal:20},botiquin:{n:'Botiquín',w:2,heal:55},palanca:{n:'Palanca',w:3,dmg:28,tool:1},hacha:{n:'Hacha',w:4,dmg:40,tool:1},azada:{n:'Azada',w:3,dmg:22,tool:1},
+ venda:{n:'Venda',w:1,heal:20},botiquin:{n:'Botiquín',w:2,heal:55},palanca:{n:'Palanca',w:3,dmg:28,tool:1},hacha:{n:'Hacha',w:4,dmg:40,tool:1},azada:{n:'Azada',w:3,dmg:22,tool:1},martillo:{n:'Martillo',w:2,dmg:26,tool:1},clavos:{n:'Clavos',w:.05},
  pistola:{n:'Pistola',w:2,gun:1},municion:{n:'Bala',w:0.1},madera:{n:'Leña',w:1},cana:{n:'Caña de pescar',w:2,dmg:8,tool:1},pez:{n:'Pescado fresco',w:1,food:12,life:1},pez_c:{n:'Pescado asado',w:1,food:45,life:3},
  lata_c:{n:'Guiso caliente',w:1,food:48},fruta_c:{n:'Fruta asada',w:1,food:30,life:3},pan_c:{n:'Pan tostado',w:1,food:34,life:3}};
 let MAXW=20;const DAY=660, SAVE='cedeira-refugio';
@@ -873,6 +873,7 @@ function drawZ(z){const x=snap(z.x),y=snap(z.y);R(ctx,'#0004',x-5,y,10,3);ctx.sa
 function drawWeapon(id,x,y,a){ctx.save();ctx.translate(x,y);ctx.rotate(a);if(Math.cos(a)<0)ctx.scale(1,-1);
   const K='#2a1f1c';
   if(id=='hacha'){R(ctx,K,-2,-1,10,3);R(ctx,'#a5713f',-1,0,8,1);R(ctx,K,4,-4,5,5);R(ctx,'#b9c0c4',5,-3,3,3);R(ctx,'#eef2f3',5,-3,3,1)}
+  else if(id=='martillo'){R(ctx,K,-2,-1,9,3);R(ctx,'#a5713f',-1,0,7,1);R(ctx,K,4,-3,5,7);R(ctx,'#8b959b',5,-2,3,5);R(ctx,'#d5dcdf',5,-2,3,1)}
   else if(id=='azada'){R(ctx,K,-2,-1,11,3);R(ctx,'#a5713f',-1,0,9,1);R(ctx,K,6,-1,4,6);R(ctx,'#b9c0c4',7,0,2,4);R(ctx,'#eef2f3',7,0,1,4)}
   else if(id=='palanca'){R(ctx,K,-2,-1,11,3);R(ctx,'#c0392b',-1,0,9,1);R(ctx,K,6,-4,4,4);R(ctx,'#e05a48',7,-3,2,1);R(ctx,'#c0392b',8,-2,1,2)}
   else if(id=='pistola'){R(ctx,K,-1,-2,7,3);R(ctx,'#7b828a',0,-1,5,1);R(ctx,K,-1,0,3,3);R(ctx,'#3b3f45',0,1,1,1)}
@@ -1068,7 +1069,7 @@ const enter0=enter;enter=d=>{enter0(d);const casa=d.id==world.refugio;
   else if(night()&&d.kind!='casona'){const n=Math.min(5,1+Math.round(presion()/2+Math.random()));let q=0;for(let k=0;k<40&&q<n;k++){const x=(2+Math.random()*(room.w-4))*T,y=(2.6+Math.random()*(room.h-6))*T;if(!blocked(x,y)&&Math.hypot(x-P.x,y-P.y)>45){zombies.push(zed(x,y));q++}}if(n)aviso('Se oyen pasos aquí dentro...','#e0563f')}};
 let nHuerto=()=>world.refugio==null?[]:(world.huertos[world.refugio]||[]);
 const lista=p=>p&&p.g>=CULT[p.s].dias,semillas=()=>Object.keys(CULT).filter(count);
-const deCasa=()=>world.refugio==null?[]:Object.keys(world.opened).filter(k=>k.startsWith(world.refugio+':')).flatMap(k=>world.opened[k].map(it=>({k,it})));
+let deCasa=()=>world.refugio==null?[]:Object.keys(world.opened).filter(k=>k.startsWith(world.refugio+':')).flatMap(k=>world.opened[k].map(it=>({k,it})));
 
 // ---------- Interacción contextual ----------
 const target0=target;target=()=>{const t=target0();if(!esCasa())return t;const px=P.x/T,py=P.y/T;let b=null,best=1.55;
@@ -1255,7 +1256,7 @@ for(const [k,v] of Object.entries({mej:{},luzOn:0,luzGas:0,evento:null,prox:null
 const HAB=['cocina','cultivo','saqueo','sigilo','combate'],NIV=[12,30,55,90,140],NHAB={cocina:'Cocina',cultivo:'Cultivo',saqueo:'Saqueo',sigilo:'Sigilo',combate:'Combate'};
 const jug=world.player||{};let hab=Object.assign({cocina:0,cultivo:0,saqueo:0,sigilo:0,combate:0},jug.hab),herido=jug.herido||0,mochila=jug.mochila||0,cantim=jug.cantim||0;MAXW=mochila?27:20;if(cantim)ITEMS.agua.w=1;
 const nh=k=>NIV.filter(n=>hab[k]>=n).length;
-function xp(k,n){const a=nh(k);hab[k]+=n;if(nh(k)>a){premio(`${NHAB[k]} sube a nivel ${nh(k)}`);aviso(`${NHAB[k]} ${nh(k)}: ${{cocina:'los platos alimentan más',cultivo:'riegas y cosechas mejor',saqueo:'registras antes y encuentras más',sigilo:'haces menos ruido',combate:'pegas más fuerte y te cansas menos'}[k]}`,'#9fdc7a')}}
+function xp(k,n){const a=nh(k);hab[k]+=n;if(nh(k)>a){premio(`${NHAB[k]} sube a nivel ${nh(k)}`);aviso(`${NHAB[k]} ${nh(k)}: ${{cocina:'los platos alimentan más',cultivo:'riegas y cosechas mejor',saqueo:'registras antes y encuentras más',sigilo:'haces menos ruido',combate:'pegas más fuerte y te cansas menos',construccion:'mira el Manual, puede haber cosas nuevas'}[k]}`,'#9fdc7a')}}
 const est0=()=>({botin:0,elim:0,evit:0,golpes:0,mej:[],cos:0,lejos:0});if(!world.est)world.est=est0();
 save=()=>{try{world.player=dead?null:{hp,food,sed,energia,inv,weapon,born,hab,herido,mochila,cantim,x:room?outside.x:P.x,y:room?outside.y:P.y};localStorage.setItem(SAVE,JSON.stringify(world))}catch(e){}};
 
@@ -1414,7 +1415,7 @@ const parte=()=>world.prox.d==diaAbs()+1?`Radio: para mañana, ${NEV[world.prox.
 sucesos=(c,tipo)=>{const id=world.refugio,casa=tipo=='casa';if(id!=null)for(const k in world.bidon)world.bidon[k]=Math.min(EQ.bidonBase+EQ.bidonMas*nivel('bidon',k),world.bidon[k]+EQ.gota+nivel('bidon',k));
   if(world.luzOn&&--world.luzGas<=0){world.luzOn=0;c.push('La luz se ha quedado sin combustible.')}
   // asalto nocturno: lo frenan las barricadas
-  if(casa&&dia()>2){const m=mejDe(id),p=.16+presion()*.16+(world.luzOn?.1:0);if(Math.random()<p){const g=14+presion()*11;if(m.hp>0){m.hp=Math.max(0,m.hp-g);c.push(m.hp?`Asalto de madrugada: las barricadas aguantan (${Math.round(m.hp)}/${barrMax()}).`:'Asalto de madrugada: las barricadas han caído. Repáralas.')}
+  if(casa&&dia()>2){const m=mejDe(id),p=.16+presion()*.16+(world.luzOn?.1:0);if(Math.random()<p&&!asalto36(c,14+presion()*11)){const g=14+presion()*11;if(m.hp>0){m.hp=Math.max(0,m.hp-g);c.push(m.hp?`Asalto de madrugada: las barricadas aguantan (${Math.round(m.hp)}/${barrMax()}).`:'Asalto de madrugada: las barricadas han caído. Repáralas.')}
     else{energia=Math.max(35,energia-18);const l=deCasa().filter(o=>ITEMS[o.it.id].food||o.it.id=='agua'),n=Math.min(l.length,1+presion()/2|0);for(let i=0;i<n;i++){const q=l.splice(Math.random()*l.length|0,1)[0],b=world.opened[q.k];b.splice(b.indexOf(q.it),1)}c.push(`Han forzado la puerta: duermes mal${n?` y pierdes ${n} cosa${n>1?'s':''} de la despensa`:''}. Unas barricadas ayudarían.`)}}}
   if(casa&&herido&&Math.random()<.35){herido=0;c.push('La herida ha cerrado durante la noche.')}
   if(diaAbs()>=world.prox.d)sucede(c)};
@@ -1436,7 +1437,7 @@ generaObjetivos=()=>{const l=[],add=(u,t,n,tx,id)=>l.push({u,t,n,p:0,tx,id}),h=n
   l.sort((a,b)=>b.u-a.u);const s=[];if(world.refugio==null)s.push(...l.slice(0,3));else{if(l[0])s.push(l[0]);const ev=e&&e.dia==diaAbs()&&e.id!=null?{t:'evento',n:1,p:0,id:e.id,tx:e.t=='alarma'?'Opcional: asalta el edificio con alarma':'Opcional: busca el alijo marcado'}:null,m=objMej();if(m&&!(ev&&l[1]&&l[1].u>85))s.push(m);if(ev)s.push(ev);else if(l[1]&&(l[1].u>85||!m))s.push(l[1]);s.splice(3);s.push(objVolver())}world.objetivos={dia:diaAbs(),l:s}};
 const logra1=logra;logra=(t,n)=>{logra1(t,n);if(t=='refugio'&&world.objetivos.l.length<4&&world.objetivos.l.every(o=>o.t!='mejora')){const m=objMej();if(m)world.objetivos.l.push(m)}};
 // nada de GPS: zona, rumbo y distancia a ojo. Solo tu refugio lleva metros exactos
-const rumbo1=rumbo;rumbo=(id,si)=>{if(si)return rumbo1(id,si);if(id==null||id==world.refugio||room&&room.d.id==id)return room&&room.d.id==id&&id!=world.refugio?' · aquí':'';const d=doors.find(d=>d.id==id);if(!d)return'';const o=room?outside:P,e=Math.hypot(d.x*T-o.x,d.y*T-o.y)/T*1.5,z=zonaDe(d),n={super:'el Eroski',farmacia:'una farmacia',cole:'el colegio',poli:'el polideportivo',pan:'el Arribi',cuartel:'el cuartel',taller:'un garaje',nave:'una nave junto al agua',casona:'vuestra calle'}[d.kind]||'casas';
+const rumbo1=rumbo;rumbo=(id,si)=>{if(si)return rumbo1(id,si);if(id==null||id==world.refugio||room&&room.d.id==id)return room&&room.d.id==id&&id!=world.refugio?' · aquí':'';const d=doors.find(d=>d.id==id);if(!d)return'';const o=room?outside:P,e=Math.hypot(d.x*T-o.x,d.y*T-o.y)/T*1.5,z=zonaDe(d),n={super:d.n37?'un supermercado':'el Eroski',bar:'un bar',ultra:'un ultramarinos',ferre:'una ferretería',oficina:'unas oficinas',piso:'un edificio de pisos',farmacia:'una farmacia',cole:'el colegio',poli:'el polideportivo',pan:'el Arribi',cuartel:'el cuartel',taller:'un garaje',nave:'una nave junto al agua',casona:'vuestra calle'}[d.kind]||'casas';
   return` <span class="d">${e<45?'por aquí cerca':`${n}${z&&!/super|cole|poli|pan|cuartel|casona/.test(d.kind)?', '+z:''} ${FL[Math.round(Math.atan2(d.y*T-o.y,d.x*T-o.x)/Math.PI*4+8)%8]} ${e<130?'cerca':e<280?'a media distancia':'lejos'}`}</span>`};
 
 // ---------- Resumen de la noche y la mañana ----------
@@ -1449,7 +1450,7 @@ const renace1=renace;renace=()=>{hab={cocina:0,cultivo:0,saqueo:0,sigilo:0,comba
 
 // ---------- Pantalla ----------
 const hudExtra=()=>`<div>Ruido&nbsp;&nbsp; <i><b style="width:${Math.round(ruido/5)*5}%;background:${ruido>55?'#e0402f':ruido>28?'#d9a441':'#8f9aa6'}"></b></i>${agachado?' ▼':''}</div><div>Peso ${weight().toFixed(1)}/${MAXW}${carga()>.95?' · muy cargado':carga()>.75?' · cargado':''}</div>${herido?'<div style="color:#ff8a76">✚ Herido: usa una venda (5)</div>':''}${hoyEv()&&world.evento.t!='averia'?`<div style="color:#8fd3ff">${{lluvia:'Lluvia',horda:'Horda en la zona marcada',alarma:'Edificio con alarma',alijo:'Alijo marcado',tranquila:'Día en calma'}[world.evento.t]}</div>`:''}`;
-const lamparas=()=>{const d=world.luzOn&&nivel('luz')&&doors.find(d=>d.id==world.refugio);return d?[[(d.x+.5)*T,(d.y+1)*T,190,1]]:[]};
+let lamparas=()=>{const d=world.luzOn&&nivel('luz')&&doors.find(d=>d.id==world.refugio);return d?[[(d.x+.5)*T,(d.y+1)*T,190,1]]:[]};
 const amb=(x,y,r,a)=>{const q=ctx.createRadialGradient(x,y,r*.2,x,y,r);q.addColorStop(0,'rgba(10,12,30,0)');q.addColorStop(1,`rgba(10,12,30,${a})`);ctx.fillStyle=q;ctx.fillRect(0,0,can.width,can.height)};
 const draw1=draw;{const c=document.createElement('style');c.textContent='button{font-family:inherit}.box button{background:#a8865a;color:#1c1512;border:0;border-radius:3px;padding:5px 9px;font-weight:bold;cursor:pointer}.box button:disabled{background:#4a4038;color:#8f8678;cursor:default}';document.head.appendChild(c)}
 draw=time=>{draw1(time);obj14.style.visibility=panel&&!abierto?'hidden':'visible';ctx.setTransform(1,0,0,1,0,0);if(room){const h=hora(),n=h<5.5||h>=21?1:h<7?(7-h)/1.5:h>19?(h-19)/2:0;if(n>0&&!(esCasa()&&world.luzOn&&nivel('luz')))amb((P.x-view.x)*S,(P.y-8-view.y)*S,(esCasa()?200:112)*S,(esCasa()?.55:.86)*n)}
@@ -1559,7 +1560,7 @@ light=()=>{cupo=1;if(room)return;const h=hora(),s=sol(h),d=oscuro(h),t=performan
   for(const [x,y,r,a] of lamps){const sx=X(x),sy=Y(y);if(sx+r*S<0||sy+r*S<0||sx-r*S>shade.width||sy-r*S>shade.height)continue;if(r==Math.round(r)){disco29(q,sx,sy,r*S,'n'+r*S+','+a,c=>{const g=c.createRadialGradient(0,0,6*S,0,0,r*S);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.5,`rgba(0,0,0,${a*.55})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(-r*S,-r*S,2*r*S,2*r*S)});continue}const g3=q.createRadialGradient(sx,sy,6*S,sx,sy,r*S);g3.addColorStop(0,`rgba(0,0,0,${a})`);g3.addColorStop(.5,`rgba(0,0,0,${a*.55})`);g3.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g3;q.fillRect(sx-r*S,sy-r*S,2*r*S,2*r*S)}
   ctx.drawImage(shade,0,0);ctx.globalCompositeOperation='lighter';const n=d/.8;
   for(const f of cerca2){halo29(X(f.x),Y(f.y-8),64*S,'255,190,96',.2*n*f.v);halo29(X(f.x),Y(f.y+f.a),16*S,'255,226,160',.75*n*f.v)}
-  for(const [x,y,r] of fuegos)halo(X(x),Y(y),r*.62*S,'255,140,44',.42*n);for(const [x,y] of lamparas())halo(X(x),Y(y-20),80*S,'255,205,110',.3*n);ctx.globalCompositeOperation='source-over'};
+  for(const [x,y,r] of fuegos)halo(X(x),Y(y),r*.62*S,'255,140,44',.42*n);for(const [x,y] of lamparas())halo29(X(x),Y(y-20),80*S,'255,205,110',.3*n);ctx.globalCompositeOperation='source-over'};
 
 // ---------- Dentro: el sol entra por la mañana desde el fondo y por la tarde desde la puerta ----------
 // si el ordenador va justo, primero se quitan las nubes y luego las sombras
@@ -1785,7 +1786,7 @@ agacha18.addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=0;
 can.addEventListener('pointerdown',e=>{if(!movil||e.pointerType=='mouse')return;e.preventDefault();if(!dead&&!panel&&!portada&&weapon=='pistola')shoot(toque20(e)[0]/pxCss/S+view.x,toque20(e)[1]/pxCss/S+view.y)});
 
 // ---------- Botones según lo que tienes delante (salen de las mismas pistas de teclado) ----------
-const pica=/^([EFRZB]): (.+)$/;let acAnt='';
+const pica=/^([EFRZBQX]): (.+)$/;let acAnt='';
 function acciones(){const s=hint.style.display=='none'?'':hint.textContent;if(s==acAnt)return;acAnt=s;acc18.innerHTML='';
   for(const p of s.split(' · ')){const m=p.match(pica);if(!m){if(p)crea('span','',p,acc18);continue}
     const e=m[2].match(/^(entrar) en ([^(]+?)(?: \((.*)\))?$/),n=e?[0,e[1],e[2]+(e[3]?' · '+e[3]:'')]:m[2].match(/^(.*?)(?: \((.*)\))?$/),b=crea('button','',n[1][0].toUpperCase()+n[1].slice(1),acc18);if(n[2])crea('small','',n[2],b);b.onclick=()=>{if(portada)return;suelta();tecla('Key'+m[1])}}}
@@ -1962,7 +1963,7 @@ const PANT21={
   ayuda(c){pon21(c,'h2','Cómo se juega');pon21(c,'p','Sal de día a buscar comida, agua y materiales. Vuelve antes de las 22:00, mejora tu refugio y duerme. De noche hay más zombis y son más rápidos.');
     pon21(c,'h3','Controles');for(const t of movil?['Pulgar izquierdo: moverte.','Correr gasta energía y hace ruido. Agachar es lento y silencioso.','El botón amarillo hace lo que toque: entrar, registrar, dormir...','El rojo golpea al zombi más cercano. Con pistola dispara al más próximo a la vista, o toca tú dónde.','Abajo: comer, beber, cambiar de arma, herramienta, curarte y recuperar energía.','Dormir: desde las 18:00, o si estás agotado, sale el botón «Dormir». En tu refugio es seguro; fuera pueden atacarte.']:
       ['WASD o flechas: moverte. Mayús: correr. C: agacharte.','E: usar, entrar o registrar. F: deprisa, con ruido.','Espacio: golpear. Clic: disparar. 1 a 6: barra rápida.','I: mochila. M: mapa. B: mejoras. R: refugio. Z: dormir, desde las 18:00.','P o Escape: menú. N: música. H: ayuda en pantalla.'])pon21(c,'p',t);
-    pon21(c,'h3','Energía');pon21(c,'p','Dormir la recupera casi entera. Sin dormir: café (se prepara en la cocina o en una hoguera), refrescos y pastillas energéticas. Cada toma rinde la mitad que la anterior hasta que duermas. La caldeirada y el caldo gallego también dan energía, sin ese límite.');pon21(c,'h3','Cultivar');pon21(c,'p','Se cultiva fuera: en las huertas de tierra que ya hay o en cualquier zona verde, si antes la cavas con la azada. Planta, riega una vez al día y cosecha: los rabanitos tardan 2 días, los grelos 4 y las patatas 7. Cerca del refugio se riega con el bidón; lejos, con botellas.');pie21(c)},
+    pon21(c,'h3','Construir');pon21(c,'p','Con un martillo, madera y clavos: abre el Manual desde la mochila'+(movil?'':' o con B')+'. La silueta sale en verde si cabe y en rojo si no. '+(movil?'':'E o clic: construir. Q: girar. X: terminar. ')+'Con el martillo en la mano también se repara y se desmonta, y recuperas la mitad. Los zombis rompen las vallas: vigílalas.');pon21(c,'h3','Energía');pon21(c,'p','Dormir la recupera casi entera. Sin dormir: café (se prepara en la cocina o en una hoguera), refrescos y pastillas energéticas. Cada toma rinde la mitad que la anterior hasta que duermas. La caldeirada y el caldo gallego también dan energía, sin ese límite.');pon21(c,'h3','Cultivar');pon21(c,'p','Se cultiva fuera: en las huertas de tierra que ya hay o en cualquier zona verde, si antes la cavas con la azada. Planta, riega una vez al día y cosecha: los rabanitos tardan 2 días, los grelos 4 y las patatas 7. Cerca del refugio se riega con el bidón; lejos, con botellas.');pie21(c)},
   copia(c){pon21(c,'h2','Copias de la partida');donde21=c;try{copia18()}finally{donde21=null}pie21(c)}};
 
 // ---------- Teclas: con el menú abierto no llega ninguna al juego (escucha puesta al principio del guion) ----------
@@ -2577,8 +2578,8 @@ function sale27(x,y){const v=new Set([x+','+y]),q=[[x,y]];for(let i=0;i<q.length
 // a la orilla más próxima: partidas guardadas dentro del agua y zombis que nazcan en ella
 function orilla27(o,seguro){for(let r=2;r<900;r+=r<40?2:8)for(let a=0,n=Math.max(12,r/3|0);a<n;a++){const x=Math.round(o.x+Math.cos(a/n*6.283)*r),y=Math.round(o.y+Math.sin(a/n*6.283)*r);if(!blocked(x,y)&&(!seguro||sale27(x,y))){o.x=x;o.y=y;return true}}return false}
 // sitio nuevo; «spawn» pasa a ser ese punto, que es el que usan la muerte y las indicaciones sin refugio
-function sortea27(de){const cuarto=room;room=null;const h=hoyEv('horda')&&world.evento.x!=null?world.evento:null,l=SITIOS27.filter(([x,y])=>!blocked((x+.5)*T,(y+.5)*T)&&(!de||Math.hypot(x-de.x/T,y-de.y/T)>=APARECE.lejosDeMorir)&&(!h||Math.hypot(x-h.x,y-h.y)>=APARECE.lejosDeHorda));
-  room=cuarto;if(!l.length)return;const [x,y]=l[Math.random()*l.length|0];spawn[0]=x+.5;spawn[1]=y+.5;world.inicio=[...spawn];prepara27()}
+var listo37,falta37;function sortea27(de){const cuarto=room;room=null;const h=hoyEv('horda')&&world.evento.x!=null?world.evento:null,l=SITIOS27.filter(([x,y])=>!blocked((x+.5)*T,(y+.5)*T)&&(!de||Math.hypot(x-de.x/T,y-de.y/T)>=APARECE.lejosDeMorir)&&(!h||Math.hypot(x-h.x,y-h.y)>=APARECE.lejosDeHorda));
+  room=cuarto;if(!l.length)return;const [x,y]=l[Math.random()*l.length|0];spawn[0]=x+.5;spawn[1]=y+.5;world.inicio=[...spawn];if(listo37)prepara27();else falta37=true}
 // La casa más próxima (una casa antes que un local, si está casi igual de cerca) queda tranquila y con lo básico.
 // Es lo que tenía la casa junto al punto de salida antiguo; sin ella, empezar lejos era morir el primer día.
 const primera27=(x,y)=>{const e=d=>Math.hypot(d.x-x,d.y-y)+(d.kind.startsWith('cas')?0:40);return doors.filter(d=>!d.alt&&d.id!=world.refugio&&/^(casa[123]|taller|nave|pan|farm)/.test(d.kind)).sort((a,b)=>e(a)-e(b))[0]};
@@ -2702,7 +2703,7 @@ function huecos30(b,ch,tipo){const k=b.k||'',L=ch.L,q=[];let w=Math.max(8,Math.r
   else if(k=='ar_casa'){const n=w>70?4:w>40?3:1;if(n>2)for(let i=0;i<n-1;i++)q.push([Math.round(w/n*(i+.5)-5)+5,12,20])}
   return{w,q}}
 function sitio30(b){let s=puerta30.get(b.id);if(s!==undefined)return s;const d=doors.find(d=>d.id==b.id&&!d.alt);if(!d){puerta30.set(b.id,null);return null}
-  info(b);const X=(d.x+.5)*T,Y=(d.y+1)*T,k=d.kind,tipo=k=='farmacia'||k=='super'||k=='cole'||k=='poli'?'cristal':k=='cuartel'?'cuartel':k=='casona'?'galeria':k=='pan'?'tienda':k=='taller'||k=='nave'?'persiana':'madera';let best=null;
+  info(b);const X=(d.x+.5)*T,Y=(d.y+1)*T,k=d.kind,tipo=k=='farmacia'||k=='super'||k=='cole'||k=='poli'||k=='oficina'||k=='piso'?'cristal':k=='cuartel'?'cuartel':k=='casona'?'galeria':k=='pan'||k=='bar'||k=='ultra'||k=='ferre'?'tienda':k=='taller'||k=='nave'?'persiana':'madera';let best=null;
   const prueba=(c,e,u,f,w,h,extra)=>{const dx=e.b[0]-e.a[0],dy=e.b[1]-e.a[1],co=dx/e.L,W2=Math.max(9,Math.round(w/f*co)),x=e.a[0]+u*co,y=e.a[1]+dy/dx*(x-e.a[0]);
     if(x-W2/2<e.a[0]-.6||x+W2/2>e.b[0]+.6)return;const v=Math.hypot(x-X,y-Y)+extra;if(!best||v<best.v)best={v,ch:c,e,m:dy/dx,x:Math.round(x-W2/2),w:W2,h,co:co*1/f}};
   for(const c of b.ch){const t=huecos30(b,c,tipo),f=t.w/c.L;let o=0;for(const e of c.e){for(const [u,w,h] of t.q)prueba(c,e,u/f-o,f,w,h,0);o+=e.L}}
@@ -2902,7 +2903,7 @@ if(t=='bolardo31'){R(c,'#0003',px+6,py+12,7,2);R(c,'#8d9396',px+6,py+3,4,11);R(c
   pieza31(c,p,px,py)};
 // una partida guardada justo donde ahora hay muro o bolardo sale al hueco libre más próximo
 function libra31(){const o=room?outside:P;if(!o)return;const r=(x,y)=>[[-4,-3],[4,-3],[-4,1],[4,1]].every(([a,b])=>{const i=(x+a)/T|0,j=(y+b)/T|0;return inside(i,j)&&!solid[I(i,j)]});
-  if(![[155,327],[36,470],[132,347],[70,545],[82,553],[41,536],[48,526],[36,428],[20,436],[165,555],[176,541],[192,318],[192,332],[206,308],[208,330],[218,318],[67,252],[52,252],[391,66],[389,72],[399,54],[341,72],[339,70],[385,77],[404,44]].some(([x,y])=>Math.abs(o.x/T-x)<12&&Math.abs(o.y/T-y)<9)||r(o.x,o.y))return;for(let d=2;d<90;d+=2)for(let k=0;k<16;k++){const x=o.x+Math.cos(k*.393)*d,y=o.y+Math.sin(k*.393)*d;if(r(x,y)&&reached[I(x/T|0,y/T|0)]){o.x=x;o.y=y;return}}}
+  if(![[155,327],[36,470],[132,347],[70,545],[82,553],[41,536],[48,526],[36,428],[20,436],[165,555],[176,541],[192,318],[192,332],[206,308],[208,330],[218,318],[67,252],[52,252],[391,66],[389,72],[399,54],[341,72],[339,70],[385,77],[404,44],[378,121],[386,142],[381,134],[403,139],[391,150],[371,146],[366,159]].some(([x,y])=>Math.abs(o.x/T-x)<12&&Math.abs(o.y/T-y)<9)||r(o.x,o.y))return;for(let d=2;d<90;d+=2)for(let k=0;k<16;k++){const x=o.x+Math.cos(k*.393)*d,y=o.y+Math.sin(k*.393)*d;if(r(x,y)&&reached[I(x/T|0,y/T|0)]){o.x=x;o.y=y;return}}}
 libra31();
 // ====================================================================
 //  D · PLAZA DEL TEMPLETE Y EDIFICIO DEL RELOJ (fotos de Fer) · solo aspecto y obstáculos pequeños, sin entradas ni botín nuevos
@@ -3832,6 +3833,110 @@ const piezaL31=drawProp;
 drawProp=(c,p,px,py)=>{const a=p.type=='tree'&&p.l31,f=a?arbolesL31[a]:nuevasL31[p.type];if(!f)return piezaL31(c,p,px,py);const n=a?'arbol_'+a+'31':p.type,im=hechas31[n]=hechas31[n]||cv(112,132,q=>{q.imageSmoothingEnabled=false;a?f(q,40,98):f(q,p,40,98)});c.drawImage(im,Math.round(px*4)/4-40,Math.round(py*4)/4-98)};
 libra31();
 // ====================================================================
+//  M · ESTACIÓN DE AUTOBUSES, PISTA AZUL Y TRASERA DEL POLIDEPORTIVO (fotos de Fer) · solo aspecto y obstáculos, sin entradas ni botín nuevos
+//  En el mapa no había edificio: se levanta con piezas propias, como el templete, sin tocar los datos del mapa
+// ====================================================================
+// Marco propio: a, a lo largo de C. Deportes hacia Río da Veiga; d, desde la acera hacia el campo; z, altura
+const tM31=(a,d)=>[383+.546*a-.838*d,112+.838*a+.546*d],qM31=(a,d,z=0)=>{const p=tM31(a,d);return[p[0]*T,p[1]*T-z]},adM31=(x,y)=>[(x-383)*.546+(y-112)*.838,-(x-383)*.838+(y-112)*.546];
+const POLM31={anden:[[4.5,.6],[35.4,.6],[36.2,4],[35.6,9.3],[4.5,9.3]],carril:[[-10.6,5.2],[-1,9.3],[38.6,9.3],[39.6,13.2],[2,13.2],[-9,10.6]],aparca:[[12,31.4],[35,31.4],[39.4,32.2],[37.6,42.4],[12,42.4]]};
+const enM31=(l,a,d)=>{let k=false;for(let i=0,j=l.length-1;i<l.length;j=i++){const [x,y]=l[i],[u,v]=l[j];if((y>d)!=(v>d)&&a<(u-x)*(d-y)/(v-y)+x)k=!k}return k};
+// quitar del suelo lo que estorba: árboles inventados, las dos rampas de la pista y el coche de la plaza azul
+for(let i=props.length-1;i>=0;i--){const p=props[i],[a,d]=adM31(p.x+.5,p.y+.5);if(a<-12||a>42||d<-6||d>44)continue;
+  const fuera=p.type=='tree'&&!p.kind&&(Object.values(POLM31).some(l=>enM31(l,a,d))||d>-.2&&d<14&&a>-1)||p.type=='rampa'||p.type=='coche'&&a>23&&d<0;if(!fuera)continue;
+  for(let y=p.y;y<p.y+p.h;y++)for(let x=p.x;x<p.x+p.w;x++)solid[I(x,y)]=0;if(p.type=='tree')delete trees[p.x+','+p.y];props.splice(i,1)}
+for(let y=100*4;y<172*4;y++)for(let x=345*4;x<412*4;x++){const i=y*FW+x;if(F[i]!=0&&F[i]!=5)continue;const [a,d]=adM31((x+.5)/4,(y+.5)/4);if(F[i]==0&&enM31(POLM31.anden,a,d))F[i]=5;else if(enM31(POLM31.carril,a,d)&&(F[i]==0||a>30||a<0)||enM31(POLM31.aparca,a,d)&&(F[i]==0||a>33))F[i]=4}
+D.cross.push([407,138.2,1.004,5]);
+// ---------- Suelo ----------
+const PISTAM31=[[376,126.2],[389.3,149],[375.1,155.7],[362.2,134.1]],cM31=(s,t)=>{const p=mez31(PISTAM31[0],PISTAM31[1],s),q=mez31(PISTAM31[3],PISTAM31[2],s);return mez31(p,q,t).map(v=>v*T)};
+let estIm31=null;
+function sueloM31(c){if(!estIm31){const ox=350,oy=100,w=62,h=72;estIm31=[ox,oy,cv(w*T,h*T,k=>{k.translate(-ox*T,-oy*T);const r=az31(401);
+    // andén de baldosa rojiza
+    k.save();k.beginPath();POLM31.anden.forEach((p,i)=>i?k.lineTo(...qM31(...p)):k.moveTo(...qM31(...p)));k.closePath();k.clip();
+    for(let a=4;a<37;a+=1)for(let d=.4;d<9.6;d+=.8)poly(k,[qM31(a,d),qM31(a+.95,d),qM31(a+.95,d+.75),qM31(a,d+.75)],['#a8796a','#b08373','#9f7163','#b58b7a','#a97f70'][r()*5|0]);for(let i=0;i<130;i++){const p=qM31(4+r()*32,.6+r()*8.6);R(k,r()<.5?'#6f5a4a55':'#7d8a5a55',p[0]|0,p[1]|0,3,2)}k.restore();
+    k.lineCap='butt';const linea=(l,col,g)=>{k.strokeStyle=col;k.lineWidth=g;k.beginPath();l.forEach((p,i)=>i?k.lineTo(...qM31(...p)):k.moveTo(...qM31(...p)));k.stroke()};
+    linea([[4.5,9.25],[35.6,9.25]],'#cfc9bb',3);linea([[4.5,9.45],[35.6,9.45]],'#7f7a6e',2);
+    for(let a=-1;a<37;a+=2)linea([[a,11.3],[a+.9,11.3]],'#c9c6ba99',2);
+    // plaza azul de minusválidos y paso rosa
+    poly(k,[qM31(24.1,-2.7),qM31(26.8,-2.7),qM31(26.8,-5.6),qM31(24.1,-5.6)],'#4f9fd0');linea([[24.1,-2.7],[24.1,-5.7],[26.8,-5.7],[26.8,-2.7]],'#e9e9e2',2);{const p=qM31(25.4,-4.1);k.save();k.translate(...p);k.rotate(-.58);k.strokeStyle='#eef4f6';k.lineWidth=2;k.beginPath();k.arc(0,3,6,-.4,3.4);k.stroke();R(k,'#eef4f6',-3,-10,3,10);R(k,'#eef4f6',-3,-2,9,2);R(k,'#eef4f6',5,-2,2,7);k.restore()}
+    for(let i=0;i<30;i++){const p=qM31(24.3+r()*2.3,-2.9-r()*2.5);R(k,'#2f6f9a66',p[0]|0,p[1]|0,3,1)}
+    // aparcamiento de Río da Veiga
+    for(let a=13;a<33;a+=2.6){linea([[a,31.8],[a,34.8]],'#dcd9cc',2);linea([[a,39.2],[a,42.2]],'#dcd9cc',2)}linea([[33.4,31.6],[33.4,35]],'#d9b84a',2);linea([[36.6,31.8],[37.4,33.2],[37,34.8],[33.4,35]],'#eceae2',3);
+    k.save();{const p=qM31(35.2,33.3);k.translate(...p);k.transform(-.838,.546,-.546,-.838,0,0);k.font='bold 13px sans-serif';k.fillStyle='#e4e1d6';k.textAlign='center';k.fillText('MOTOS',0,4)}k.restore();
+    // pista de ondas: grava, y el talud azul que sube hasta el camino gris
+    const esq=PISTAM31.map(p=>p.map(v=>v*T));k.save();k.beginPath();esq.forEach((p,i)=>i?k.lineTo(...p):k.moveTo(...p));k.closePath();k.clip();R(k,'#a3967a',360*T,124*T,31*T,34*T);for(let i=0;i<2600;i++){const p=cM31(r(),r());R(k,['#b8ab8e','#8d8066','#c4b89c','#7f8a4e','#94864a'][r()*5|0],p[0]|0,p[1]|0,2,r()<.2?3:1)}
+    const traza=(l,cierra)=>{const n=l.length,m=(i,j)=>mez31(cM31(...l[i%n]),cM31(...l[j%n]),.5);k.beginPath();if(cierra){k.moveTo(...m(n-1,0));for(let i=0;i<n;i++)k.quadraticCurveTo(...cM31(...l[i]),...m(i,i+1))}else{k.moveTo(...cM31(...l[0]));for(let i=1;i<n-1;i++)k.quadraticCurveTo(...cM31(...l[i]),...(i==n-2?cM31(...l[n-1]):m(i,i+1)))}},
+      anillo=[[.09,.16],[.3,.13],[.5,.17],[.7,.13],[.91,.16],[.93,.5],[.9,.84],[.72,.87],[.62,.62],[.5,.6],[.4,.87],[.2,.88],[.08,.82],[.13,.5]],enlace=[[.3,.14],[.33,.42],[.5,.4],[.66,.36],[.7,.14]];
+    k.lineJoin='round';const ALZ=11,monta=(l,cierra,g0,g1)=>{k.save();k.translate(4,5);traza(l,cierra);k.strokeStyle='#4a402e55';k.lineWidth=g0+4;k.stroke();k.restore();for(let z=0;z<=ALZ;z++){k.save();k.translate(0,-z);traza(l,cierra);k.lineWidth=g0+(g1-g0)*z/ALZ;k.strokeStyle=['#5b6f80','#647d92','#64809a','#6a87a2','#6a87a2','#718faa','#7a97b0'][z*7/(ALZ+1)|0];k.stroke();k.restore()}
+      k.save();k.translate(0,-ALZ);traza(l,cierra);k.lineWidth=g1;k.strokeStyle='#c3c7c4';k.stroke();k.lineWidth=g1-3;k.strokeStyle='#8b8d8a';k.stroke();
+      // ondas: cresta clara y valle oscuro, atravesadas
+      k.lineWidth=g1-4;k.setLineDash([9,43]);k.strokeStyle='#ffffff1a';k.stroke();k.lineDashOffset=-14;k.setLineDash([12,40]);k.strokeStyle='#0000001c';k.stroke();k.setLineDash([]);k.lineDashOffset=0;k.restore()};
+    monta(enlace,false,44,20);monta(anillo,true,64,26);
+    for(let i=0;i<2400;i++){const p=cM31(r(),r());R(k,['#2d435640','#d5e0e830','#3f3a2c38','#8b8f7a30'][r()*4|0],p[0]|0,p[1]|0,2+r()*3|0,1+r()*2|0)}for(let i=0;i<46;i++){const p=cM31(r(),r());R(k,'#6f8a3a',p[0]|0,p[1]|0,2,3);R(k,'#8fa64e',p[0]+2|0,(p[1]|0)-1,1,4)}k.restore();
+    // raya amarilla de Río da Veiga
+    for(let x=379*4;x<398*4;x++){let y=Math.round((158.5-(x/4-376)*.62-5)*4),n=0;while(F[y*FW+x]!=4&&n++<44)y++;if(n&&n<44)R(k,(x*7)%13<2?'#a8903f':'#cdb14c',x*4,y*4+1,4,3)}})]}
+  const [x,y,im]=estIm31;c.drawImage(im,x*T,y*T)}
+const zonaM31=(c,cx,cy)=>{if(cx*CH<412*T&&(cx+1)*CH>350*T&&cy*CH<172*T&&(cy+1)*CH>100*T)sueloM31(c)};
+if(typeof suciedad29=='function'){const s31=suciedad29;suciedad29=function*(c,cx,cy){zonaM31(c,cx,cy);yield;yield*s31(c,cx,cy)}}else{const s31=suciedad;suciedad=function(c,cx,cy){zonaM31(c,cx,cy);s31(c,cx,cy)}}
+// ---------- Volúmenes sueltos: se pintan una vez y se ordenan por tiras, cada una con su pie ----------
+const tirasM31=[];
+function volumenM31(a0,a1,d0,d1,alto,f,o={}){const V=[[a0,d0],[a1,d0],[a1,d1],[a0,d1]].map(p=>qM31(...p)),x0=Math.floor(Math.min(...V.map(p=>p[0])))-10,x1=Math.ceil(Math.max(...V.map(p=>p[0])))+10,y0=Math.floor(Math.min(...V.map(p=>p[1])))-alto-6,y1=Math.ceil(Math.max(...V.map(p=>p[1])))+8,im=cv(x1-x0,y1-y0,c=>{c.translate(-x0,-y0);f(c)}),A=V[3],B=V[2],C=V[1],
+    pie=x=>x<=A[0]?A[1]:x<=B[0]?A[1]+(B[1]-A[1])*(x-A[0])/(B[0]-A[0]):x<=C[0]?B[1]+(C[1]-B[1])*(x-B[0])/(C[0]-B[0]):C[1];
+  for(let x=x0;x<x1;x+=8)tirasM31.push({x,y:y0,w:Math.min(8,x1-x),h:y1-y0,sx:x-x0,im,by:Math.max(pie(x),pie(x+7))+(o.by||0),techo:o.techo});
+  if(!o.libre)for(let y=(y0/T|0);y<=(y1/T|0);y++)for(let x=(x0/T|0);x<=(x1/T|0);x++){let n=0;for(const i of[.2,.5,.8])for(const j of[.2,.5,.8]){const [a,d]=adM31(x+i,y+j);if(a>a0&&a<a1&&d>d0&&d<d1)n++}if(n>2)solid[I(x,y)]=1}}
+const GRAM31='#8a4a42',OXIM31='#a8443a',sillarM31=(c,w,h,s)=>{const r=az31(s);R(c,'#bfa68e',0,0,w,h);for(let y=0,i=0;y<h;y+=5,i++)for(let x=-(i%2)*7;x<w;x+=14){R(c,['#c9b199','#b89e86','#c2a992','#b3977f','#cdb8a2'][r()*5|0],x,y,13,4);if(r()<.3)R(c,'#a68c74',x+r()*10|0,y+1,3,2)}R(c,'#00000018',0,h-3,w,3)};
+// edificio: sillería rosada, alero granate y cubierta plana
+volumenM31(17,32,1,5.2,44,c=>{const H=25,q=qM31;poly(c,[q(17,5.6),q(32.4,5.6),q(32.4,1),q(32,1)],'#00000022');
+  caraL31(c,q(17,5.2),q(32,5.2),H,15,(k,w,h)=>{sillarM31(k,w,h,411);for(const [x,a] of[[8,20],[36,20],[66,30],[128,30],[166,24],[200,26]]){R(k,'#6d2f2c',x-1,7,a+2,12);R(k,'#46565c',x,8,a,10);for(let i=x+2;i<x+a;i+=3)R(k,'#b9b8a8',i,9,1,8);R(k,'#6d2f2c',x+(a>>1),8,1,10)}for(const x of[104,232]){R(k,'#5d2523',x,5,14,20);R(k,'#3a4a50',x+2,7,10,9)}});
+  // testero de Río da Veiga: puerta granate y ventana con cortina
+  caraL31(c,q(32,5.2),q(32,1),H,4.2,(k,w,h)=>{sillarM31(k,w,h,412);R(k,'#5d2523',7,5,12,20);R(k,'#33424a',9,7,8,10);R(k,'#7f98a0',9,7,2,8);R(k,'#6d2f2c',27,6,27,13);R(k,'#55666b',28,7,25,11);for(let i=29;i<53;i+=3)R(k,'#cfcdbc',i,8,2,9);R(k,'#6d2f2c',40,7,1,11);R(k,'#efece2',22,4,3,4)});
+  const e=.55,L=[q(17-e,1-e,H),q(32+e,1-e,H),q(32+e,5.2+e,H),q(17-e,5.2+e,H)],S2=L.map(p=>[p[0],p[1]-8]);
+  poly(c,[L[3],L[2],S2[2],S2[3]],'#7d3f39');poly(c,[L[2],L[1],S2[1],S2[2]],GRAM31);raya31(c,mez31(L[3],S2[3],.5),mez31(L[2],S2[2],.5),'#6a332e');raya31(c,mez31(L[2],S2[2],.5),mez31(L[1],S2[1],.5),'#74393a');poly(c,S2,'#a35a50');const n=(u,v)=>q(u,v,H+8);poly(c,[n(17,1),n(32,1),n(32,5.2),n(17,5.2)],'#8c8780');
+  const r=az31(413);for(let i=0;i<110;i++){const p=n(17+r()*15,1+r()*4.2);R(c,['#ffffff1c','#00000022','#6f7a4a44'][r()*3|0],p[0]|0,p[1]|0,3,2)}for(const a of[20,27]){const p=n(a,3);R(c,'#00000033',p[0]-3|0,p[1]|0,11,4);R(c,'#c3c5c2',p[0]-4|0,p[1]-6|0,8,8);R(c,'#8c8f8d',p[0]+2|0,p[1]-6|0,2,8)}
+  // letrero: letras de chapa en el alero de C. Deportes. Desde aquí se ven por detrás, como tocaría
+  caraL31(c,n(17.4,.5),n(31.6,.5),13,14.2,(k,w,h)=>{k.save();k.translate(w,0);k.scale(-1,1);k.font='bold 14px sans-serif';k.textBaseline='alphabetic';const t='ESTACIÓN DE AUTOBUSES DE ZEDEIRA',m=k.measureText(t).width;k.scale(w/m,1);k.fillStyle='#24496b';k.fillText(t,0,12);k.fillStyle='#7fb0d6';k.fillText(t,0,11);k.restore()})});
+// autobús parado en la dársena
+volumenM31(9,17,9.9,12.1,40,c=>{const q=qM31,H=30;poly(c,[q(9,12.1),q(17,12.1),q(17.3,12.5),q(17.3,9.9),q(9,9.9)],'#0000');poly(c,[q(8.8,12.4),q(17.2,12.4),q(17.4,9.8),q(9,9.8)],'#00000040');
+  caraL31(c,q(9,12.1),q(17,12.1),H,8,(k,w,h)=>{R(k,'#ecebe6',0,0,w,h-3);R(k,'#e09a2c',0,0,w,4);R(k,'#1f2a33',3,5,w-6,11);for(let x=20;x<w-6;x+=19)R(k,'#3d4f5b',x,5,1,11);for(let x=6;x<w-14;x+=19)R(k,'#5c7480',x,6,5,4);R(k,'#2f3f7a',0,20,w,6);R(k,'#4f63a8',0,20,w,1);R(k,'#cfcdc6',0,17,w,1);R(k,'#1f2a33',w-17,5,10,20);R(k,'#5c7480',w-16,6,3,9);for(const x of[20,92]){R(k,'#1b1b1d',x,h-8,13,8);R(k,'#77777a',x+4,h-6,5,4)}for(let i=0;i<14;i++)R(k,'#7a6a4a55',(i*37)%w,18+(i*5)%9,5,2);R(k,'#c9d3d7',62,7,6,1);R(k,'#c9d3d7',64,9,1,5)});
+  caraL31(c,q(17,12.1),q(17,9.9),H,2.2,(k,w,h)=>{R(k,'#dddcd6',0,0,w,h-3);R(k,'#e09a2c',0,0,w,3);R(k,'#1f2a33',2,4,w-4,13);R(k,'#4f6672',4,5,8,8);R(k,'#2f3f7a',0,20,w,6);R(k,'#f3e6b0',2,18,5,3);R(k,'#f3e6b0',w-7,18,5,3);R(k,'#1b1b1d',2,h-4,6,4);R(k,'#1b1b1d',w-8,h-4,6,4);R(k,'#e9e9e4',w/2-5|0,23,10,3)});
+  const l=[[9,9.9],[17,9.9],[17,12.1],[9,12.1]].map(p=>q(...p,H));poly(c,l,'#e4e3dd');const n=(a,d)=>q(a,d,H+2);poly(c,[n(10.4,10.4),n(12.6,10.4),n(12.6,11.6),n(10.4,11.6)],'#b9bab5');poly(c,[n(14.4,10.5),n(15.6,10.5),n(15.6,11.5),n(14.4,11.5)],'#c6c7c2');raya31(c,l[3],l[2],'#ffffff');const r=az31(414);for(let i=0;i<40;i++){const p=q(9+r()*8,9.9+r()*2.1,H);R(c,'#8a7a5a44',p[0]|0,p[1]|0,4,2)}});
+// marquesina: chapa ondulada sobre pórticos rojos, más alta del lado del carril. Si te metes debajo, se transparenta
+const MARQM31=[4.6,34.4,5.6,10],zMarqM31=d=>37+(d-5.6)*2.6;
+volumenM31(...MARQM31,62,c=>{const [a0,a1,d0,d1]=MARQM31,p=(a,d,z=0)=>qM31(a,d,zMarqM31(d)+z),l=[p(a0,d0),p(a1,d0),p(a1,d1),p(a0,d1)];poly(c,l,'#8d5a50');c.lineWidth=1;for(const [col,ini] of[['#6f4239',0],['#a87468',.25]]){c.strokeStyle=col;c.beginPath();for(let a=a0+ini;a<a1;a+=.5){c.moveTo(...p(a,d0));c.lineTo(...p(a,d1))}c.stroke()}
+  const r=az31(415);for(let i=0;i<150;i++){const q=p(a0+r()*(a1-a0),d0+r()*(d1-d0));R(c,['#c9a99c33','#3f231d33','#8a8a5a44'][r()*3|0],q[0]|0,q[1]|0,4,2)}
+  poly(c,[p(a0,d1),p(a1,d1),p(a1,d1,-4),p(a0,d1,-4)],'#8f3630');poly(c,[p(a1,d1),p(a1,d0),p(a1,d0,-4),p(a1,d1,-4)],OXIM31);raya31(c,p(a0,d1),p(a1,d1),'#c4695c');raya31(c,p(a1,d1),p(a1,d0),'#d07a6c');raya31(c,p(a0,d0),p(a1,d0),'#5a2f28',2)},{libre:1,techo:1,by:3});
+const postesM31=[];for(let a=5.4;a<34.4;a+=3.55)for(const d of[7,9])postesM31.push([...qM31(a,d),Math.round(zMarqM31(d))-2]);
+// ---------- Vallas: malla gris junto a la acera y barandilla de tubo en la pista ----------
+const cGrisM=(c,x,y,d)=>{R(c,'#00000026',x,y+1,1,2);R(c,'#9b9587',x,y-4,1,6);R(c,'#bab4a5',x,y-5,1,1);if(d%3==0)R(c,'#8f999577',x,y-19,1,14);for(const j of[19,15,11,7])R(c,'#8f9995aa',x,y-j,1,1)},posteGM=(c,x,y)=>{R(c,'#7d8683',x,y-21,2,17);R(c,'#b9c1be',x,y-21,1,17)},cTuboM=(c,x,y)=>{R(c,'#00000022',x,y+1,1,1);R(c,'#aeb3b2',x,y-11,1,1);R(c,'#7c8281',x,y-10,1,1);R(c,'#8f9594',x,y-6,1,1)},posteTM=(c,x,y)=>{R(c,'#7c8281',x,y-11,2,12);R(c,'#b9bebd',x,y-11,1,12)};
+const cercasM31=(()=>{const n=cercasJ31.length,e=(a,d)=>enJ31(...tM31(a,d)),va=(u,v,h,f,o)=>cercaJ31(...u,...v,h,f,o),g={poste:posteGM,cada:2,ini:posteGM,fin:posteGM},t={poste:posteTM,cada:1,ini:posteTM,fin:posteTM},P=(s,u)=>enJ31(...cM31(s,u).map(v=>v/T));
+  va(e(3.6,.4),e(16.6,.4),21,cGrisM,g);va(e(33.8,.4),e(36.4,.6),21,cGrisM,g);va(e(36.4,.6),e(37.4,5.4),21,cGrisM,g);
+  va(P(.02,-.02),P(.42,-.02),12,cTuboM,t);va(P(.56,-.02),P(1.01,-.02),12,cTuboM,t);va(P(1.01,-.02),P(1.01,.42),12,cTuboM,t);va(P(1.01,.56),P(1.01,1.02),12,cTuboM,t);va(P(1.01,1.02),P(.55,1.02),12,cTuboM,t);va(P(.4,1.02),P(.02,1.02),12,cTuboM,t);
+  for(const [x,y] of[[378,128],[380,131]])solid[I(x,y)]=1; // huecos ciegos entre la barandilla y el carril
+  return cercasJ31.splice(n)})();
+let opacoM31=1;
+const actoresM31=addActors;addActors=l=>{actoresM31(l);const v=bView;if(v&&(v.x>412*T||v.x+v.w<358*T||v.y>162*T||v.y+v.h<104*T))return;const ve=(x,y,w,h)=>!v||x<v.x+v.w&&x+w>v.x&&y<v.y+v.h&&y+h>v.y,[a,d]=adM31(P.x/T,P.y/T),bajo=!room&&a>3.6&&a<37&&d>2&&d<10;opacoM31+=((bajo?.36:1)-opacoM31)*.14;
+  for(const q of cercasM31)if(ve(q.x,q.y,q.im.width,q.im.height))l.push({y:q.by,i0:q.x,i1:q.x+q.im.width,f:()=>ctx.drawImage(q.im,q.x,q.y)});
+  for(const [x,y,h] of postesM31)if(ve(x-3,y-h,8,h+4))l.push({y,i0:x-3,i1:x+4,f:()=>{const X=Math.round(x),Y=Math.round(y);R(ctx,'#00000030',X-3,Y,9,2);R(ctx,OXIM31,X-2,Y-h,4,h+1);R(ctx,'#d0705f',X-2,Y-h,1,h+1);R(ctx,'#7d2f29',X+1,Y-h,1,h+1);R(ctx,'#8a8378',X-3,Y-1,6,2)}});
+  for(const q of tirasM31)if(ve(q.x,q.y,q.w,q.h))l.push({y:q.by,i0:q.x,i1:q.x+q.w,f:()=>{if(q.techo&&opacoM31<.99){ctx.globalAlpha=opacoM31;ctx.drawImage(q.im,q.sx,0,q.w,q.h,q.x,q.y,q.w,q.h);ctx.globalAlpha=1}else ctx.drawImage(q.im,q.sx,0,q.w,q.h,q.x,q.y,q.w,q.h)}})};
+// ---------- Trasera del polideportivo: bloque gris con pilares, chapa arriba y restos de mural ----------
+const paredM31=wallTex;wallTex=function(b,L,main,ch){const o=paredM31(b,L,main,ch);if(b.k!='poli'||b.ch.indexOf(ch)!=4)return o;const w=o.im.width;return{...o,im:cv(w,b.H,c=>{const h=b.H,r=az31(421);R(c,'#9c9a90',0,0,w,h);
+  for(let y=16,i=0;y<h;y+=5,i++){R(c,'#86847b',0,y,w,1);for(let x=(i%2)*6;x<w;x+=12){R(c,'#8b897f',x,y,1,5);if(r()<.2)R(c,r()<.5?'#a9a79c':'#8f8d83',x+1,y+1,11,4)}}
+  R(c,'#8f999d',0,0,w,15);for(let x=0;x<w;x+=4){R(c,'#75808555',x,0,1,15);R(c,'#aab3b655',x+1,0,1,15)}R(c,'#c3cacc',0,0,w,1);R(c,'#5f686c',0,14,w,2);
+  const m=w*.3|0;for(const [x,y,a,t,k] of[[.06,30,34,14,'#b8573f'],[.12,26,26,20,'#c9a23f'],[.18,34,22,12,'#5f8aa8'],[.23,28,30,18,'#c78a4a'],[.03,52,26,10,'#6f9a6a']]){c.fillStyle=k+'bb';c.beginPath();c.ellipse(w*x+a/2,y+t/2,a/2,t/2,.25,0,7);c.fill()}
+  for(let x=m;x<w;x+=(w-m)/6){R(c,'#7f7d74',x|0,15,6,h-15);R(c,'#aeaca1',x|0,15,1,h-15)}for(let i=0;i<34;i++)R(c,'#55534a33',r()*w|0,16,2+r()*3|0,8+r()*34|0);
+  R(c,'#e6e6e1',w-46,h-40,34,40);for(let y=h-38;y<h;y+=4)R(c,'#c6c7c2',w-46,y,34,1);R(c,'#5f686c',w-47,h-41,36,1);for(let i=0;i<w/5;i++)R(c,'#5f6b3f66',r()*w|0,h-1-(r()*r()*12|0),3,2)})}};
+// ---------- Mobiliario y árboles ----------
+for(const [t,a,d,w,h] of[['tuyaM31',36.4,7.4],['tuyaM31',1.4,14.6],['tuyaM31',5.2,14.8],['yucaM31',35.6,3.4],['minusM31',29,-.9],['banco',34.6,-.7],['foco',37.4,14.2],['foco',37.6,30.2],['foco',5.6,30.6]])put2(t,...tM31(a,d),w||1,h||1);
+for(const [a,d,k] of[[19.6,33.3,'#8b9097'],[30.4,33.3,'#e9e9e6']])cocheH31(...tM31(a,d),2.56,k);
+Object.assign(ALT,{tuyaM31:58,yucaM31:22,minusM31:40});FINO.add('minusM31');
+const nuevasM31={
+  tuyaM31(c,p,px,py){R(c,'#00000030',px-14,py+10,46,6);R(c,'#5d4a38',px+5,py-8,6,22);R(c,'#7d6750',px+5,py-8,2,22);for(const [x,y,a,b,f] of[[8,-24,22,20,'#2f4d1f'],[-2,-18,12,12,'#3a5c26'],[18,-20,12,13,'#2a451c'],[6,-34,15,12,'#4a7030']])mata31(c,[[px+x,py+y,a,b,f]]);const z=az31(431);for(let i=0;i<260;i++){const a=z()*6.283,r=Math.sqrt(z());R(c,['#5f8a38','#2a451a','#7aa548','#456b2a'][i%4],px+8+Math.cos(a)*r*21|0,py-25+Math.sin(a)*r*20|0,1,3)}},
+  yucaM31(c,p,px,py){R(c,'#00000030',px-6,py+11,28,4);const z=az31(432);for(let i=0;i<46;i++){const a=-Math.PI*z(),l=10+z()*9;raya31(c,[px+8,py+8],[px+8+Math.cos(a)*l*1.1,py+6+Math.sin(a)*l],['#5f7d4a','#7f9c5f','#3f5a34','#97ad72'][i%4],i%3?1:2)}},
+  minusM31(c,p,px,py){R(c,'#00000028',px+5,py+12,9,2);R(c,'#a9adaf',px+7,py-24,2,38);R(c,'#e9eaec',px+1,py-39,14,15);R(c,'#2a72c4',px+2,py-38,12,13);R(c,'#f1f1ee',px+6,py-37,2,2);R(c,'#f1f1ee',px+6,py-34,2,4);R(c,'#f1f1ee',px+6,py-31,5,1);R(c,'#f1f1ee',px+10,py-31,1,3);R(c,'#f1f1ee',px+4,py-32,1,4);R(c,'#f1f1ee',px+5,py-28,4,1)}};
+const piezaM31=drawProp;
+drawProp=(c,p,px,py)=>{const f=nuevasM31[p.type];if(!f)return piezaM31(c,p,px,py);const im=hechas31[p.type]=hechas31[p.type]||cv(112,132,q=>{q.imageSmoothingEnabled=false;f(q,p,40,98)});c.drawImage(im,Math.round(px*4)/4-40,Math.round(py*4)/4-98)};
+signs.estacionM31={name:'Estación de autobuses de Zedeira',x:tM31(24.5,3)[0],y:tM31(24.5,3)[1]-2.6};
+libra31();
+// ====================================================================
 //  FASE 33 · CULTIVAR EN LA CALLE, PRIMER CULTIVO GUIADO Y BOTÓN DORMIR
 // ====================================================================
 // Se cultiva fuera: en las huertas del mapa (tierra, código 19) o en cualquier zona verde cavada con la azada.
@@ -3965,7 +4070,7 @@ const TX33={cavar:p=>`${ve33(p)}En la hierba, ${pulsa33('Cavar')}.`,plantar:p=>`
   agua:()=>'Para regar falta agua. Lleva una botella llena, o espera: el bidón se llena un poco cada amanecer.',
   espera:p=>`Regado por hoy. Vuelve a regar mañana. ${dias33(p.q)}.${p.mas?' Aún tienes semillas.':''}`,
   cosechar:p=>`${ve33(p)}¡Lista! ${pulsa33('Cosechar').replace(/^./,c=>c.toUpperCase())}.`,
-  saca:()=>'Tienes semillas guardadas en el mueble de la flecha. Cógelas.',busca:()=>'Busca semillas en las casas o en el colegio.'};
+  saca:p=>p.k>=0?'Tienes semillas guardadas en el mueble de la flecha. Cógelas.':'Tienes semillas guardadas en un baúl tuyo. Cógelas.',busca:()=>'Busca semillas en las casas o en el colegio.'};
 {const c=document.createElement('style');c.textContent=`
 #guia33{display:none;position:fixed;z-index:1;left:50%;transform:translateX(-50%);bottom:150px;width:max-content;max-width:min(520px,80vw);box-sizing:border-box;padding:9px 16px;background:#2b2118f0;border:3px solid #a8865a;color:#f5ead2;font:14px/1.4 'Courier New',monospace;text-align:center;pointer-events:none}
 #guia33.va{display:block}#guia33 b{display:block;color:#ffd766}
@@ -4214,12 +4319,12 @@ const INTERIOR={brillo:1,espejo:1}; // brillo: destello en lo que queda por regi
 const SAL34={},ordS34={};
 function plano34(d){if(SAL34[d.id])return SAL34[d.id];const l=PLANOS34[d.kind];if(!l)return null;
   if(ordS34[d.kind]==null){ordS34[d.kind]=1;doors.filter(q=>q.kind==d.kind).sort((a,b)=>a.id-b.id).forEach((q,i)=>ordS34['#'+q.id]=i)}
-  const i=ordS34['#'+d.id]||0,p=l[i%l.length],esp=INTERIOR.espejo&&!['casona','pan','super','cole','poli','cuartel'].includes(d.kind)&&(i/l.length|0)%2==1,w=p.m[0].length,h=p.m.length,gx=(x,n)=>esp?w-x-n:x,
+  const i=ordS34['#'+d.id]||0,n37=viejo37(d.id)?VIE37[d.kind]||l.length:l.length,p=l[i%n37],esp=INTERIOR.espejo&&!['casona','pan','super','cole','poli','cuartel'].includes(d.kind)&&(i/n37|0)%2==1,w=p.m[0].length,h=p.m.length,gx=(x,n)=>esp?w-x-n:x,
     m=esp?p.m.map(f=>[...f].reverse().join('')):p.m,pared=(x,y)=>x<0||y<0||x>=w||y>=h||m[y][x]=='#',cont=[],mob=[],solid=new Set();
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pared(x,y))solid.add(x+','+y);
   p.f.forEach(([t,x,y,v=0,k,n])=>{const q=M34[t],o={t,x:gx(x,q.w),y,w:q.w,h:q.h,v:(v||0)+(d.kind=='casa3'&&k==null?i:0),k,n};mob.push(o);if(k!=null)cont[k]=o;for(let a=0;a<q.w;a++)for(let b=0;b<q.h;b++)solid.add((o.x+a)+','+(y+b))});
   const r={};for(const k in p.r){const [x,y,a=1,b=1,ya=0]=p.r[k];r[k]={x:gx(x,a),y,w:a,h:b,ya}}
-  const z={};for(const k in p.z){const q=ZON34[p.z[k]],pp=PAP34[p.z[k]];z[k]=pp&&d.kind.startsWith('casa')&&d.kind!='casona'?{...q,pc:pp[(i+k.charCodeAt(0))%pp.length]}:q}
+  const z={};for(const k in p.z){const q=ZON34[p.z[k]],pp=PAP34[p.z[k]];z[k]=pp&&(d.kind.startsWith('casa')||d.kind=='piso')&&d.kind!='casona'?{...q,pc:pp[(i+k.charCodeAt(0))%pp.length]}:q}
   return SAL34[d.id]={w,h,m,z,pared,mob,cont,solid,r,i,a:(p.a||[]).map(([t,x,y,a,b,v])=>[t,gx(x,a),y,a,b,(v||0)+(d.kind=='casa3'?i:0)]),d:(p.d||[]).map(([t,x,y,v])=>[t,gx(x,D34[t].w),y,(v||0)+i]),fuego:p.fuego&&[gx(p.fuego[0],p.fuego[2]),p.fuego[1],p.fuego[2]],zom:(p.zom||[])}}
 // ROOMS sigue teniendo el mismo número de contenedores por tipo: es lo que miran botín, objetivos y sucesos
 for(const k in PLANOS34){const n=ROOMS[k].boxes.length;for(const p of PLANOS34[k]){const q=p.f.filter(f=>f[4]!=null).map(f=>f[4]).sort((a,b)=>a-b);if(q.length!=n||q.some((v,i)=>v!=i))throw Error('Fase 34: contenedores de '+k)}}
@@ -4375,6 +4480,466 @@ const rapida35=rapida;rapida=i=>{if(i==5&&!dead&&!panel&&!durmiendo&&!lleva35().
 addEventListener('keydown',e=>{if(e.code=='Digit6'&&!e.repeat&&!portada&&wrap.style.display!='flex'&&e.target.tagName!='TEXTAREA')rapida(5)});
 const barra35=pintaBarra;pintaBarra=()=>{barra35();botones[5].classList.toggle('pide35',energia<30)};
 barAnt='';
+// ====================================================================
+//  FASE 36 · CONSTRUIR (martillo, manual por páginas, vallas, puertas, baúles, antorchas y estacas)
+// ====================================================================
+// Lo de la calle va sobre una malla girada como la fachada o la calle más próxima (giro33), no sobre las casillas del mapa.
+// world.mallas = [{x,y,a}]   world.obras = [{n número, t tipo, hp, ...}]: en la calle {m malla, u, v, e lado}; dentro de casa {r edificio, x, y}
+// Todo lo ajustable, junto. c: materiales · niv: nivel de Construcción · hp: aguante · xp: lo que enseña · rep: lo que cuesta reparar la mitad
+const OBRA={
+  valla:{n:'Valla de madera',pag:1,c:{madera:2,clavos:2},niv:0,hp:120,xp:2,rep:{madera:1,clavos:1},d:'Frena a los zombis hasta que la rompen'},
+  puerta:{n:'Puerta de valla',pag:1,c:{madera:3,clavos:3,cuerda:1},niv:0,hp:150,xp:4,rep:{madera:1,clavos:1},d:'Se abre y se cierra. Los zombis no saben abrirla, pero la rompen'},
+  antorcha:{n:'Antorcha de pie',pag:1,c:{madera:1,tela:1},niv:1,hp:60,xp:3,rep:{madera:1},d:'Alumbra la calle tres noches; luego se aviva con 1 madera'},
+  estacas:{n:'Estacas',pag:1,c:{madera:3,cuerda:1},niv:2,hp:110,xp:4,rep:{madera:1},d:'Hieren y frenan a los zombis que las pisan. Se van gastando'},
+  reforzada:{n:'Valla reforzada',pag:1,c:{madera:2,chatarra:2,clavos:4},niv:3,hp:330,xp:5,rep:{chatarra:1,clavos:1},d:'Casi el triple de aguante. Se puede poner encima de una valla normal'},
+  baul:{n:'Baúl',pag:2,c:{madera:4,clavos:4},niv:1,hp:200,xp:5,rep:{madera:1,clavos:1},cap:25,d:'Guarda 25 de carga, dentro del refugio o en la calle'}};
+const CONSTRUIR={casa:30,alcance:72,energia:1,ruido:18,golpeZombi:8,ritmoZombi:1.1,estaca:18,ritmoEstaca:.9,frenoEstaca:.45,noches:3,tope:400, // casa: casillas desde el refugio en las que valen los materiales guardados
+  // probabilidad y cantidad en lo que aún no se ha registrado: tipo de edificio, número de contenedor
+  botin:{taller:{0:['martillo',.45,1],1:['clavos',1,6],5:['clavos',1,4]},nave:{1:['clavos',1,5],4:['martillo',.5,1]},casa3:{2:['clavos',.45,3]},cole:{2:['clavos',1,5]},super:{9:['clavos',.6,6]},casona:{2:['clavos',1,4]},casa2:{2:['clavos',1,3]},ferre:{0:['martillo',1,1],1:['clavos',1,8],2:['clavos',1,6]}}};
+const LADO36={valla:1,puerta:1,estacas:1,reforzada:1},MURO36={valla:1,puerta:1,reforzada:1},LAR36=2; // cada tramo mide dos pasos de 16 puntos
+if(!world.obras)world.obras=[];if(!world.mallas)world.mallas=[];world.obras=world.obras.filter(o=>OBRA[o.t]&&(o.r!=null||world.mallas[o.m]));if(!world.nObra)world.nObra=1;
+
+// ---------- Materiales, herramienta y habilidad ----------
+Object.assign(HOJA25,{martillo:['..gggggg....','.gwggggGG...','.gggggGGG...','..GG.bB.....','.....bB.....','.....bB.....','.....bB.....','.....bB.....','.....bB.....','.....BB.....'],
+  clavos:['.ggg....ggg.','..w......w..','..g..gg..g..','..g.gwwg.g..','..G..gG..G..','.....gG.....','..gg.gG.....','.gwwg.G.gg..','..gG...gwwg.','..gG....gG..','...G....gG..','.........G..']});
+ORDEN25.splice(ORDEN25.indexOf('azada')+1,0,'martillo');ORDEN25.splice(ORDEN25.indexOf('madera')+1,0,'clavos');
+Object.assign(PARA25,{martillo:'Para construir, reparar y desmontar: abre el Manual',clavos:'Para construir. Con 1 de chatarra se hacen 6 en el taller'});util.push('martillo');
+{const f=RAP[3][1];RAP[3][1]=()=>weapon=='martillo'?inv.find(i=>i.id=='martillo'):f()}
+TAL.push({n:'Martillo',c:{madera:2,chatarra:1},da:()=>inv.push({id:'martillo',born:world.clock}),ok:()=>weight()+ITEMS.martillo.w<=MAXW,d:'para construir, reparar y desmontar'},
+  {n:'Clavos (6)',c:{chatarra:1},da:()=>{for(let i=0;i<6;i++)inv.push({id:'clavos',born:world.clock})},ok:()=>weight()+.3<=MAXW,d:'para vallas, puertas y baúles'});
+const loot36=loot;loot=(kind,k)=>{const l=loot36(kind,k),q=(CONSTRUIR.botin[kind]||{})[k];if(q&&Math.random()<q[1]*(1+par('bot')))for(let i=0;i<q[2];i++)l.push(q[0]);return l};
+HAB.push('construccion');NHAB.construccion='Construcción';hab.construccion=jug.hab&&jug.hab.construccion||0;
+const renace36=renace;renace=()=>{pon36=null;renace36();hab.construccion=0};
+
+// ---------- Geometría ----------
+const gir36=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
+const pto36=(m,u,v)=>{const [c,s]=gir36(m.a);return[m.x+(u*c-v*s)*T,m.y+(u*s+v*c)*T]};
+const loc36=(m,x,y)=>{const [c,s]=gir36(m.a),X=(x-m.x)/T,Y=(y-m.y)/T;return[X*c+Y*s,Y*c-X*s]};
+// geometría de una pieza: tramos {ax,ay,bx,by} y objetos sueltos {ax,ay}; se calcula una vez
+const geo36=new Map();
+function sitio36(o,m=world.mallas[o.m]){if(o.r!=null)return{ax:(o.x+.5)*T,ay:(o.y+.8)*T,mx:(o.x+.5)*T,my:(o.y+.8)*T,a:0};
+  if(LADO36[o.t]){const [i,j]=o.p||[0,1],[ax,ay]=o.e?pto36(m,o.u,o.v+LAR36*i):pto36(m,o.u+LAR36*i,o.v),[bx,by]=o.e?pto36(m,o.u,o.v+LAR36*j):pto36(m,o.u+LAR36*j,o.v);return{ax,ay,bx,by,mx:(ax+bx)/2,my:(ay+by)/2,a:m.a,g:2.5+2*Math.abs(bx-ax)/Math.hypot(bx-ax,by-ay)}}
+  const [x,y]=pto36(m,o.u+.5,o.v+.5);return{ax:x,ay:y,mx:x,my:y,a:m.a}}
+const g36=o=>{let q=geo36.get(o.n);if(!q)geo36.set(o.n,q=sitio36(o));return q};
+const dSeg36=(q,x,y)=>{if(q.bx==null)return Math.hypot(x-q.ax,y-q.ay);const u=q.bx-q.ax,v=q.by-q.ay,k=Math.max(0,Math.min(1,((x-q.ax)*u+(y-q.ay)*v)/(u*u+v*v)));return Math.hypot(q.ax+u*k-x,q.ay+v*k-y)};
+const rota36=o=>o.hp<=0;
+// ¿tapa este punto? «todo» cuenta también las puertas abiertas (para saber si el recinto está cerrado)
+function tapa36(o,q,x,y,todo){if(rota36(o)||o.t=='estacas')return false;if(q.bx==null)return Math.hypot(x-q.ax,y-q.ay)<(o.t=='baul'?7.5:4.6);
+  const p=o.t=='puerta'&&o.ab&&!todo;if(Math.hypot(x-q.ax,y-q.ay)<(p?3:4.6)||Math.hypot(x-q.bx,y-q.by)<(p?3:4.6))return true;return!p&&dSeg36(q,x,y)<q.g}
+// casillas de 16 puntos con lo que hay en la calle: «free» se llama miles de veces por segundo
+let rej36=new Map(),fuera36=[],pasa36=false,todo36=false,sucio36=true;
+function rejilla36(){rej36=new Map();fuera36=[];for(const o of world.obras){if(o.r!=null)continue;const q=g36(o);fuera36.push(o);const x0=Math.min(q.ax,q.bx??q.ax)-9,x1=Math.max(q.ax,q.bx??q.ax)+9,y0=Math.min(q.ay,q.by??q.ay)-9,y1=Math.max(q.ay,q.by??q.ay)+9;
+    for(let j=Math.floor(y0/T);j<=Math.floor(y1/T);j++)for(let i=Math.floor(x0/T);i<=Math.floor(x1/T);i++){const k=j*4096+i,l=rej36.get(k);if(l)l.push(o);else rej36.set(k,[o])}}sucio36=true}
+const nada36=[],aqui36=(x,y)=>rej36.get(Math.floor(y/T)*4096+Math.floor(x/T))||nada36;
+const free36=free;free=(x,y)=>{if(!free36(x,y))return false;if(room||pasa36||!rej36.size)return true;for(const o of aqui36(x,y))if(tapa36(o,g36(o),x,y,todo36))return false;return true};
+rejilla36();
+// al cruzar una puerta abierta, si rozas un poste, el paso te lleva hacia el centro del hueco
+const move36=move;move=(o,dx,dy)=>{const x=o.x,y=o.y,m=move36(o,dx,dy);if(o!==P||room||!rej36.size)return m;const v=Math.hypot(dx,dy);if(Math.hypot(o.x-x,o.y-y)>v*.8)return m;
+  for(const p of aqui36(o.x,o.y)){if(p.t!='puerta'||!p.ab||rota36(p))continue;const q=g36(p);if(dSeg36(q,o.x,o.y)>13)continue;const L=Math.hypot(q.bx-q.ax,q.by-q.ay),ux=(q.bx-q.ax)/L,uy=(q.by-q.ay)/L;if(Math.abs(dx*uy-dy*ux)<v*.5)continue;
+    const k=(q.mx-o.x)*ux+(q.my-o.y)*uy;if(Math.abs(k)<.5)continue;const s=Math.sign(k)*Math.min(v,Math.abs(k));if(!blocked(o.x+ux*s,o.y+uy*s)){o.x+=ux*s;o.y+=uy*s}else move36(o,ux*s,uy*s);return true}return m};
+// buscar tierra para el huerto no cuenta las vallas (tienen puerta), y no se planta debajo de una
+const anda36=anda33;anda33=(...a)=>{pasa36=true;try{return anda36(...a)}finally{pasa36=false}};
+const suelo36=suelo33;suelo33=(i,j)=>{const s=suelo36(i,j);if(!s||!rej36.size||world.campo[i+','+j]!=null)return s;const x=(i+.5)*T,y=(j+.5)*T;return aqui36(x,y).some(o=>dSeg36(g36(o),x,y)<7)?'':s};
+
+// ---------- El recinto: ¿está el refugio cercado? ----------
+let rec36=null,cerc36=false;
+function recinto36(){if(!sucio36)return rec36;sucio36=false;rec36=null;const d=casa33();if(!d||!fuera36.length)return null;const cuarto=room;room=null;todo36=true;
+  try{const v=new Set(),q=[],pon=(x,y)=>{const k=y*8192+x;if(v.has(k))return;v.add(k);if(!blocked(x*4,y*4))q.push([x,y])};for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++)pon(Math.round((d.x+.5)*4)+x,Math.round((d.y+1.5)*4)+y);
+    if(!q.length)return null;for(let n=0;n<q.length;n++){if(q.length>45000)return null;const [x,y]=q[n];pon(x+1,y);pon(x-1,y);pon(x,y+1);pon(x,y-1)}
+    const borde=new Set(),den=new Set();for(const [x,y] of q){den.add(y*8192+x);for(const [a,b] of[[12,0],[-12,0],[0,12],[0,-12]])for(const o of aqui36(x*4+a,y*4+b))if(MURO36[o.t])borde.add(o)}
+    return rec36=borde.size?{den,borde:[...borde]}:null}finally{room=cuarto;todo36=false}}
+const dentro36=(x,y)=>{const r=recinto36();return!!r&&r.den.has(Math.round(y/4)*8192+Math.round(x/4))};
+const refugio36=fijaRefugio;fijaRefugio=()=>{refugio36();sucio36=true};
+function cambia36(){rejilla36();const r=recinto36();if(r&&!cerc36)premio('Refugio cercado');cerc36=!!r}
+{cerc36=!!recinto36()}
+// el asalto nocturno encuentra primero la valla. true: no ha pasado de ahí
+function asalto36(c,g){const r=recinto36();if(!r)return false;if(r.borde.some(o=>o.t=='puerta'&&o.ab&&!rota36(o))){c.push('Dejaste abierta la puerta de la valla.');return false}
+  const est=r.borde.some(o=>fuera36.some(e=>e.t=='estacas'&&!rota36(e)&&Math.hypot(g36(e).mx-g36(o).mx,g36(e).my-g36(o).my)<60)),a=r.borde[Math.random()*r.borde.length|0],l=r.borde.slice().sort((p,q)=>Math.hypot(g36(p).mx-g36(a).mx,g36(p).my-g36(a).my)-Math.hypot(g36(q).mx-g36(a).mx,g36(q).my-g36(a).my)).slice(0,3);
+  for(const o of l)o.hp=Math.max(0,o.hp-g*(1+Math.random()*.6)*(est?.7:1)*par('dano'));const mal=l.filter(rota36).length;cambia36();
+  if(mal){c.push(`Asalto de madrugada: han roto ${mal>1?mal+' tramos':'un tramo'} de la valla.`);return false}
+  c.push(`Asalto de madrugada: la valla aguanta. El tramo más dañado queda al ${Math.round(Math.min(...l.map(o=>o.hp/OBRA[o.t].hp))*100)} %.`);return true}
+
+// ---------- Materiales: los de la mochila y, cerca del refugio, también los guardados ----------
+const cofre36=o=>(o.r!=null?o.r:'f')+':b'+o.n;
+const deCasa36=deCasa;deCasa=()=>{const l=deCasa36(),d=casa33();if(d)for(const o of fuera36)if(o.t=='baul'&&Math.hypot(g36(o).ax/T-d.x,g36(o).ay/T-d.y)<=CONSTRUIR.casa){const k=cofre36(o);for(const it of world.opened[k]||[])l.push({k,it})}return l};
+const enZona36=()=>esCasa()||!room&&world.refugio!=null&&lejos()<=CONSTRUIR.casa,hay36=id=>enZona36()?tengo(id):count(id);
+const falta36=c=>Object.entries(c).filter(([k,n])=>hay36(k)<n),paga36=c=>{for(const [k,n] of Object.entries(c))gasta(k,n)};
+const dice36=c=>Object.entries(c).map(([k,n])=>`${n} ${n>1&&k=='cuerda'?'cuerdas':n>1&&k=='madera'?'maderas':n<2&&k=='clavos'?'clavo':ITEMS[k].n.toLowerCase()}`).join(', ');
+const nomb36=l=>l.map(([k,n])=>`${n-hay36(k)} de ${ITEMS[k].n.toLowerCase()}`).join(' y ');
+
+// ---------- Colocar: silueta verde o roja ----------
+let pon36=null; // {t tipo, rot lado, dir última dirección, punt puntero, o pieza propuesta, mal motivo}
+function empieza36(t){if(!count('martillo'))return aviso('Necesitas llevar un martillo.','#e0563f');if(nh('construccion')<OBRA[t].niv)return;if(room&&!(t=='baul'&&esCasa()))return aviso(t=='baul'?'Dentro, los baúles solo se ponen en tu refugio.':'Esto se construye en la calle.');
+  const f=falta36(OBRA[t].c);if(f.length)return aviso('Te falta: '+nomb36(f)+'.','#e0563f');closePanel();fishing=null;weapon='martillo';pon36={t,rot:P.dir=='side'?1:0,dir:P.dir,punt:null};aviso(movil?'Muévete o toca el suelo para elegir el sitio.':'Muévete o apunta con el ratón para elegir el sitio.')}
+const fin36=()=>{pon36=null};
+let ang36=['',0];const giraAqui36=(x,y)=>{const k=(x/T|0)+','+(y/T|0);if(ang36[0]!=k)ang36=[k,giro33(x/T,y/T)];return ang36[1]};
+// la malla de lo que ya hay cerca; si no hay nada, una nueva con el ángulo del sitio
+function malla36(x,y){let b=null,bd=170;for(const o of fuera36){const d=Math.hypot(g36(o).mx-x,g36(o).my-y);if(d<bd){bd=d;b=o.m}}return b!=null?{m:world.mallas[b],i:b}:{m:{x:Math.round(x),y:Math.round(y),a:giraAqui36(x,y)},i:-1}}
+const choca36=(o,q)=>[[-4,-3],[4,-3],[-4,1],[4,1],[0,-1]].some(([a,b])=>tapa36({...o,hp:1,ab:0},q,P.x+a,P.y+b));
+// una valla que topa con una pared se recorta justo hasta ella: así el cercado cierra sin huecos. p = parte del tramo que queda
+function ajusta36(o,m){delete o.p;if(!MURO36[o.t]||o.t=='puerta')return o;const q=sitio36(o,m),l=[];pasa36=true;for(let i=0;i<17;i++)l.push(free(q.ax+(q.bx-q.ax)*i/16,q.ay+(q.by-q.ay)*i/16));pasa36=false;if(!l.includes(false))return o;
+  let b=[0,-1];for(let i=0;i<17;i++)if(l[i]){let j=i;while(j<16&&l[j+1])j++;if(j-i>b[1]-b[0])b=[i,j];i=j}if(b[1]-b[0]>2)o.p=[Math.max(0,b[0]-1)/16,Math.min(16,b[1]+1)/16];return o}
+// '' si se puede; si no, el motivo
+function malo36(o,q,m){const largo=q.bx!=null;if(fuera36.length>=CONSTRUIR.tope)return'Ya hay demasiadas construcciones';
+  let libres=0;const N=largo?9:5;for(let i=0;i<N;i++){const [x,y]=largo?[q.ax+(q.bx-q.ax)*i/8,q.ay+(q.by-q.ay)*i/8]:[q.ax+[0,-6,6,0,0][i],q.ay+[0,0,0,-5,4][i]];pasa36=true;const ok=free(x,y);pasa36=false;if(ok)libres++;else if(!largo||!o.p)return'No cabe aquí'}
+  if(libres<(o.p?2:9)&&largo)return'No cabe aquí';
+  for(const d of doors)if(Math.hypot((d.x+.5)*T-q.mx,(d.y+1.5)*T-q.my)<60&&dSeg36(q,(d.x+.5)*T,(d.y+1.5)*T)<(o.t=='estacas'?8:17))return'Taparía una puerta';
+  for(const f of world.fires)if(dSeg36(q,(f.x+.5)*T,(f.y+.5)*T)<12)return'Ahí hay una hoguera';
+  for(let i=1;i<8;i++){const x=largo?q.ax+(q.bx-q.ax)*i/8:q.ax,y=largo?q.ay+(q.by-q.ay)*i/8:q.ay;if(i>2&&i<6&&world.campo[Math.floor(x/T)+','+Math.floor(y/T)])return'Ahí tienes una planta'}
+  for(const b of fuera36){const r=g36(b);if(Math.hypot(r.mx-q.mx,r.my-q.my)>50)continue;
+    if(largo&&r.bx!=null){if(b.m===o.m&&b.e==o.e){const k=o.e?'u':'v',s=o.e?'v':'u',D=Math.abs(b[s]-o[s]);if(b[k]==o[k]&&D<LAR36){if(!D&&o.t=='reforzada'&&b.t=='valla')continue;if(!D||b.t=='puerta'||o.t=='puerta'||b.t=='estacas'||o.t=='estacas')return'Ya hay algo aquí'}}
+        else if(Math.hypot(r.mx-q.mx,r.my-q.my)<9&&b.m!==o.m)return'Ya hay algo aquí'}
+    else if(!largo&&r.bx==null){if(Math.hypot(r.ax-q.ax,r.ay-q.ay)<13)return'Ya hay algo aquí'}
+    else{const s=largo?q:r,p=largo?r:q;if(dSeg36(s,p.ax,p.ay)<(o.t=='baul'||b.t=='baul'?9:6))return'Ya hay algo aquí'}}
+  if(choca36(o,q))return'Estás encima: apártate un poco';if(zombies.some(z=>dSeg36(q,z.x,z.y)<10))return'Hay un zombi en medio';return''}
+function apunta36(){const w=pon36,[fx,fy]=facing();if(w.dir!=P.dir){w.dir=P.dir;w.punt=null;w.rot=P.dir=='side'?1:0}
+  if(w.punt&&w.punt.px!=null&&Math.hypot(P.x-w.punt.px,P.y-w.punt.py)>5)w.punt=null;let x,y;
+  if(w.punt){[x,y]=w.punt.sx!=null?[w.punt.sx/S+view.x,w.punt.sy/S+view.y]:[w.punt.x,w.punt.y];const d=Math.hypot(x-P.x,y-P.y),A=CONSTRUIR.alcance;if(d>A){x=P.x+(x-P.x)/d*A;y=P.y+(y-P.y)/d*A}}else{x=P.x+fx*21;y=P.y+fy*(fy>0?19:17)}return[x,y]}
+const ends36=(m,o)=>o.e?[[o.u,o.v],[o.u,o.v+LAR36]]:[[o.u,o.v],[o.u+LAR36,o.v]];
+function propone36(){const w=pon36;if(!w)return;const [x,y]=apunta36(),t=w.t;
+  if(room){const o={t,r:room.d.id,x:Math.floor(x/T),y:Math.floor((y+2)/T)};w.o=o;w.q=sitio36(o);w.mal=malDentro36(o);w.m=null;return}
+  const {m,i}=malla36(x,y),[lu,lv]=loc36(m,x,y);let b=null,bs=1e9;
+  if(LADO36[t]){const e=w.rot,U=Math.round(e?lu:lu-1),V=Math.round(e?lv-1:lv);for(let du=-1;du<2;du++)for(let dv=-1;dv<2;dv++){const o=ajusta36({t,m:i,u:U+du,v:V+dv,e},m),q=sitio36(o,m),mal=malo36(o,q,m);let s=Math.hypot(q.mx-x,q.my-y)+(mal?30:0);
+      if(!mal&&i>=0&&s<24){const E=ends36(m,o);if(fuera36.some(k=>k.m==i&&LADO36[k.t]&&ends36(m,k).some(([p,r])=>E.some(([c,d])=>c==p&&d==r))))s-=8}if(s<bs){bs=s;b=[o,q,mal]}}}
+  else{const o={t,m:i,u:Math.floor(lu),v:Math.floor(lv)},q=sitio36(o,m);b=[o,q,malo36(o,q,m)]}
+  [w.o,w.q,w.mal]=b;w.m=m}
+// dentro: una casilla libre que no corte el paso ni tape un mueble
+function malDentro36(o){const r=room,p=r.p34,k=o.x+','+o.y,X=Math.floor(r.w/2),libre=(x,y,s)=>x>=1&&y>=2&&x<r.w-1&&y<r.h-1&&!s.has(x+','+y);if(!libre(o.x,o.y,r.solid))return'No cabe aquí';if(o.y>=r.h-3&&Math.abs(o.x+.5-r.w/2)<1.7)return'Taparía la salida';
+  if(p)for(const n in p.r){const q=p.r[n];if(o.x>=q.x&&o.x<q.x+q.w&&o.y>=q.y&&o.y<q.y+q.h)return'Ese hueco es para una mejora'}
+  if(Math.abs(P.x-(o.x+.5)*T)<12.5&&P.y+1>o.y*T&&P.y-3<(o.y+1)*T)return'Estás encima: apártate un poco';
+  const mancha=s=>{const v=new Set(),q=[[X,r.h-2]];while(q.length){const [x,y]=q.pop(),j=x+','+y;if(v.has(j)||!libre(x,y,s))continue;v.add(j);q.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}return v},a=mancha(r.solid),s=new Set(r.solid);s.add(k);const b=mancha(s);if(b.size<a.size-1)return'Cortaría el paso';
+  const cosas=[...(p?p.cont:r.boxes.map(([x,y])=>({x,y,w:1,h:1}))),...muebles(r.d),...world.obras.filter(q=>q.r==r.d.id).map(q=>({x:q.x,y:q.y,w:1,h:1}))];
+  for(const q of cosas){const toca=v=>{for(let y=q.y-1;y<=q.y+q.h;y++)for(let x=q.x-1;x<=q.x+q.w;x++)if((x>=q.x&&x<q.x+q.w)!=(y>=q.y&&y<q.y+q.h)&&v.has(x+','+y))return true;return false};if(toca(a)&&!toca(b))return'Taparía un mueble'}return''}
+function golpe36(a){swing=.42;weapon='martillo';anim={kind:'melee',t:0,dur:.28,a};energia=Math.max(0,energia-CONSTRUIR.energia);suena(CONSTRUIR.ruido)}
+const astilla36=(x,y,n=8,c='#c99a64')=>{for(let i=0;i<n;i++)chispas.push({x:x+(Math.random()-.5)*18,y:y-5-Math.random()*8,vx:(Math.random()-.5)*60,vy:-20-Math.random()*40,t:.4,c:i%2?c:'#7a5638'})};
+function construye36(){const w=pon36;if(!w||swing>0)return;propone36();const D36=OBRA[w.t];if(w.mal)return say(w.mal+'.');if(!count('martillo')){fin36();return say('No llevas el martillo.')}if(cansado())return say('Estás agotado: no puedes construir.');
+  const f=falta36(D36.c);if(f.length){fin36();return say('Te falta: '+nomb36(f)+'.')}const o={n:world.nObra++,...w.o,hp:D36.hp};
+  if(o.r==null){if(o.m<0){world.mallas.push(w.m);o.m=world.mallas.length-1}
+    const v=o.t=='reforzada'&&world.obras.find(b=>b.t=='valla'&&b.m==o.m&&b.u==o.u&&b.v==o.v&&b.e==o.e);if(v){world.obras.splice(world.obras.indexOf(v),1);if(!rota36(v))inv.push({id:'madera',born:world.clock})}}
+  if(o.t=='antorcha')o.hasta=world.clock+CONSTRUIR.noches*DAY;paga36(D36.c);world.obras.push(o);if(o.t=='baul')world.opened[cofre36(o)]=[];if(o.r!=null)room.solid.add(o.x+','+o.y);
+  const q=g36(o);golpe36(Math.atan2(q.my-P.y,q.mx-P.x));astilla36(q.mx,q.my);world.est.mej.includes(D36.n)||world.est.mej.push(D36.n);xp('construccion',D36.xp);if(o.r==null)cambia36();
+  const g=falta36(D36.c);if(g.length){fin36();aviso(`${D36.n}: hecho. Para otra te falta ${nomb36(g)}.`,'#9fdc7a')}save()}
+
+// ---------- Usar lo construido: abrir, reparar, desmontar ----------
+const cerca36=()=>{const [fx,fy]=facing(),mano=weapon=='martillo';let b=null,bs=1e9;for(const o of world.obras){if(room?o.r!=room.d.id:o.r!=null)continue;const q=g36(o),d=dSeg36(q,P.x,P.y);if(d>(o.r!=null?25:q.bx!=null?17:22))continue;
+    if(!(mano||o.t=='puerta'&&!rota36(o)||o.t=='baul'||o.t=='antorcha'&&!rota36(o)))continue;const e=Math.hypot(q.mx-P.x,q.my-P.y)||1,cara=((q.mx-P.x)*fx+(q.my-P.y)*fy)/e,s=d-cara*9-(o.t=='puerta'||o.t=='baul'?4:0);if(s<bs){bs=s;b={type:'obra',o,cara,d}}}return b};
+const target36=target;target=()=>{if(pon36)return null;const t=target36();if(!world.obras.length)return t;const m=cerca36();if(!m)return t;if(!t)return m;if(t.type=='door'||t.type=='fire')return t;
+  if(t.type=='exit')return m.o.r!=null&&m.d<20?m:t;if(t.type=='campo')return m.o.t=='puerta'&&m.d<14&&m.cara>.3||!t.a?m:t;return m.d<19&&m.cara>.75?m:t};
+const pct36=o=>Math.max(1,Math.round(o.hp/OBRA[o.t].hp*100)),arde36=o=>o.t=='antorcha'&&!rota36(o)&&o.hasta>world.clock,mitad36=o=>{const r={};for(const [k,n] of Object.entries(OBRA[o.t].c))if(n>1)r[k]=n>>1;return r};
+let conf36=null;
+const pide36=pide;pide=t=>{if(t.type!='obra')return pide36(t);const o=t.o,D=OBRA[o.t],s=[],mal=o.hp<D.hp,mano=weapon=='martillo';
+  if(o.t=='puerta'&&!rota36(o))s.push(o.ab?'E: cerrar la puerta':'E: abrir la puerta');if(o.t=='baul')s.push(`E: abrir el baúl${(world.opened[cofre36(o)]||[]).length?'':' (vacío)'}`);
+  if(o.t=='antorcha'&&!rota36(o)){const n=Math.ceil((o.hasta-world.clock)/DAY);if(n<CONSTRUIR.noches)s.push(`E: avivar la antorcha (1 madera, ${n>0?`le queda${n>1?'n':''} ${n} noche${n>1?'s':''}`:'apagada'})`)}
+  if(mano&&mal)s.push(`F: reparar (${dice36(D.rep)})`);if(mano)s.push(conf36&&conf36.o==o&&conf36.t>performance.now()?'Q: confirmar desmontar':`Q: desmontar${Object.keys(mitad36(o)).length?` (recuperas ${dice36(mitad36(o))})`:''}`);
+  if(mal&&(mano||!s.length))s.push(rota36(o)?`${D.n}: destrozada`.replace(/(Baúl|Estacas): destrozada/,(m,a)=>a+(a=='Baúl'?': reventado':': destrozadas')):`${D.n} al ${pct36(o)} %`);return s.join(' · ')};
+function abre36(o){const k=cofre36(o),l=world.opened[k]=world.opened[k]||[];sel25=null;box={key:k,items:l,cap:Math.max(Math.ceil(sum(l)),OBRA.baul.cap),name:'Baúl',obra:o};panel=true;bag.style.display='block';renderBox();save()}
+// mover cosas a un baúl propio no cuenta como haberlas encontrado
+const cierra36=closePanel;closePanel=()=>{const b=box&&box.obra;cierra36();if(b)for(const t in GEN)previo[t]=cuenta(t)};
+function repara36(o){const D=OBRA[o.t];if(o.hp>=D.hp)return say('Está como nueva.');if(swing>0)return;if(cansado())return say('Estás agotado: no puedes reparar.');const f=falta36(D.rep);if(f.length)return say('Para reparar te falta '+nomb36(f)+'.');
+  const q=g36(o),antes=o.hp;if(rota36(o)&&o.r==null&&(choca36(o,q)||zombies.some(z=>dSeg36(q,z.x,z.y)<9)))return say('Hay algo en medio: apártate un poco.');paga36(D.rep);o.hp=Math.min(D.hp,o.hp+D.hp/2);golpe36(Math.atan2(q.my-P.y,q.mx-P.x));astilla36(q.mx,q.my,5);flota(`${pct36(o)} %`,'#9fdc7a');xp('construccion',.5);if(antes<=0&&o.r==null)cambia36();save()}
+function desmonta36(o){if(o.t=='baul'&&(world.opened[cofre36(o)]||[]).length)return say('Vacía antes el baúl.');if(!(conf36&&conf36.o==o&&conf36.t>performance.now())){conf36={o,t:performance.now()+3500};return}conf36=null;if(swing>0)return;
+  const q=g36(o);world.obras.splice(world.obras.indexOf(o),1);geo36.delete(o.n);if(o.t=='baul')delete world.opened[cofre36(o)];if(o.r!=null)room.solid.delete(o.x+','+o.y);golpe36(Math.atan2(q.my-P.y,q.mx-P.x));astilla36(q.mx,q.my);
+  if(!rota36(o))for(const [k,n] of Object.entries(mitad36(o))){let g=0;for(let i=0;i<n;i++)if(weight()+ITEMS[k].w<=MAXW){inv.push({id:k,born:world.clock});g++}if(g)flota(`+${g} ${ITEMS[k].n}`,'#ffe9a0')}if(o.r==null)cambia36();save()}
+const interact36=interact;interact=()=>{if(pon36)return construye36();const t=target();if(!t||t.type!='obra')return interact36();const o=t.o;
+  if(o.t=='baul')return abre36(o);if(o.t=='puerta'&&!rota36(o)){if(o.ab){const q=g36(o);if(choca36(o,q)||zombies.some(z=>[[-4,-3],[4,-3],[-4,1],[4,1]].some(([a,b])=>tapa36({...o,ab:0},q,z.x+a,z.y+b))))return say('Hay algo en medio de la puerta.')}o.ab=o.ab?0:1;suena(4);save();return}
+  if(o.t=='antorcha'&&!rota36(o)&&Math.ceil((o.hasta-world.clock)/DAY)<CONSTRUIR.noches){if(!hay36('madera'))return say('Necesitas 1 madera.');gasta('madera',1);o.hasta=world.clock+CONSTRUIR.noches*DAY;flota('Avivada','#ffb84a');save()}};
+const rapido36=rapido;rapido=()=>{if(box)return rapido36();if(pon36)return;const t=target();if(t&&t.type=='obra'){if(weapon=='martillo'&&t.o.hp<OBRA[t.o.t].hp)repara36(t.o);return}rapido36()};
+const ataque36=attack;attack=()=>{if(pon36)return construye36();ataque36()};
+const disparo36=shoot;shoot=(x,y)=>{if(pon36)return;disparo36(x,y)};
+const enter36=enter;enter=d=>{pon36=null;enter36(d);if(!room)return;const mios=world.obras.filter(o=>o.r==room.d.id),ok=(x,y)=>x>=1&&y>=2&&x<room.w-1&&y<room.h-1&&!room.solid.has(x+','+y);
+  // si el plano ha cambiado y su casilla ya no está libre, el baúl pasa a la más próxima
+  for(const o of mios){if(!ok(o.x,o.y)){let b=null,bd=1e9;for(let y=2;y<room.h-3;y++)for(let x=1;x<room.w-1;x++){const e=Math.hypot(x-o.x,y-o.y);if(e<bd&&ok(x,y)){bd=e;b=[x,y]}}if(b){[o.x,o.y]=b;geo36.delete(o.n)}}room.solid.add(o.x+','+o.y)}};
+const leave36=leave;leave=()=>{pon36=null;leave36()};const muere36=die;die=()=>{pon36=null;muere36()};
+addEventListener('keydown',e=>{if(e.repeat||dead||abierto||durmiendo||portada||wrap.style.display=='flex'||e.target.tagName=='TEXTAREA')return;
+  if(pon36&&(e.code=='Escape'||e.code=='KeyX')){e.preventDefault();e.stopImmediatePropagation();return fin36()}
+  if(fireOpen&&fireOpen.man!=null&&e.code=='KeyB'){e.stopImmediatePropagation();return}if(panel)return;
+  if(e.code=='KeyQ'){if(pon36){pon36.rot=pon36.rot?0:1;return}const t=target();if(t&&t.type=='obra'&&weapon=='martillo')desmonta36(t.o)}},true);
+can.addEventListener('mousemove',e=>{if(pon36&&!movil){const [x,y]=toque20(e);pon36.punt={sx:x/pxCss,sy:y/pxCss}}});
+can.addEventListener('mousedown',e=>{if(pon36&&!movil&&!portada&&!panel&&e.button==0){const [x,y]=toque20(e);pon36.punt={sx:x/pxCss,sy:y/pxCss};construye36()}});
+can.addEventListener('pointerdown',e=>{if(pon36&&movil&&e.pointerType!='mouse'){const [x,y]=toque20(e);pon36.punt={x:x/pxCss/S+view.x,y:y/pxCss/S+view.y,px:P.x,py:P.y}}});
+const hint36=hintAhora;hintAhora=t=>{hint36(t);if(!pon36||dead||panel||wrap.style.display=='flex')return;const D=OBRA[pon36.t],s=`E: construir${LADO36[pon36.t]?' · Q: girar':''} · X: terminar · ${pon36.mal||Object.entries(D.c).map(([k,n])=>`${ITEMS[k].n.toLowerCase()} ${hay36(k)}/${n}`).join(', ')}`;hint.style.display='block';if(hint.textContent!=s)hint.textContent=s};
+
+// ---------- Zombis: rompen lo que les corta el paso y se clavan las estacas ----------
+const cruza36=(q,x,y,X,Y)=>{if(q.bx==null){const u=X-x,v=Y-y,L=u*u+v*v||1,k=Math.max(0,Math.min(1,((q.ax-x)*u+(q.ay-y)*v)/L));return Math.hypot(x+u*k-q.ax,y+v*k-q.ay)<8}
+  const s=(a,b,c,d,e,f)=>(c-a)*(f-b)-(d-b)*(e-a),l=6/Math.hypot(q.bx-q.ax,q.by-q.ay),ax=q.ax-(q.bx-q.ax)*l,ay=q.ay-(q.by-q.ay)*l,bx=q.bx+(q.bx-q.ax)*l,by=q.by+(q.by-q.ay)*l;return s(ax,ay,bx,by,x,y)*s(ax,ay,bx,by,X,Y)<0&&s(x,y,X,Y,ax,ay)*s(x,y,X,Y,bx,by)<0};
+const tiembla36=new Map(),vio36=new WeakSet();let avisa36=-1e9,rev36=0;
+function rompe36(o,n){const antes=o.hp;o.hp=Math.max(0,o.hp-n);tiembla36.set(o.n,performance.now()+140);const q=g36(o),t=performance.now();astilla36(q.mx,q.my,3);
+  if(antes>0&&!o.hp){astilla36(q.mx,q.my,12);aviso(o.t=='estacas'?'Unas estacas se han roto.':o.t=='baul'?'Han reventado un baúl. Lo de dentro sigue ahí.':o.t=='antorcha'?'Han tirado una antorcha.':'¡Han roto un tramo de la valla!','#e0563f');cambia36();save()}else if(t-avisa36>25000&&o.t!='estacas'){avisa36=t;aviso('Están golpeando lo que has construido.','#e0563f')}}
+const update36=update;update=dt=>{const calle=!room&&fuera36.length&&!dead&&!panel&&!durmiendo&&!portada&&wrap.style.display!='flex',antes=calle?zombies.map(z=>[z,z.x,z.y]):null;update36(dt);
+  if(pon36&&(panel||dead))pon36=null;if(!calle||room||dead)return;
+  for(const [z,x,y] of antes){if(z.hp<=0||z.stun>0)continue;z.g36=(z.g36||0)-dt;z.e36=(z.e36||0)-dt;
+    for(const o of aqui36(z.x,z.y)){if(rota36(o))continue;const q=g36(o),d=dSeg36(q,z.x,z.y);
+      if(o.t=='estacas'){if(d<7){z.x=x+(z.x-x)*CONSTRUIR.frenoEstaca;z.y=y+(z.y-y)*CONSTRUIR.frenoEstaca;if(z.e36<=0){z.e36=CONSTRUIR.ritmoEstaca;z.hp-=CONSTRUIR.estaca;z.flash=.16;rompe36(o,6)}}continue}
+      if(z.alert>0&&d<13&&!(o.t=='puerta'&&o.ab)&&cruza36(q,z.x,z.y,P.x,P.y)){z.x=x;z.y=y;z.left=P.x<z.x;z.anda=.2;z.fase=((z.fase||0)+dt*1.2)%1;if(z.g36<=0){z.g36=CONSTRUIR.ritmoZombi*(.85+Math.random()*.3);rompe36(o,CONSTRUIR.golpeZombi*par('dano')*(night()?1.25:1))}break}}}
+  // los que acaban de llegar no pueden aparecer dentro del cercado
+  if((rev36-=dt)<0){rev36=.4;const r=recinto36();if(r&&zombies.some(z=>!vio36.has(z)))zombies=zombies.filter(z=>{if(vio36.has(z))return true;vio36.add(z);return!dentro36(z.x,z.y)})}};
+
+// ---------- Dibujo: tablas de pie que siguen la inclinación de la malla ----------
+const MAD36=['#a8743f','#9a6837','#b17d47','#93622f'],HI36=[[13,12,14,12,13],[13,6,14,12,8],[4,12,7,3,13],[2,3,1,3,2]],est36=o=>rota36(o)?3:o.hp<OBRA[o.t].hp*.34?2:o.hp<OBRA[o.t].hp*.67?1:0;
+const cont36=c=>{const w=c.canvas.width,h=c.canvas.height,d=c.getImageData(0,0,w,h),a=d.data,l=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const n=(y*w+x)*4;if(a[n+3]>200)continue;for(const [i,j] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<w&&Y<h&&a[(Y*w+X)*4+3]>200){l.push(x,y);break}}}for(let i=0;i<l.length;i+=2)R(c,'#2a1c16',l[i],l[i+1],1,1)};
+const spr36=new Map(),M36=26; // margen del dibujo alrededor del punto inicial
+// un tramo desde (0,0) hasta (dx,dy). Se corta en tiras a lo ancho para que cada una se ordene por su profundidad
+function tramo36(t,dx,dy,e){const k=[t,Math.round(dx*4),Math.round(dy*4),e].join();let r=spr36.get(k);if(r)return r;const x0=Math.min(0,dx),y0=Math.min(0,dy),w=Math.ceil(Math.abs(dx))+M36*2,h=Math.ceil(Math.abs(dy))+M36*2,L=Math.hypot(dx,dy),gr=1+Math.round(2*Math.abs(dy)/L);
+  const im=cv(w,h,c=>{const at=n=>[Math.round(M36-x0+dx*n/L),Math.round(M36-y0+dy*n/L)],col=(n,h0,h1,k,g=gr)=>{const [x,y]=at(n);R(c,k,x-(g>>1),y-h1,g,h1-h0)},poste=(n,a,k='#7d5530')=>{const [x,y]=at(n);R(c,k,x-2,y-a,4,a+1);R(c,tin34(k,.35),x-2,y-a,4,1);R(c,tin34(k,-.25),x+1,y-a+1,1,a)},N=Math.round(L);
+    if(t=='estacas'){for(let n=4;n<N;n+=8){const [x,y]=at(n),a=e==3?3:e==2&&n%16<8?5:9;for(let i=0;i<=a;i++){const q=Math.round(i*.8);R(c,i>a-3&&e<3?'#e9d3a4':'#8a5a30',x-4+q,y-i,2,1);R(c,i>a-3&&e<3?'#f3e2bd':'#a8743f',x+3-q,y-i,2,1)}if(e<3)R(c,'#d9c08a',x-1,y-5,3,2)}for(let n=0;n<N;n++){const [x,y]=at(n);if(e<2)R(c,'#6b4a2c',x,y-4,1,1)}}
+    else if(t=='postes'){poste(0,18);poste(L,18)}
+    else{const alto=t=='puerta'||t=='hoja'?2:t=='reforzada'?2:0,H36=HI36[e];const hoja=t=='puerta'||t=='hoja',a=hoja&&t=='puerta'?2:0,b=N-a;
+      for(let n=a;n<=b;n++){const i=Math.floor(n/6.5)%5,q=n%6.5,al=H36[i]+(e<3?alto:0),k=hoja?tin34(MAD36[i%4],-.12):MAD36[i%4];if(q<1&&n>a){col(n,0,Math.max(2,al-2),'#4a3020');continue}col(n,0,al,k);col(n,al-1,al,tin34(k,.35));if(q<2)col(n,1,al-1,tin34(k,.14))}
+      if(e<3)for(let n=a;n<=b;n++)if(Math.abs(dx)>6){const al=H36[Math.floor(n/6.5)%5];if(t=='reforzada'){col(n,3,6,'#8f9aa2',1);if(al>9)col(n,9,12,'#a7b1b8',1);if(n%6==3){col(n,4,5,'#e2e8ea',1);if(al>9)col(n,10,11,'#e2e8ea',1)}}else{col(n,3,5,'#7d5530',1);if(al>8)col(n,8,10,'#7d5530',1);if(n%6==3){col(n,4,5,'#d5d9da',1);if(al>8)col(n,9,10,'#d5d9da',1)}}}
+      else if(t=='reforzada'&&n%8<4)col(n,H36[Math.floor(n/6.5)%5]+1,H36[Math.floor(n/6.5)%5]+2,'#a7b1b8');
+      if(t=='reforzada'&&e<2)for(let n=3;n<b;n+=6.5){const [x,y]=at(n);R(c,'#cfd6da',x,y-HI36[e][Math.floor(n/6.5)%5]-5,1,3)}
+      if(hoja&&e<3&&Math.abs(dx)>10){for(let n=a+2;n<b-2;n++){const y=2+Math.round((n-a)/(b-a)*10);col(n,y,y+2,'#6b4528',1)}const [x,y]=at(b-4);R(c,'#ffd766',x,y-8,2,3)}
+      if(t=='puerta'){poste(0,18,'#6b4528');poste(L,18,'#6b4528')}else if(t!='hoja'){const p=e==3?4:15+alto;poste(0,p,t=='reforzada'?'#5f666c':'#7d5530');poste(L,p,t=='reforzada'?'#5f666c':'#7d5530')}}
+    cont36(c);c.globalCompositeOperation='destination-over';for(let n=-1;n<=N+1;n++){const [x,y]=at(n);R(c,'#1a142444',x-3,y,5,3)}});
+  const n=Math.max(1,Math.min(5,Math.round(Math.abs(dx)/6))),A=x0-M36,l=[];for(let i=0;i<n;i++){const a=i?Math.round(M36+Math.abs(dx)*i/n):0,b=i<n-1?Math.round(M36+Math.abs(dx)*(i+1)/n):w,f=(i+.5)/n;l.push({sx:a,w:b-a,x:A+a,y:n==1?dy/2:(dx<0?1-f:f)*dy})}
+  r={im,l,oy:y0-M36,h};if(spr36.size>500)spr36.clear();spr36.set(k,r);return r}
+const pinta36=(r,p,x,y)=>ctx.drawImage(r.im,p.sx,0,p.w,r.h,Math.round(x)+p.x,Math.round(y)+r.oy,p.w,r.h);
+// baúl y poste de antorcha: el frente sigue la misma inclinación, como las fachadas
+function baul36(a,e){const k='b'+a+','+e;let r=spr36.get(k);if(r)return r;const im=cv(40,48,c=>{const s=Math.tan(a*Math.PI/180);for(let i=-8;i<8;i++){const x=20+i,y=34+Math.round(i*s),b=i==-8||i==7,m=e==2,F1=b?'#6b4528':i%5==0?'#8a5a30':'#a8743f';R(c,F1,x,y-8,1,8);if(e<1)R(c,b?'#7d5530':i%5==0?'#a8743f':'#c08a50',x,y-14,1,6);else if(e==1){R(c,b?'#6b4528':'#3a2618',x,y-11,1,3);R(c,b?'#7d5530':'#c08a50',x,y-18,1,6)}else if(i%3)R(c,'#7d5530',x,y-9-(i&3),1,2);
+      if(!m){R(c,'#6f777d',x,y-9,1,2);if(i==-5||i==4)R(c,'#8b959b',x,y-(e?8:14),1,e?8:14)}if((i==-1||i==0)&&!m)R(c,'#ffd766',x,y-9,1,4)}cont36(c);c.globalCompositeOperation='destination-over';for(let i=-9;i<9;i++)R(c,'#1a142444',20+i,34+Math.round(i*s),1,3)});spr36.set(k,r=im);return r}
+const abierto36=o=>rota36(o)?2:box&&box.obra==o?1:0;
+function antorcha36(x,y,on,rota,t){R(ctx,'#1a142444',x-4,y,8,2);if(rota){R(ctx,'#2a1c16',x-6,y-4,13,4);R(ctx,'#7d5530',x-5,y-3,11,2);return}R(ctx,'#2a1c16',x-2,y-21,4,22);R(ctx,'#8a5a30',x-1,y-20,2,20);for(const [a,b] of[[-3,0],[2,0]]){R(ctx,'#2a1c16',x+a-1,y-3,3,4);R(ctx,'#6b4528',x+a,y-2,1,2)}R(ctx,'#2a1c16',x-3,y-25,6,6);R(ctx,on?'#d9c08a':'#6d6a60',x-2,y-24,4,4);
+  if(on){const k=(t/130+x|0)%3;R(ctx,'#e0561f',x-3,y-29+k%2,6,6);R(ctx,'#ffa52e',x-2,y-31+k,4,7);R(ctx,'#ffe27a',x-1,y-28,2,4)}}
+const visto36=q=>q.mx>view.x-40&&q.mx<view.x+can.width/S+40&&q.my>view.y-30&&q.my<view.y+can.height/S+50;
+function lista36(o,q,l){const t=performance.now(),j=tiembla36.get(o.n)>t?(t/35&1?1:-1):0,x=q.ax+j,y=q.ay;
+  if(q.bx==null){l.push({y:y+1,i0:x-20,i1:x+20,f:()=>o.t=='baul'?ctx.drawImage(baul36(q.a,abierto36(o)),Math.round(x)-20,Math.round(y)-30):antorcha36(Math.round(x),Math.round(y),o.hasta>world.clock&&prende36(),rota36(o),t)});return}
+  const dx=q.bx-q.ax,dy=q.by-q.ay,pon=(r)=>{for(const p of r.l)l.push({y:y+p.y,i0:x+p.x,i1:x+p.x+p.w,f:()=>pinta36(r,p,x,y)})};
+  if(o.t=='puerta'&&o.ab&&!rota36(o)){pon(tramo36('postes',dx,dy,0));pon(tramo36('hoja',...(o.e?[-dy*.0+dy*.82,-dx*.82]:[dy*.82,-dx*.82]),est36(o)))}else pon(tramo36(o.t,dx,dy,est36(o)))}
+const prende36=()=>{const h=hora();return h>=18.5||h<7};
+const actores36=addActors;addActors=l=>{actores36(l);for(const o of fuera36){const q=g36(o);if(visto36(q))lista36(o,q,l)}};
+const pintaCasa36=pintaCasa;pintaCasa=l=>{pintaCasa36(l);for(const o of world.obras)if(o.r==room.d.id)lista36(o,g36(o),l)};
+const lamparas36=lamparas;lamparas=()=>{const l=lamparas36();if(prende36())for(const o of fuera36)if(arde36(o)){const q=g36(o);if(q.ax>view.x-170&&q.ax<view.x+can.width/S+170&&q.ay>view.y-170&&q.ay<view.y+can.height/S+190)l.push([q.ax,q.ay-6,130,1])}return l};
+// la silueta: se pinta encima de todo para que se vea siempre
+const fan36=document.createElement('canvas');
+function silueta36(){const w=pon36;propone36();const o={...w.o,n:-1,hp:OBRA[w.t].hp,hasta:0},q=w.q,l=[],c0=ctx,z=110,lib=!w.mal;fan36.width=fan36.height=z*2;const c=fan36.getContext('2d');ctx=c;try{c.imageSmoothingEnabled=false;c.translate(z-Math.round(q.mx),z-Math.round(q.my));lista36(o,q,l);for(const p of l.sort((a,b)=>a.y-b.y))p.f();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';R(c,lib?'#58d85c90':'#e8382ca0',0,0,z*2,z*2)}finally{ctx=c0}
+  ctx.setTransform(S,0,0,S,-Math.round(view.x*S),-Math.round(view.y*S));ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.82;ctx.drawImage(fan36,Math.round(q.mx)-z,Math.round(q.my)-z);ctx.globalAlpha=1;ctx.setTransform(1,0,0,1,0,0)}
+const draw36=draw;draw=time=>{draw36(time);if(pon36&&!panel&&!dead&&!portada&&wrap.style.display!='flex')silueta36()};
+const mapa36=drawMap;drawMap=()=>{mapa36();const c=mm.getContext('2d');c.setLineDash([]);c.lineCap='round';for(const [k,w] of[['#2b2118',5],['',2.5]])for(const o of fuera36){const q=g36(o);c.strokeStyle=k||(rota36(o)?'#e0563f':o.t=='antorcha'?'#ffb84a':o.t=='reforzada'?'#c9d2d8':'#e0a862');c.lineWidth=w;c.beginPath();c.moveTo(q.ax/8,q.ay/8);c.lineTo((q.bx??q.ax+.1)/8,(q.by??q.ay)/8);c.stroke()}};
+
+// ---------- El manual: cuatro páginas, desde la mochila o con B fuera del refugio ----------
+const PAG36=['Refugio','Exterior','Muebles','Herramientas'];
+{const c=document.createElement('style');c.textContent=`
+#bag18 .cab25 .man36b{flex:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd766;color:#1c1512;margin-left:auto}
+.man36 .pag36{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}#bag18 .man36 .pag36 button{flex:1;min-height:38px;padding:4px 8px;font-size:13px;background:#8a5a30;color:#fff3d6}#bag18 .man36 .pag36 button[aria-selected=true]{background:#ffd766;color:#1c1512}
+.man36 .hoja36{background:#f0e2c0;color:#33231a;padding:4px 12px;overflow:auto;max-height:min(440px,58vh);overscroll-behavior:contain;touch-action:pan-x pan-y;font-size:13px;line-height:1.4}
+.man36 .fila36{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:2px solid #d9c59a}.man36 .fila36:last-child{border:0}.man36 .fila36>canvas{flex:none;width:52px;height:52px;image-rendering:pixelated;background:#dcc99b;border-radius:3px}.man36 .fila36.no36>canvas{filter:grayscale(1) opacity(.45)}
+.man36 .fila36>div{flex:1;min-width:0}.man36 .fila36 b{font-size:14px}.man36 .fila36 small{display:block;font-size:13px;font-weight:normal}.man36 .si36{color:#2f6b22;font-weight:bold}.man36 .fa36{color:#a5281c;font-weight:bold}
+#bag18 .man36 .fila36 button{flex:none;min-height:40px;padding:5px 12px;font-size:13px;background:#8a5a30;color:#fff3d6}#bag18 .man36 .fila36 button:disabled{background:#cdb98c;color:#6d5a40}
+.man36 .pie36{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px}.man36 .pie36 span{flex:1}
+.movil .man36 .caj25{height:100%;box-sizing:border-box}.movil .inv25.man36{grid-template-rows:minmax(0,1fr)}.movil .man36 .hoja36{flex:1;max-height:none;min-height:0}.movil .man36 .fila36>canvas{width:40px;height:40px}.movil .man36 .pag36{margin-bottom:6px;flex-wrap:nowrap}.movil .man36 .fila36{padding:5px 0;gap:9px}.movil .man36 .pie36{margin-top:5px;font-size:12px}
+`;document.head.appendChild(c)}
+let pag36=1;
+function abreManual(p=pag36){if(dead||durmiendo)return;pon36=null;box=null;sel25=null;pag36=p;fireOpen={man:p};panel=true;bag.style.display='block';pintaManual()}
+const mini36=(t)=>{const c=document.createElement('canvas');c.width=c.height=36;const q=c.getContext('2d');q.imageSmoothingEnabled=false;if(OBRA[t]){const c0=ctx;ctx=q;try{if(t=='baul')q.drawImage(baul36(0,0),-2,-6);else if(t=='antorcha')antorcha36(18,33,true,false,0);else{const r=tramo36(t,30,0,0);q.drawImage(r.im,-M36+3,-M36+27)}}finally{ctx=c0}}else q.drawImage(cv(16,16,c=>dibuja25(c,t)),2,2,32,32);return c};
+const pide36c=(d,c,h,cu)=>{Object.entries(c).forEach(([k,n],i)=>{if(i)d.append(' · ');const a=cu(k);elem25('span',a>=n?'si36':'fa36',d,`${ITEMS[k].n.toLowerCase()} ${a}/${n}`)});if(h){d.append(' · ');elem25('span',tengo('herram')?'si36':'fa36',d,'herramientas '+(tengo('herram')?'✔':'✘'))}};
+function pintaManual(){const y=(bag.querySelector('.hoja36')||{}).scrollTop||0,misma=fireOpen.ult===pag36;fireOpen.ult=pag36;bag.innerHTML='';bag.classList.remove('ancho25','solo25');const v=elem25('div','inv25 sola25 man36',bag),s=elem25('section','caj25',v),h=elem25('div','cab25',s);elem25('b','',h,'Manual de construcción');elem25('span','pes25',h,'Construcción: nivel '+nh('construccion'));
+  const t=elem25('div','pag36',s);t.setAttribute('role','tablist');PAG36.forEach((n,i)=>{const b=elem25('button','',t,n);b.setAttribute('role','tab');b.setAttribute('aria-selected',i==pag36);b.onclick=()=>{pag36=i;fireOpen.man=i;pintaManual()}});
+  const j=elem25('div','hoja36',s),fila=(ic,n,d,c,he,cu,bt,f,no,extra)=>{const r=elem25('div','fila36'+(no?' no36':''),j);r.appendChild(mini36(ic));const x=elem25('div','',r);elem25('b','',x,n);elem25('small','',x,d);if(c)pide36c(elem25('small','',x),c,he,cu);if(extra)elem25('small','fa36',x,extra);if(bt){const b=elem25('button','',r,bt);b.type='button';if(f)b.onclick=()=>{b.blur();f()};else b.disabled=true}};
+  if(pag36==1||pag36==2){for(const k in OBRA){const D=OBRA[k];if(D.pag!=pag36)continue;const no=nh('construccion')<D.niv;fila(k,D.n,D.d,D.c,0,hay36,no?'Nivel '+D.niv:'Colocar',!no&&count('martillo')&&!falta36(D.c).length&&(!room||k=='baul'&&esCasa())?()=>empieza36(k):null,no,no?`Se aprende con Construcción ${D.niv}`:'')}}
+  else if(pag36==0){const I={barr:'madera',cocina:'caldo',bidon:'agua',almacen:'baul',huerto:'sem_g',radio:'componentes',luz:'combustible'};for(const k in MEJ){const q=sigue(k),n=nivel(k);fila(I[k]||'herram',`${MEJ[k].n} ${'★'.repeat(n)}${'☆'.repeat(MEJ[k].niv.length-n)}`,q?q.d:'Al máximo',q&&q.c,q&&q.h,tengo,q?'Construir':'',q&&esCasa()&&!falta(q).length?()=>{construye(k);if(panel)pintaManual()}:null)}}
+  else for(const q of TAL){const ic={Venda:'venda','Mochila grande':'tela',Cantimplora:'agua',Azada:'azada',Martillo:'martillo','Clavos (6)':'clavos'}[q.n]||'herram';fila(ic,q.n,q.d[0].toUpperCase()+q.d.slice(1),q.c,0,tengo,'Hacer',esCasa()&&q.ok()&&Object.entries(q.c).every(([k,n])=>tengo(k)>=n)?()=>{for(const [k,n] of Object.entries(q.c))gasta(k,n);q.da();flota('+1 '+q.n,'#9fdc7a');save();pintaManual()}:null)}
+  const p=elem25('div','pie36',s);elem25('span','',p,pag36==1||pag36==2?!count('martillo')?'Te falta un martillo: está en garajes y naves, o se hace en el taller (Herramientas).':room&&pag36==1?'Sal a la calle para colocar esto.':enZona36()?'Cuentan la mochila y lo guardado en tu refugio.':'Lejos del refugio solo cuenta lo que llevas.':esCasa()?'Cuentan la mochila y lo guardado en tu refugio.':'Esto se hace dentro de tu refugio.');
+  if(!movil){const b=elem25('button','',p,'Cerrar (E)');b.onclick=closePanel}if(misma)j.scrollTop=y}
+const renderInv36=renderInv;renderInv=()=>{renderInv36();const h=bag.querySelector('.cab25');if(!h)return;const b=document.createElement('button');b.type='button';b.className='man36b';b.textContent=movil?'Manual':'Manual de construcción';b.onclick=()=>abreManual();h.insertBefore(b,h.children[1]||null)};
+const taller36=abreTaller;abreTaller=()=>esCasa()?taller36():abreManual(pag36==0||pag36==3?1:pag36);
+const pintaTaller36=pintaTaller;pintaTaller=()=>{pintaTaller36();const l=bag.lastChild;line('Vallas, puertas, baúles, antorchas y estacas',[['Manual de construcción',()=>abreManual(1)]]);bag.insertBefore(bag.lastChild,l)};
+// el primer martillo presenta el manual, una vez por mundo
+let vig36=0;const upd36=update;update=dt=>{upd36(dt);if(dead||panel||portada||(vig36-=dt)>0)return;vig36=1;if(!world.man36&&count('martillo')){world.man36=1;aviso(movil?'Tienes un martillo. En la mochila está el Manual de construcción.':'Tienes un martillo. Pulsa B: Manual de construcción.','#9fdc7a');save()}};
+// una partida guardada justo donde hay algo construido sale al hueco más próximo
+if(!room&&blocked(P.x,P.y))orilla27(P);
+// ====================================================================
+//  FASE 37 · MÁS INTERIORES: muebles nuevos (mismas reglas que muebles34.js)
+//  d(c,W,H,e,v): e=0 cerrado · 1 abierto con cosas · 2 vacío
+// ====================================================================
+Object.assign(M34,{
+ botellero:{w:2,h:1,a:24,d(c,W,H,e,v){const m=MAD34[(v+1)%4],q=['#5c7d4c','#8a4a2c','#d9b14a','#4d7a9a','#a5483c','#d9d2c0'];blq34(c,0,0,32,39,3,m);R(c,'#6f8f98',2,6,28,20);R(c,'#8fb0b8',3,6,5,20);
+  for(let i=0;i<2;i++){const y=15+i*10;if(!(e==2&&i))for(let x=3,k=i*3+v;x<28;x+=4,k++)if((k*5+i)%7||!e)bot34(c,x,y-8,q[k%6],8);R(c,tin34(m,.3),1,y,30,2)}
+  pta34(c,2,28,14,10,m,1);pta34(c,16,28,14,10,m,-1);if(e){R(c,'#1a1110',3,29,12,8);if(e==1){bot34(c,5,31,'#5c7d4c');bot34(c,9,31,'#8a4a2c')}}}},
+ barra:{w:2,h:1,a:9,d(c,W,H,e,v){const m=MAD34[v%4];blq34(c,0,4,32,21,7,m);R(c,tin34(m,.5),0,4,32,1);for(let x=2;x<30;x+=7)R(c,tin34(m,-.25),x,15,5,6);R(c,'#c9a14a',1,22,30,1);
+  if(v%3==0){R(c,K34,12,0,8,8);R(c,'#c9ced2',13,1,6,3);R(c,'#e8c13a',14,4,1,3);R(c,'#e8c13a',17,4,1,3)}else if(v%3==1){R(c,'#e9e2d0',5,5,5,3);R(c,'#8a4a2c',6,5,3,1);R(c,'#d9b14a',20,3,4,5);R(c,'#fff3cf',20,3,4,1)}else{R(c,'#7f9aa0',4,1,10,7);R(c,'#d9a35c',5,4,3,3);R(c,'#c1843f',9,4,3,3);R(c,'#ffffff66',4,1,1,7)}}},
+ taburete:{w:1,h:1,a:0,d(c,W,H,e,v){const q=TEL34[v%5];R(c,K34,4,8,2,8);R(c,K34,10,8,2,8);R(c,'#8f9aa2',5,12,6,1);R(c,K34,2,3,12,6);R(c,q,3,4,10,3);R(c,tin34(q,.3),3,4,10,1)}},
+ futbolin:{w:2,h:1,a:8,d(c){R(c,K34,3,16,3,8);R(c,K34,26,16,3,8);R(c,K34,1,1,30,17);R(c,'#8d5c36',2,2,28,15);R(c,'#3f8a4a',4,4,24,9);R(c,'#e8efe0',15,4,1,9);for(let i=0;i<5;i++){const x=6+i*5;R(c,'#c9ced2',x,0,1,17);R(c,i%2?'#4d7a9a':'#c8563d',x-1,5,3,2);R(c,i%2?'#4d7a9a':'#c8563d',x-1,9,3,2);R(c,'#1a1110',x-1,i%2?0:15,3,2)}}},
+ tragap:{w:1,h:1,a:22,d(c){R(c,K34,0,0,16,37);R(c,'#7a2f6a',1,1,14,35);R(c,'#a34a8c',1,1,14,2);R(c,'#ffd766',2,3,12,4);R(c,'#c8563d',4,4,8,2);R(c,'#1a1a2a',2,9,12,10);['#e8c13a','#d8493a','#7fa35a'].forEach((q,i)=>{R(c,'#f4f1e8',3+i*4,11,3,6);R(c,q,3+i*4,13,3,2)});R(c,'#c9ced2',2,20,12,3);for(let i=0;i<3;i++)R(c,['#d8493a','#ffd766','#4fae4a'][i],3+i*4,21,2,1);R(c,'#1a1110',4,29,8,4)}},
+ barriles:{w:2,h:1,a:12,d(c,W,H,e){for(const [x,y] of[[0,6],[16,6]]){R(c,K34,x+1,y,14,22);R(c,'#9a6b43',x+2,y+1,12,20);R(c,'#b9895c',x+2,y+1,4,20);R(c,'#5e6468',x+1,y+5,14,2);R(c,'#5e6468',x+1,y+15,14,2);R(c,'#c9a14a',x+7,y+11,3,3)}if(e){R(c,'#1a1110',3,5,10,4);if(e==1)R(c,'#7fb3cf',4,6,8,2)}else{R(c,K34,9,0,14,8);R(c,'#a9774a',10,1,12,6);R(c,'#c9966a',10,1,12,2)}}},
+ bici:{w:2,h:1,a:4,d(c,W,H,e,v){const q=['#c8563d','#4d7a9a','#5c7d4c'][v%3],rueda=x=>{c.strokeStyle=K34;c.lineWidth=2;c.beginPath();c.arc(x,13,5.5,0,7);c.stroke();c.strokeStyle='#8f9aa2';c.lineWidth=1;c.beginPath();c.arc(x,13,3.5,0,7);c.stroke()};rueda(7);rueda(25);c.strokeStyle=K34;c.lineWidth=3;const t=()=>{c.beginPath();c.moveTo(7,13);c.lineTo(12,6);c.lineTo(22,6);c.lineTo(16,13);c.lineTo(7,13);c.moveTo(12,6);c.lineTo(16,13);c.moveTo(22,5);c.lineTo(25,13);c.stroke()};t();c.strokeStyle=q;c.lineWidth=1.5;t();R(c,K34,9,3,6,2);R(c,K34,20,2,6,2)}},
+ moto:{w:2,h:1,a:7,d(c,W,H,e,v){const q=['#a5483c','#3f6f94','#d9b14a'][v%3];for(const x of[1,21]){R(c,K34,x+1,12,8,10);R(c,K34,x,14,10,6);R(c,'#6b6f74',x+3,15,4,4)}R(c,K34,6,6,21,10);R(c,q,7,8,12,6);R(c,tin34(q,.35),7,8,12,1);R(c,'#3a3434',7,5,10,3);R(c,q,20,7,5,8);R(c,'#8f9aa2',10,14,8,3);R(c,K34,20,1,8,3);R(c,'#ffe9a0',26,6,3,3)}},
+ sierra:{w:2,h:1,a:8,d(c){R(c,K34,2,14,4,10);R(c,K34,26,14,4,10);R(c,K34,0,4,32,13);R(c,'#8f9aa2',1,5,30,8);R(c,'#b9c2c6',1,5,30,1);R(c,'#5e6468',1,13,30,3);R(c,K34,13,0,8,9);R(c,'#dfe6e8',14,1,6,7);R(c,'#8f9aa2',16,4,2,2);R(c,'#d9a35c',2,7,10,3);R(c,'#d9a35c',22,7,8,3);R(c,'#d8332a',4,14,3,1)}},
+ tablones:{w:2,h:1,a:20,d(c,W,H,e,v){R(c,K34,0,30,32,6);for(let i=0;i<7;i++){const y=(i*5+v)%7,x=1+i*4.4|0;R(c,K34,x-1,y,5,35-y);R(c,['#d9a35c','#c08a52','#a9774a'][(i+v)%3],x,y+1,3,33-y);R(c,'#ffffff30',x,y+1,1,33-y)}R(c,'#5e6468',0,18,32,2)}},
+ fotocop:{w:1,h:1,a:9,d(c){blq34(c,0,2,16,23,7,'#cfd3d0');R(c,'#8fa6ae',2,4,9,3);R(c,'#3f6f94',12,4,3,2);R(c,'#fbfaf5',3,13,10,2);for(const y of[16,20])R(c,'#8f9a9a',2,y,12,1)}},
+ fuente:{w:1,h:1,a:19,d(c){R(c,K34,3,0,10,13);R(c,'#8fc4dc',4,1,8,11);R(c,'#c4e4f0',5,2,2,9);R(c,K34,2,12,12,22);R(c,'#eef1ee',3,13,10,20);R(c,'#3f8fd0',5,16,2,2);R(c,'#d8493a',9,16,2,2);R(c,'#c5ccca',3,22,10,1)}},
+ ducha:{w:1,h:1,a:22,d(c){R(c,K34,0,0,16,37);R(c,'#b9d6da',1,1,14,31);R(c,'#e4f2f3',2,2,3,29);R(c,'#8f9aa2',11,3,1,16);R(c,'#8f9aa2',7,3,5,2);R(c,'#7fb3cf',8,6,1,2);R(c,'#7fb3cf',10,8,1,2);R(c,'#f0f4f2',1,31,14,5);R(c,'#c9d3d2',1,34,14,2);R(c,'#8f9aa2',8,1,1,31)}},
+ piano:{w:2,h:1,a:15,d(c){R(c,K34,0,0,32,31);R(c,'#4a2f22',1,1,30,29);R(c,'#6f4630',1,1,30,3);R(c,'#fbfaf5',11,6,10,7);R(c,'#8f8a80',12,8,8,1);R(c,'#8f8a80',12,10,8,1);R(c,'#f4f1e8',2,17,28,5);for(let x=4;x<29;x+=3)R(c,'#1a1110',x,17,1,3);R(c,'#2f1c14',2,23,28,6);R(c,'#c9a14a',14,28,1,2);R(c,'#c9a14a',17,28,1,2)}},
+ cuna:{w:1,h:1,a:9,d(c,W,H,e,v){R(c,K34,0,2,16,22);R(c,'#e9dfc8',1,3,14,20);R(c,TEL34[(v+1)%5],2,7,12,8);R(c,'#fbfaf5',3,5,10,4);for(let x=2;x<15;x+=3)R(c,'#b8a888',x,15,1,8);R(c,'#cbbf9f',1,14,14,1)}},
+ costura:{w:2,h:1,a:10,d(c,W,H,e,v){R(c,K34,3,16,2,10);R(c,K34,27,16,2,10);blq34(c,0,8,32,10,6,MAD34[v%4]);R(c,K34,8,0,15,10);R(c,'#2f3a44',9,1,13,3);R(c,'#2f3a44',18,4,4,5);R(c,'#2f3a44',9,4,2,4);R(c,'#e8c13a',14,2,4,1);R(c,'#c8563d',24,7,5,4);R(c,'#c8563d',2,10,8,3)}},
+ tornillos:{w:2,h:1,a:24,d(c,W,H,e,v){blq34(c,0,0,32,39,3,'#5f7480');for(let y=0;y<5;y++)for(let x=0;x<4;x++){const a=2+x*7,b=6+y*6;if(e&&y>2&&x<2){R(c,'#1a1110',a,b,6,5);if(e==1)R(c,'#c9ced2',a+1,b+2,4,2);continue}R(c,'#33424b',a,b,6,5);R(c,['#d9b14a','#c8563d','#9fb0b8','#7fa35a'][(x+y*3+v)%4],a+1,b+1,4,3);R(c,'#e9e2d0',a+2,b+2,2,1)}}},
+ percha:{w:2,h:1,a:16,d(c,W,H,e,v){R(c,K34,1,2,2,30);R(c,K34,29,2,2,30);R(c,'#8f9aa2',1,3,30,2);[0,1,2,3,4].forEach(i=>{const q=['#4a6d8c','#a5483c','#d9d2c0','#5c7d4c','#8a5a86','#c08a3a'][(i+v)%6],x=4+i*5;R(c,K34,x-1,6,6,18);R(c,q,x,7,4,16);R(c,tin34(q,-.3),x+3,8,1,15)});R(c,K34,1,30,30,1)}}
+});
+// un coche de cada color
+{const d0=M34.coche.d,COL=['#7d9aa8','#a5483c','#d9d2c0','#5c7d4c'];M34.coche.d=(c,W,H,e,v)=>{if(!(v%4))return d0(c,W,H,e,v);const o=cv(W,H,k=>d0(k,W,H,e,0)),x=o.getContext('2d'),im=x.getImageData(0,0,W,H),a=im.data,h=s=>{const n=parseInt(s.slice(1),16);return[n>>16,n>>8&255,n&255]},b=h(COL[0]),q=h(COL[v%4]);
+ for(let i=0;i<a.length;i+=4){const f=a[i]/b[0],g=a[i+1]/b[1],k=a[i+2]/b[2],cl=a[i+3]&&a[i+2]-a[i]>20&&a[i+2]-a[i]<60&&f>.6;if(cl){const m=(f+g+k)/3;for(let j=0;j<3;j++)a[i+j]=Math.min(255,q[j]*m)}}x.putImageData(im,0,0);c.drawImage(o,0,0)}}
+Object.assign(D34,{
+ buzones:{w:2,d(c,x,y){R(c,K34,x+2,y+3,28,16);for(let j=0;j<2;j++)for(let i=0;i<4;i++){R(c,'#a9774a',x+3+i*7,y+4+j*7,6,6);R(c,'#1a1110',x+4+i*7,y+5+j*7,4,1);R(c,'#e2c46a',x+7+i*7,y+8+j*7,1,1)}}},
+ carta:{w:2,d(c,x,y){R(c,'#7a5a3c',x+3,y+2,26,17);R(c,'#23302a',x+5,y+4,22,13);for(let i=0;i<4;i++){R(c,'#e8efe0',x+7,y+5+i*3,8+i%2*3,1);R(c,'#ffd766',x+22,y+5+i*3,3,1)}}},
+ bufandas:{w:2,d(c,x,y){R(c,K34,x+2,y+4,28,6);R(c,'#4d7a9a',x+3,y+5,26,4);for(let i=0;i<4;i++)R(c,'#f4f1e8',x+5+i*7,y+5,3,4);R(c,'#c9a14a',x+13,y+12,6,6);R(c,K34,x+14,y+17,4,2)}},
+ neon:{w:2,d(c,x,y,v){R(c,K34,x+3,y+4,26,12);R(c,'#2a2436',x+4,y+5,24,10);pixText(c,'BAR',x+7,y+5,'bold 9px monospace',v%2?'#7fe0c0':'#ff9a6a',.9)}},
+ jamones:{w:2,d(c,x,y){R(c,'#6f4630',x+1,y+3,30,2);for(const a of[3,12,21]){R(c,'#d9d2c0',x+a+3,y+5,1,2);R(c,K34,x+a,y+7,8,12);R(c,'#a5583c',x+a+1,y+8,6,9);R(c,'#d98a6a',x+a+2,y+9,2,5)}}}
+});
+// ====================================================================
+//  FASE 37 · planos nuevos. Mismo formato y reglas que planos34.js
+// ====================================================================
+Object.assign(ZON34,{
+ bar:{s:'losa',sc:['#a5583c','#97503a','#b0644a'],p:'zocalo',pc:['#ead9b4','#7a4a34']},
+ taberna:{s:'tabla',sc:['#7e5534','#734c2e','#8a5f3c'],p:'piedra',pc:['#b3ac9f','#8f897e']},
+ cafe:{s:'damero',sc:['#e6ddc8','#6f7f86'],p:'zocalo',pc:['#e8e0cc','#4f7f78']},
+ ultra:{s:'damero',sc:['#d9c7a4','#c0705a'],p:'liso',pc:['#efe6cc','#5c7d4c']},
+ ferre:{s:'losa',sc:['#b0aca0','#a5a195','#bab6aa'],p:'zocalo',pc:['#e6dfc8','#c08a3a']},
+ oficina:{s:'losa',sc:['#8f9fa8','#8696a0','#98a8b0'],p:'liso',pc:['#e6e6dc','#4d7a9a']},
+ portal:{s:'damero',sc:['#d3cfc4','#8f8a80'],p:'zocalo',pc:['#e2dac4','#8d5c36']},
+ moderno:{s:'tabla',sc:['#b39a78','#a88f6e','#bda483'],p:'liso',pc:['#dfe0da','#6f7f86']}
+});
+{const q=PLANOS34,r=rep34;
+q.casa3.push(
+ // 3 · piso estrecho
+ {z:{c:'cocina',d:'dorm',b:'bano',s:'salon'},m:[...r(2,'############'),...r(3,'#dddd##bbbb#'),...r(2,'##dd###bb###'),...r(3,'#ccccssssss#'),...r(2,'#ssssssssss#'),'############'],
+  f:[['cama2',1,2,1],['mesilla',3,2,2,3,'la mesilla'],['ropero1',4,2,1,1,'el ropero'],['water',7,2],['lavabo',8,2],['ducha',10,2],['nevera',1,7,0,0,'la nevera'],['fogon',4,7],['lenera',5,7,0,2,'la leñera'],['tele',9,7,1],['sofaE',8,9,2],['mesa',1,10,1],['planta',10,11,1]],
+  a:[['alfombra',7.4,8.3,3.2,1.7,4],['felpudo',5.2,11,1.6,.8]],d:[['ventana',1,0],['ventanal',8.6,0],['reloj',6,5]],r:{cama:[1,2,2,2,1],cocina:[4,7,1,1,1],bidon:[1,11],radio:[1,9],luz:[4,11]}},
+ // 4 · casa larga: todo da a un pasillo
+ {z:{c:'cocina',d:'dorm',b:'bano',e:'dorm',s:'salon'},m:[...r(2,'####################'),...r(3,'#cccc#dddd#bbb#eeee#'),...r(2,'##cc###dd###b###ee##'),...r(2,'#ssssssssssssssssss#'),'####ssssssssssss####','####################'],
+  f:[['nevera',1,2,0,0,'la nevera'],['encimera2',2,2,0],['fogon',4,2],['cama2',6,2,3],['comoda',8,2,1,1,'la cómoda'],['banera',11,2],['lavabo',13,2],['water',11,4],['cama1',15,2,0],['mesilla',16,2,1,3,'la mesilla'],['cuna',18,2],['lenera',9,7,0,2,'la leñera'],['tele',4,7,0],['sofaE',5,9,1],['libros',13,7,1],['planta',18,8,0],['mesa',1,8,2]],
+  a:[['alfombra',3.6,8,4,1.6,1],['felpudo',9.2,9,1.6,.8]],d:[['ventana',2,0],['ventana',7,0],['ventana',16,0],['cuadro',6,5,1],['reloj',11,5]],r:{cama:[6,2,2,2,1],cocina:[4,2,1,1,1],bidon:[18,7],radio:[6,7],luz:[15,9]}},
+ // 5 · casa de piedra con lareira
+ {z:{p:'piedra',d:'dorm',s:'salon'},m:[...r(2,'################'),...r(3,'#ppppppppp#dddd#'),...r(2,'#ppppppppp##dd##'),...r(3,'#pppppppppsssss#'),'################'],
+  f:[['lena34',1,2],['fregadero',3,2,0],['chimenea',4,2],['alacena',7,2,1,0,'la alacena'],['mesag',3,5,0],['silla',2,5,1],['sillaE',6,6,1],['lenera',1,7,0,2,'la leñera'],['cama2',11,2,2],['ropero1',14,2,0,1,'el ropero'],['libros',10,7,0,3,'la librería'],['sillon',14,7,0],['sofaE',12,9,3]],
+  a:[['alfombra',11.4,8,3,1.4,0],['felpudo',7.2,9,1.6,.8]],d:[['ventana',6,0],['ventana',12,0],['cuadro',9,0,0]],r:{cama:[11,2,2,2,1],cocina:[1,2,2,1,1],bidon:[1,9],radio:[9,2],luz:[10,9]},fuego:[4,2,2]},
+ // 6 · casa de los abuelos, con piano
+ {z:{d:'dorm',e:'dorm',c:'cocina',s:'salon'},m:[...r(2,'##################'),...r(3,'#dddd#eeee#cccccc#'),...r(2,'##dd####ee#cccccc#'),...r(2,'#sssssssss##cc####'),...r(2,'#ssssssssssssssss#'),'#####ssssssss#####','##################'],
+  f:[['cama2',1,2,2],['ropero1',4,2,2,1,'el ropero'],['cama1',6,2,2],['mesilla',7,2,0,3,'la mesilla'],['cama1',9,2,1],['nevera',11,2,0,0,'la nevera'],['encimera2',12,2,1],['fogon',14,2],['fregadero',15,2,1],['mesag',14,4,1],['piano',4,7],['tele',6,7,0],['lenera',14,9,0,2,'la leñera'],['sofaE',6,9,0],['planta',1,9,2],['mesa',1,10,0]],
+  a:[['alfombra',5.4,8.1,3.4,1.7,3],['felpudo',8.2,11,1.6,.8]],d:[['ventana',2,0],['ventana',7,0],['ventanal',12.5,0],['cuadro',1,5,2],['reloj',4,5],['cuadro',16,7,0]],r:{cama:[1,2,2,2,1],cocina:[14,2,1,1,1],bidon:[16,10],radio:[10,9],luz:[1,7]}},
+ // 7 · estudio moderno
+ {z:{s:'moderno',b:'bano'},m:[...r(2,'##############'),...r(3,'#sssssssss#bb#'),...r(2,'#sssssssss##b#'),...r(3,'#ssssssssssss#'),'##############'],
+  f:[['cama2',1,2,1],['comoda',3,2,3,1,'la cómoda'],['encimera2',5,2,2],['fogon',7,2],['nevera',8,2,0,0,'la nevera'],['ducha',11,2],['water',12,2],['libros',2,5,2,3,'la estantería'],['mesa',6,5,1],['cajas',10,7,0,2,'las cajas'],['sofa',2,8,2],['bici',10,9,1],['planta',1,9,1]],
+  a:[['alfombra',1.6,8.4,3.2,1.4,2],['felpudo',6.2,9,1.6,.8]],d:[['ventanal',1,0],['cuadro',3,0,1],['cuadro',9,0,2],['reloj',12,5]],r:{cama:[1,2,2,2,1],cocina:[7,2,1,1,1],bidon:[12,9],radio:[9,2],luz:[5,9]}},
+ // 8 · casa a medio arreglar
+ {z:{c:'cocina',s:'almacen'},m:[...r(2,'##############'),...r(3,'#cccc#sssssss#'),...r(2,'##cc##sssssss#'),...r(3,'#ssssssssssss#'),'##############'],
+  f:[['nevera',1,2,0,0,'la nevera'],['fregadero',2,2,2],['fogon',3,2],['cajas',7,2,0,2,'las cajas de la obra'],['caja',9,2],['ropero1',11,2,3,1,'el ropero'],['cama1',12,2,1],['sacos',6,5],['sacos',6,6],['tablones',4,7,1],['pale',9,5],['carro',1,7,0,3,'la caja de herramientas'],['mesa',10,8,2]],
+  a:[['felpudo',6.2,9,1.6,.8]],d:[['ventana',2,0],['ventana',9,0]],r:{cama:[12,2,1,2,1],cocina:[3,2,1,1,1],bidon:[1,9],radio:[12,7],luz:[12,9]}},
+ // 9 · casa con despacho
+ {z:{b:'bano',d:'dorm',l:'biblio',c:'cocina',s:'salon'},m:[...r(2,'##################'),...r(3,'#bbb#dddddd#lllll#'),...r(2,'##b####dd####ll###'),...r(3,'#cccccsssssssssss#'),'######ssssss######','##################'],
+  f:[['water',1,2],['banera',2,2],['mesilla',5,2,2,3,'la mesilla'],['cama2',6,2,0],['armario',8,2,1,1,'el armario'],['planta',10,2,0],['libros',12,2,1],['escritorio',14,2,1],['sillon',16,3,2],['fogon',1,7],['nevera',3,7,0,0,'la nevera'],['encimera2',4,7,0],['lenera',10,7,0,2,'la leñera'],['tele',15,7,1],['sofaE',14,9,2],['mesa',1,9,1]],
+  a:[['alfombra',6.8,3.6,2.6,1.2,3],['alfombra',13.2,8.1,3.6,1.6,0],['felpudo',8.2,10,1.6,.8]],d:[['ventana',5.5,0],['ventana',13,0],['cuadro',9,5,1],['reloj',12,5]],r:{cama:[6,2,2,2,1],cocina:[1,7,1,1,1],bidon:[16,8],radio:[12,7],luz:[6,10]}});
+q.taller.push(
+ // garaje de casa
+ {z:{g:'taller'},m:[...r(2,'############'),...r(8,'#gggggggggg#'),'############'],
+  f:[['estmetal',1,2,1,0,'la estantería de piezas'],['carro',3,2,0,1,'el carro de herramientas'],['trabajo',4,2,0,2,'el banco de trabajo'],['bidones',6,2,0,3,'los bidones'],['pale',8,2,0,4,'el palé de madera'],['ropero1',10,2,1,5,'el ropero viejo'],['coche',5,4,1],['bici',1,5,0],['lavadora',1,7],['moto',8,7,1],['ruedas',10,5]],
+  a:[['cajon',4.6,3.6,2.9,4.2],['felpudo',5.2,9,1.6,.8]],d:[['herrpared',4,0],['ventanal',6,0]],r:{cama:[10,8,1,2],cocina:[1,8],bidon:[1,9],radio:[10,4],luz:[3,9]}},
+ // carpintería
+ {z:{o:'pasillo',g:'taller'},m:[...r(2,'################'),...r(3,'#oooo#ggggggggg#'),...r(2,'##oo##ggggggggg#'),...r(4,'#gggggggggggggg#'),'################'],
+  f:[['escritorio',1,2,1],['taquillas',3,2,0,5,'la taquilla'],['estmetal',6,2,2,0,'la estantería de piezas'],['trabajo',8,2,0,2,'el banco de carpintero'],['pale',11,2,0,4,'el palé de madera'],['carro',13,2,0,1,'el carro de herramientas'],['bidones',4,7,0,3,'los bidones'],['sierra',9,5],['tablones',12,6,0],['tablones',10,9,2],['sacos',1,10],['sacos',2,10]],
+  a:[['felpudo',7.2,10,1.6,.8]],d:[['herrpared',8,0],['ventanal',11,0],['cartel',1,0,1],['extintor',1,5]],r:{cama:[14,9,1,2],cocina:[1,8],bidon:[1,9],radio:[14,4],luz:[5,10]}},
+ // trastero con barca
+ {z:{g:'taller'},m:[...r(2,'##############'),...r(7,'#gggggggggggg#'),'##############'],
+  f:[['taquillas',1,2,1,5,'la taquilla'],['estmetal',3,2,0,0,'la estantería de piezas'],['trabajo',5,2,0,2,'el banco de trabajo'],['carro',7,2,0,1,'el carro de herramientas'],['bidones',8,2,0,3,'los bidones'],['pale',10,2,0,4,'el palé de madera'],['barca',7,5],['moto',2,5,2],['bici',2,7,2],['redes',10,8]],
+  a:[['felpudo',6.2,8,1.6,.8]],d:[['herrpared',5,0],['boyas',10,0],['ventanal',2,0]],r:{cama:[12,3,1,2],cocina:[1,4],bidon:[1,8],radio:[12,6],luz:[5,7]}});
+q.nave.push(
+ // lonja
+ {z:{k:'vestuario',n:'almacen'},m:[...r(2,'##################'),...r(3,'#kkkk#nnnnnnnnnnn#'),...r(2,'##kk##nnnnnnnnnnn#'),...r(4,'#nnnnnnnnnnnnnnnn#'),'##################'],
+  f:[['arcon',1,2,2,3,'el arcón frigorífico'],['taquillas',3,2,1,5,'la taquilla de faena'],['estmetal',6,2,2,0,'la estantería de aparejos'],['cajas',9,2,0,1,'las cajas de chatarra'],['bidones',11,2,0,2,'los bidones'],['trabajo',13,2,0,4,'el banco de trabajo'],['cajaspez',7,5],['cajaspez',8,5,1],['cajaspez',9,5],['barca',11,6],['redes',2,8],['bascula',5,7],['ruedas',16,10]],
+  a:[['felpudo',8.2,10,1.6,.8]],d:[['boyas',7,0],['ventanal',11,0],['extintor',15,0],['cartel',1,5,0]],r:{cama:[16,4,1,2],cocina:[16,2],bidon:[1,10],radio:[4,7],luz:[14,10]}},
+ // depósito
+ {z:{n:'almacen'},m:[...r(2,'################'),...r(9,'#nnnnnnnnnnnnnn#'),'################'],
+  f:[['estmetal',1,2,2,0,'la estantería de aparejos'],['estmetal',3,2,1],['cajas',6,2,0,1,'las cajas de chatarra'],['bidones',9,2,0,2,'los bidones'],['arcon',11,2,2,3,'el arcón frigorífico'],['trabajo',13,2,0,4,'el banco de trabajo'],['estmetal',3,6,0],['estmetal',5,6,2,5,'la estantería de la ropa'],['estmetal',9,6,1],['estmetal',11,6,0],['pale',3,9],['pale',11,9],['cajas',9,9],['caja',5,9]],
+  a:[['felpudo',7.2,10,1.6,.8]],d:[['ventanal',3,0],['herrpared',13,0],['extintor',8,0],['cartel',5,0,2]],r:{cama:[14,9,1,2],cocina:[1,4],bidon:[1,10],radio:[14,4],luz:[1,7]}});
+q.super.push({z:{w:'almacen',t:'tienda'},m:[...r(2,'####################'),...r(4,'#wwwww#tttttttttttt#'),...r(2,'##ww###tttttttttttt#'),...r(4,'#tttttttttttttttttt#'),'####tttttttttttt####','####################'],
+  f:[['lineal',8,5,0,0,'el lineal de conservas'],['nevexpo',7,2,0,1,'la nevera de bebidas'],['frutas',13,2,0,2,'la frutería'],['lineal',10,5,5,3,'el lineal de menaje'],['lineal',13,5,1,4,'el lineal de bebidas'],['panera',11,2,0,5,'la panadería'],['lineal',15,5,2,6,'el lineal de legumbres'],['nevexpo',9,2,0,7,'la nevera del agua'],['frutas',15,2,1,8,'las cajas de fruta'],['cajas',1,2,0,9,'las cajas del almacén'],['lineal',8,8,1,10,'el lineal de agua'],['lineal',10,8,3,11,'el lineal de conservas'],['estmetal',4,2,1,12,'la estantería del almacén'],
+   ['lineal',13,8,4],['lineal',15,8,0],['caja',5,5],['pale',3,4],['mostrador',4,8,1],['cajareg',5,11],['cajareg',12,11],['cajareg',14,11],['carrito',1,11],['carrito',2,11]],
+  a:[['felpudo',9.2,12,1.6,.8]],d:[['jamones',4,6],['oferta',13,0,1],['oferta',9,0,0],['reloj',17,0],['extintor',18,0]],r:{cama:[1,4,1,2],cocina:[3,2],bidon:[18,8],radio:[18,2],luz:[17,11]},zom:[[14.5,7.6],[6.5,10.6],[12.5,4.5]]});
+q.farmacia.push({z:{t:'farmacia',r:'farmacia'},m:[...r(2,'################'),...r(3,'#tttttttttt#rrr#'),...r(2,'#tttttttttt##r##'),...r(2,'#tttttttttttttt#'),'################'],
+  f:[['medicinas',12,2,0,0,'la cajonera de medicinas'],['estmetal',6,2,0,1,'la estantería de vendas'],['nevera',14,2,0,2,'la nevera de la rebotica'],['vitrina',1,2,0,3,'la vitrina'],['vitrina',3,2],['mostrador',3,5,0],['mostrador',5,5,0],['bascula',9,2],['planta',10,2],['banco',9,8]],
+  a:[['felpudo',7.2,8,1.6,.8]],d:[['cruz',5,0],['cartel',8,0,1],['ventanal',12,0]],r:{cama:[14,7,1,2],cocina:[12,4],bidon:[1,7],radio:[10,5],luz:[12,8]}});
+// ---------- Tipos nuevos ----------
+// 0 botellero · 1 nevera o alacena · 2 almacén · 3 varios
+q.bar=[
+ {z:{t:'bar',k:'cocina'},m:[...r(2,'################'),...r(3,'#tttttttttt#kkk#'),...r(2,'#tttttttttt##k##'),...r(3,'#tttttttttttttt#'),'################'],
+  f:[['botellero',2,2,0,0,'el botellero'],['botellero',4,2,2],['arcon',6,2,2,3,'el arcón del hielo'],['tragap',9,2],['barra',1,4,0],['barra',3,4,1],['barra',5,4,2],['taburete',2,5,0],['taburete',4,5,0],['taburete',6,5,0],['nevera',12,2,0,1,'la nevera de la cocina'],['fogon',13,2],['fregadero',14,2,1],['cajas',11,7,0,2,'las cajas de reparto'],['futbolin',4,7],['mesa',1,9,0],['silla',3,9,0],['mesa',10,9,1],['silla',12,9,0]],
+  a:[['felpudo',7.2,9,1.6,.8]],d:[['neon',7,0,0],['bufandas',4,0],['carta',1,0],['cartel',10,0,1]],r:{cama:[9,4,1,2],cocina:[13,2,1,1,1],bidon:[1,7],radio:[14,7],luz:[5,9]}},
+ {z:{p:'taberna',a:'almacen'},m:[...r(2,'##############'),...r(3,'#pppppp#aaaaa#'),...r(2,'#pppppp##aa###'),...r(4,'#pppppppppppp#'),'##############'],
+  f:[['chimenea',1,2],['botellero',4,2,1,0,'el botellero'],['barra',4,4,1],['taburete',4,5,2],['taburete',5,5,2],['barriles',8,2,0,2,'los barriles'],['alacena',10,2,1,1,'la alacena de la bodega'],['sacos',12,3],['arcon',11,7,1,3,'el arcón'],['mesag',2,8,0],['silla',1,8,0],['sillaE',5,9,0],['mesa',9,9,0],['silla',11,9,1]],
+  a:[['felpudo',6.2,10,1.6,.8]],d:[['jamones',4,0],['bufandas',8,0],['cuadro',3,0,1],['carta',11,5]],r:{cama:[12,9,1,2],cocina:[1,2,2,1,1],bidon:[1,10],radio:[7,7],luz:[8,10]},fuego:[1,2,2]},
+ {z:{t:'cafe',b:'bano'},m:[...r(2,'##################'),...r(3,'#tttttttttttt#bbb#'),...r(2,'#tttttttttttt##b##'),...r(2,'#tttttttttttttttt#'),'##################'],
+  f:[['nevera',1,2,0,1,'la nevera'],['panera',2,2,0,2,'la vitrina de bollos'],['botellero',4,2,0,0,'el botellero'],['fogon',6,2],['barra',1,4,2],['barra',3,4,1],['barra',5,4,1],['taburete',2,5,1],['taburete',4,5,1],['taburete',6,5,1],['vending',11,2,0,3,'la máquina de refrescos'],['mesa',10,5,1],['silla',9,5,1],['mesa',1,8,1],['silla',3,8,1],['mesa',12,8,1],['silla',11,8,1],['water',14,2],['lavabo',16,2]],
+  a:[['felpudo',8.2,8,1.6,.8]],d:[['carta',2,0],['ventanal',8,0],['neon',4,0,1],['reloj',10,0]],r:{cama:[16,7,1,2],cocina:[6,2,1,1,1],bidon:[1,6],radio:[12,2],luz:[5,8]}}];
+// 0 conservas · 1 fruta · 2 bebida · 3 varios · 4 trastienda
+q.ultra=[
+ {z:{t:'ultra',w:'almacen'},m:[...r(2,'##############'),...r(3,'#tttttttt#www#'),...r(2,'#tttttttt##w##'),...r(3,'#tttttttttttt#'),'##############'],
+  f:[['lineal',1,2,0,0,'el lineal de conservas'],['frutas',3,2,0,1,'la frutería'],['nevexpo',5,2,0,2,'la nevera de bebidas'],['panera',7,2,1],['lineal',2,5,3,3,'el lineal de galletas'],['lineal',5,5,5],['cajas',10,2,0,4,'las cajas de la trastienda'],['sacos',12,2],['cajareg',2,8],['caja',10,7],['planta',9,9]],
+  a:[['felpudo',6.2,9,1.6,.8]],d:[['oferta',3,0,1],['cartel',1,0,1],['reloj',12,5]],r:{cama:[12,7,1,2],cocina:[12,4],bidon:[1,9],radio:[9,7],luz:[10,9]}},
+ {z:{w:'almacen',t:'ultra'},m:[...r(2,'############'),...r(3,'#wwww##tttt#'),...r(2,'##ww###tttt#'),...r(3,'#tttttttttt#'),'############'],
+  f:[['cajas',1,2,0,4,'las cajas de la trastienda'],['estmetal',3,2,1,3,'la estantería de latas'],['alacena',7,2,1,0,'la alacena de conservas'],['frutas',9,2,1,1,'la frutería'],['nevexpo',4,7,0,2,'la nevera de bebidas'],['mostrador',8,5,2],['sacos',1,7],['sacos',1,8],['bascula',10,7]],
+  a:[['felpudo',5.2,9,1.6,.8]],d:[['jamones',7,0],['carta',9,0],['cartel',1,5,2]],r:{cama:[10,8,1,2],cocina:[1,4],bidon:[1,9],radio:[7,5],luz:[8,9]}}];
+// 0 madera · 1 herramienta · 2 cuerda · 3 combustible y piezas
+q.ferre=[
+ {z:{t:'ferre',w:'almacen'},m:[...r(2,'##############'),...r(3,'#tttttttt#www#'),...r(2,'#tttttttt##w##'),...r(3,'#tttttttttttt#'),'##############'],
+  f:[['tornillos',1,2,0,1,'el mueble de los tornillos'],['tornillos',3,2,1],['estmetal',6,2,1,2,'la estantería de cuerda'],['tablones',11,2,0,0,'los tablones'],['bidones',9,7,0,3,'los bidones'],['mostrador',2,4,2],['mostrador',4,4,2],['sacos',10,2],['carro',8,2],['lineal',2,8,5],['pale',8,9]],
+  a:[['felpudo',6.2,9,1.6,.8]],d:[['herrpared',1,0],['herrpared',3,0],['oferta',6,0,0]],r:{cama:[12,7,1,2],cocina:[12,4],bidon:[1,9],radio:[1,6],luz:[5,9]}},
+ {z:{w:'almacen',t:'ferre'},m:[...r(2,'############'),...r(3,'#wwww##tttt#'),...r(2,'##ww###tttt#'),...r(3,'#tttttttttt#'),'############'],
+  f:[['tablones',1,2,1,0,'los tablones'],['bidones',3,2,0,3,'los bidones'],['tornillos',7,2,2,1,'el mueble de los tornillos'],['estmetal',9,2,1,2,'la estantería de cuerda'],['lineal',4,7,5],['mostrador',8,5,2],['ruedas',1,7],['carrito',10,7]],
+  a:[['felpudo',5.2,9,1.6,.8]],d:[['herrpared',7,0],['cartel',9,0,2],['herrpared',4,5]],r:{cama:[10,8,1,2],cocina:[1,4],bidon:[1,9],radio:[7,5],luz:[8,9]}}];
+// 0 archivador · 1 caja fuerte · 2 botiquín · 3 estantería
+q.oficina=[
+ {z:{o:'oficina',d:'biblio',p:'pasillo'},m:[...r(2,'################'),...r(3,'#ooooooo#dddddd#'),...r(2,'##oo#######dd###'),...r(3,'#pppppppppppppp#'),'################'],
+  f:[['escritorio',1,2,1],['archivador',3,2,0,0,'el archivador'],['escritorio',5,2,0],['fotocop',7,2],['libros',9,2,0,3,'la estantería del despacho'],['escritorio',11,2,2],['cajafuerte',13,2,0,1,'la caja fuerte'],['fuente',5,7],['sofa',6,7,1],['botiquin34',9,7,0,2,'el botiquín'],['mostrador',2,8,2],['planta',13,9,0],['planta',1,9,1]],
+  a:[['alfombra',10,3.4,4,1.2,1],['felpudo',7.2,9,1.6,.8]],d:[['corcho',3,0],['ventana',5,0],['ventana',11,0],['mapa',7,5],['reloj',10,5]],r:{cama:[14,7,1,2],cocina:[7,4],bidon:[1,7],radio:[10,4],luz:[4,9]}},
+ {z:{o:'oficina',d:'oficina',p:'pasillo'},m:[...r(2,'############'),...r(3,'#oooo##dddd#'),...r(2,'##oo###dd###'),...r(3,'#pppppppppp#'),'############'],
+  f:[['archivador',1,2,0,0,'el archivador'],['escritorio',3,2,2],['cajafuerte',7,2,0,1,'la caja fuerte'],['escritorio',9,2,1],['libros',4,7,2,3,'la estantería'],['botiquin34',9,7,0,2,'el botiquín'],['fuente',6,7],['planta',1,7,0],['sofaE',7,9,1]],
+  a:[['felpudo',5.2,9,1.6,.8]],d:[['corcho',1,0],['ventana',3,0],['ventana',8,0],['cartel',6,5,0]],r:{cama:[10,7,1,2],cocina:[4,4],bidon:[1,9],radio:[10,4],luz:[1,8]}}];
+// 0 comida · 1 ropa · 2 bebida · 3 varios · 4 libros
+q.piso=[
+ {z:{d:'dorm',b:'bano',e:'dorm',c:'cocina',s:'salon',k:'cocina',p:'portal'},m:[...r(2,'######################'),...r(3,'#dddd#bbb####bbb#eeee#'),...r(2,'##dd###b######b###ee##'),...r(2,'#cccssssss##ssssskkkk#'),'#cccsssssppppssssskkk#','########pppppp########','######################'],
+  f:[['cama2',1,2,0],['ropero1',4,2,1,1,'el ropero del 1º A'],['water',6,2],['ducha',8,2],['nevera',1,7,0,0,'la nevera del 1º A'],['fogon',4,7],['tele',5,7,1],['sofaE',4,9,0],['ducha',13,2],['water',15,2],['cama1',17,2,1],['mesilla',18,2,1,3,'la mesilla del 1º B'],['cama1',20,2,2],['libros',15,7,1,4,'la librería del 1º B'],['fogon',17,7],['nevera',20,7,0,2,'la nevera del 1º B'],['sofaE',15,9,2],['planta',8,10,0]],
+  a:[['felpudo',10.2,10,1.6,.8]],d:[['ventana',2,0],['ventana',18,0],['buzones',10,7],['cuadro',4,5,1],['reloj',16,5]],r:{cama:[1,2,2,2,1],cocina:[4,7,1,1,1],bidon:[13,10],radio:[12,7],luz:[1,9]}},
+ {z:{d:'dorm',c:'cocina',s:'moderno',t:'salon',p:'portal'},m:[...r(2,'####################'),...r(3,'#cccc#ddd##dddd#ccc#'),...r(2,'#cccc##d####dd##ccc#'),...r(2,'#ssssssss##tttttttt#'),'#sssssspppppppptttt#','######pppppppp######','####################'],
+  f:[['nevera',1,2,0,0,'la nevera del bajo A'],['fregadero',2,2,2],['fogon',3,2],['mesa',1,5,2],['cama1',6,2,0],['ropero1',8,2,3,1,'el ropero del bajo A'],['cama2',11,2,3],['mesilla',13,2,0,3,'la mesilla del bajo B'],['costura',16,2,0],['nevera',18,2,0,2,'la nevera del bajo B'],['fogon',18,4],['tele',5,7,0],['sofaE',3,9,3],['libros',14,7,0,4,'la librería del bajo B'],['sofaE',14,9,1],['planta',6,10,2]],
+  a:[['felpudo',9.2,10,1.6,.8]],d:[['ventana',2,0],['ventana',12,0],['ventana',16,0],['buzones',9,7]],r:{cama:[11,2,2,2,1],cocina:[3,2,1,1,1],bidon:[13,10],radio:[18,8],luz:[1,8]}}];
+}
+// ====================================================================
+//  FASE 37 · MÁS INTERIORES: motor
+// ====================================================================
+const VARIEDAD={
+ // edificios que ahora se abren, por su número en el mapa. No quitar ninguno: lo guardado va por número
+ nuevos:{"super":[413],"piso":[333,714,364,355],"bar":[416,890,889,1266,1190],"ultra":[345,361,10],"ferre":[347,358],"oficina":[1250,360,741],"nave":[367,371],"taller":[323,329,437,680],"casa3":[318,354,441,764,955,1205,1230,1214,905,1264,678,721]},
+ vacio:.45,  // parte de los muebles que ya estaban saqueados en los edificios nuevos
+ zombis:{bar:[1,2],ultra:[1,2],ferre:[1,1],oficina:[1,2],piso:[1,3]}}; // dentro, la primera vez: mínimo y máximo
+const NOM37={super:'Supermercado',bar:'Bar',ultra:'Ultramarinos',ferre:'Ferretería',oficina:'Oficinas',piso:'Edificio de pisos',nave:'Nave',taller:'Garaje',casa3:'Casa'};
+Object.assign(ROOMS,{bar:{w:16,h:11,f:['#a5583c','#97503a'],boxes:rep34(4,[2,2]),look:'locker'},ultra:{w:14,h:11,f:['#d9c7a4','#c0705a'],boxes:rep34(5,[2,2]),look:'shelf'},ferre:{w:14,h:11,f:['#b0aca0','#a5a195'],boxes:rep34(4,[2,2]),look:'locker'},oficina:{w:16,h:11,f:['#8f9fa8','#8696a0'],boxes:rep34(4,[2,2]),look:'locker'},piso:{w:22,h:12,f:['#9a6b43','#8d6039'],boxes:rep34(5,[2,2]),look:'chest'}});
+for(const k of['bar','ultra','ferre','oficina','piso'])RINCON[k]=RINCON[k]||{...RINCON.taller};
+for(const k in PLANOS34){const n=ROOMS[k].boxes.length;for(const p of PLANOS34[k]){const q=p.f.filter(f=>f[4]!=null).map(f=>f[4]).sort((a,b)=>a-b);if(q.length!=n||q.some((v,i)=>v!=i))throw Error('Fase 37: contenedores de '+k)}}
+// ---------- Quién conserva su plano de siempre: el refugio de una partida empezada antes de esta fase ----------
+var VIE37={casa3:3,taller:1,nave:1,farmacia:1,super:1},mundo37=null;
+function viejo37(id){if(mundo37!==world){mundo37=world;for(const k in SAL34)delete SAL34[k];fon34={k:''};dentroS.k='';mapaZ34={k:''};
+  if(!world.viejo37)world.viejo37=[...new Set([...Object.keys(world.mej||{}).filter(k=>Object.keys(world.mej[k]||{}).length),...(world.refugio!=null?[world.refugio]:[])].map(Number))]}
+  return world.viejo37.includes(id)}
+const plano37=plano34;plano34=d=>{viejo37(d.id);return plano37(d)};
+// ---------- Puertas nuevas ----------
+{const orden={};for(const d of doors)(orden[d.kind]=orden[d.kind]||new Set()).add(d.id);
+ for(const k in orden){ordS34[k]=1;[...orden[k]].sort((a,b)=>a-b).forEach((id,i)=>ordS34['#'+id]=i)}
+ for(const k in VARIEDAD.nuevos){let i=orden[k]?orden[k].size:0;ordS34[k]=1;for(const id of VARIEDAD.nuevos[k]){const b=BD[id];if(!b||doors.some(d=>d.id==id))continue;info(b);let r=null;
+  for(const ch of[b.main,...b.ch.filter(q=>q!=b.main)])for(let q=0;q<=16&&!r;q++){const [X,Y]=onChain(ch,.5+(q%2?1:-1)*(q+1>>1)*.055),x=X/T|0,y=(Y+12)/T|0;
+   if(inside(x,y)&&reached[I(x,y)]&&[[-5,5],[5,5],[-5,10],[5,10],[0,14]].every(([a,q])=>F[((Y+q)/Q|0)*FW+((X+a)/Q|0)]!=16)&&!blocked(X,Y+14))r=[X/T-.5,Y/T-1]}
+  if(!r)continue;const d={id,name:NOM37[k],kind:k,x:r[0],y:r[1],nuevo:1,n37:1};doors.push(d);const z=zonaDe(d);if(z)d.name+=' · '+z;ordS34['#'+id]=i++;puerta30.delete(id);pintado30.delete(id);bImg.delete(id);cristal.delete(id)}}
+ todas30=null}
+listo37=true;if(falta37){falta37=false;prepara27()} // la primera casa, tranquila y con lo básico, también si es de las nuevas
+// ---------- Botín: poco y propio de cada sitio ----------
+const bot37={bar:()=>[['agua'],[azar37(['lata','pan','fruta'])],['agua',azar37(['lata','combustible'])],[azar37(['chatarra','tela','cuerda'])]],
+ ultra:()=>[['lata','lata'],['fruta'],['agua'],[azar37(['lata','pan'])],[azar37(['sem_g','sem_p','sem_r','tela'])]],
+ ferre:()=>[['madera','madera'],[Math.random()<.35?'herram':'chatarra','chatarra'],['cuerda'],[azar37(['combustible','componentes','chatarra'])]],
+ oficina:()=>[['libro'],[azar37(['componentes','chatarra','municion'])],['venda'],[azar37(['libro','agua','tela'])]],
+ piso:()=>[[azar37(['lata','fruta','pan'])],['tela'],['agua'],[azar37(['venda','sem_r','cuerda','libro'])],[azar37(['libro','libro','madera'])]]},azar37=l=>l[Math.random()*l.length|0];
+const loot37=loot;loot=(kind,k)=>{let l=loot37(kind,k);if(bot37[kind]){l=[...bot37[kind]()[k],...l];const q=par('bot');if(q<0)l=l.filter(()=>Math.random()>-q);else if(q>0)l=l.flatMap(i=>Math.random()<q?[i,i]:[i])}
+  return room&&room.d.n37&&Math.random()<VARIEDAD.vacio?[]:l};
+if(typeof ENERGIA!='undefined')Object.assign(ENERGIA.botin,{bar:{1:['cafe',.5],2:['refresco',.5]},ultra:{2:['refresco',.5],4:['cafe',.4]},oficina:{3:['cafe',.35]},piso:{0:['cafe',.2]}});
+for(const [g,l] of Object.entries({agua:['bar','ultra','piso'],comida:['bar','ultra','piso'],sem:['ultra'],cura:['oficina'],chatarra:['ferre'],tela:['piso'],cuerda:['ferre'],combustible:['ferre'],componentes:['oficina','ferre'],herram:['ferre']}))if(FUENTE[g])FUENTE[g].push(...l);
+// ---------- Quién hay dentro ----------
+const enter37=enter;enter=d=>{enter37(d);const z=VARIEDAD.zombis[d.kind];if(!room||!z||esCasa()||world.cleared[d.id])return;mete15(Math.round((z[0]+(Math.random()*(z[1]-z[0]+1)|0))*par('zom')))};
 setTimeout(()=>{if(dia()>1||hora()>9)ayuda.style.display='none'},45000);
 if(!world.pista)nuevaPista();if(!world.objetivos)generaObjetivos();
 if(nuevo)resumen(['Cedeira está vacía. Necesitas agua, comida y un sitio seguro antes de que anochezca.','De noche hay más zombis, son más rápidos y ven más lejos. Si duermes en tu refugio, amaneces a salvo.'],'nuevo');
