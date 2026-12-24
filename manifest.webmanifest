@@ -1,0 +1,38 @@
+{
+ "id": "./",
+ "name": "Zedeira",
+ "short_name": "Zedeira",
+ "description": "Sobrevive al apocalipsis zombi en las calles de Cedeira.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#14304f",
+ "theme_color": "#2b2118",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-recorte-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
