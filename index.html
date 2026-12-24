@@ -136,7 +136,7 @@ function cerca29(x0,x1,y0,y1,sale){if(nP29!=props.length){nP29=props.length;mP29
 const objeto29=p=>{const x=p.x*T+(p.dx||0),y=p.y*T+(p.dy||0);return{y:(p.y+p.h)*T-1,i0:x-70,i1:x+170,f:()=>drawProp(ctx,p,x,y)}};
 // Pinta la lista de atrás hacia delante. Las tiras seguidas de un mismo edificio van en una sola imagen mientras nada se cuele entre ellas.
 const abre29=[];
-function suelta29(o){const im=o.b.im29,x=o.k0*8,w=Math.min((o.k1+1)*8,im.width)-x;ctx.drawImage(im,x,0,w,im.height,o.b.ox+x,o.b.oy,w,im.height)}
+function suelta29(o){const im=o.b.im29,x=o.k0*8,w=Math.min((o.k1+1)*8,im.width)-x,q=o.b.c41;if(q&&q.w)return parte41(q,im,x,w,o.b);ctx.drawImage(im,x,0,w,im.height,o.b.ox+x,o.b.oy,w,im.height)}
 function pinta29(list){list.sort((a,b)=>a.y-b.y);const A=abre29;A.length=0;
   for(const o of list){const b=o.b;let mio=null;const a=b?b.ox+o.k*8:o.i0??-1e9,z=b?a+8:o.i1??1e9;
     for(let i=0;i<A.length;i++){const q=A[i];if(q.b===b&&(o.k==q.k1+1||o.k==q.k0-1)){mio=q;continue}if(q.b===b||q.b.ox+q.k0*8<z&&q.b.ox+q.k1*8+8>a){suelta29(q);A.splice(i--,1)}}
@@ -516,12 +516,11 @@ let mB29=null,mT29=null,sello29=0;const vB29=[],vC29=[],nada29=[];
 function reparte29(){mB29=new Map();mT29=new Map();BL.forEach((b,i)=>{b.i29=i;b.s29=0;mete29(mB29,b,b.x0,b.x1,b.y0,b.y1);mete29(mT29,b,b.x0,b.x1,b.y0-200,b.y1)})}
 function edif29(x0,x1,y0,y1,sale){if(!mB29)reparte29();const s=++sello29;sale.length=0;for(let j=Math.floor(y0/CEL);j<=Math.floor(y1/CEL);j++)for(let i=Math.floor(x0/CEL);i<=Math.floor(x1/CEL);i++){const l=mB29.get(j*4096+i);if(l)for(const b of l)if(b.s29!=s){b.s29=s;sale.push(b)}}return sale.sort(orden29)}
 const tapan29=(x,y)=>{if(!mT29)reparte29();return mT29.get(Math.floor(y/CEL)*4096+Math.floor(x/CEL))||nada29};
-function addBuildings(list){const v=bView;for(const b of edif29(v.x-6,v.x+v.w+6,v.y-4,v.y+v.h+190,vB29)){if(b.x1<v.x-6||b.x0>v.x+v.w+6||b.y1<v.y-4||b.y0-190>v.y+v.h)continue;const im=buildingImg(b);
-  if(b.oy>v.y+v.h)continue;b.im29=im;const t=b.t29||(b.t29=b.st.map((y,k)=>({y,b,k})));for(let k=Math.max(0,Math.ceil((v.x-8-b.ox)/8));k<t.length&&b.ox+k*8<=v.x+v.w;k++)if(t[k].y>=0)list.push(t[k])}
+function addBuildings(list){prepara41();const v=bView;for(const b of edif29(v.x-6,v.x+v.w+6,v.y-4,v.y+v.h+190,vB29)){if(b.x1<v.x-6||b.x0>v.x+v.w+6||b.y1<v.y-4||b.y0-190>v.y+v.h)continue;const im=buildingImg(b);
+  if(b.oy>v.y+v.h)continue;b.im29=im;abre41(b,im);const t=b.t29||(b.t29=b.st.map((y,k)=>({y,b,k})));for(let k=Math.max(0,Math.ceil((v.x-8-b.ox)/8));k<t.length&&b.ox+k*8<=v.x+v.w;k++)if(t[k].y>=0)list.push(t[k])}
   // quien queda tapado por un edificio se transparenta por encima
-  const hid=(x,y)=>tapan29(x,y).some(b=>{if(x<b.x0||x>b.x1||y>b.y1||y<b.y0-b.H-4||!b.H||baseAt(b,x)<=y)return false;return y-4>topAt(b,x)-b.H});
-  if(hid(P.x,P.y))list.push({y:1e9,f:()=>{ctx.globalAlpha=.72;drawMe();ctx.globalAlpha=1}});
-  for(const z of zombies)if(z.x>v.x-40&&z.x<v.x+v.w+40&&z.y>v.y-10&&z.y<v.y+v.h+50&&hid(z.x,z.y))list.push({y:1e9,f:()=>{ctx.globalAlpha=.45;drawZ(z);ctx.globalAlpha=1}})}
+  const hid=(x,y)=>tapan29(x,y).find(b=>{if(x<b.x0||x>b.x1||y>b.y1||y<b.y0-b.H-4||!b.H||baseAt(b,x)<=y)return false;return y-4>topAt(b,x)-b.H});
+  encima41(list,hid)}
 function topAt(b,x){let y=1e9;b.p.forEach((u,i)=>{const v=b.p[(i+1)%b.p.length],a=Math.min(u[0],v[0]),c=Math.max(u[0],v[0]);if(x>=a&&x<=c&&c>a)y=Math.min(y,u[1]+(v[1]-u[1])*(x-u[0])/(v[0]-u[0]))});return y}
 
 // suelo por trozos de 512 puntos, ya pintados
@@ -1512,7 +1511,7 @@ function sombras(cx,cy,vw,vh){const s=sol();if(!CAL.sombras||s.fuerza<=0)return;
     if(p.type=='mata'){copa(x+8+kx*8,y+11+ky*8,8,6.5);palo(x+8,y+11,kx*8,ky*8,11);continue}const H=ALT[p.type];if(!H)continue;if(FINO.has(p.type)){palo(x+8,y+13,kx*H,ky*H,2.5);continue}if(p.type=='palmera'){palo(x+8,y+13,kx*H,ky*H,5);copa(x+8+kx*H,y+13+ky*H,18,13);continue}
     const a=p.w*T-2,c=Math.min(12,p.h*T-2);barrido([[x+1,by-c],[x+a,by-c],[x+a,by],[x+1,by]],kx*H,ky*H)}
   cS=cv0;cx+=MS29;cy+=MS29;vw-=2*MS29;vh-=2*MS29}cS.drawImage(fija29.c,fija29.x-ox-MS29,fija29.y-oy-MS29);cS.translate(-ox,-oy);cS.fillStyle=cS.strokeStyle='#1b1638';const kx=-s.x*s.largo,ky=-s.y*s.largo;
-  for(const z of[P,...zombies]){if(z.x<cx-60||z.x>cx+vw+60||z.y<cy-60||z.y>cy+vh+60)continue;palo(z.x,z.y,kx*13,ky*13,6);copa(z.x+kx*14,z.y+ky*14,4,3.5)}
+  for(const z of[P,...zombies]){if(z!==P&&ve41(z)<.5||z.x<cx-60||z.x>cx+vw+60||z.y<cy-60||z.y>cy+vh+60)continue;palo(z.x,z.y,kx*13,ky*13,6);copa(z.x+kx*14,z.y+ky*14,4,3.5)}
   ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.4*s.fuerza*(s.dorado?1-.12*s.dorado:1);ctx.drawImage(capaS,ox,oy);ctx.globalAlpha=1}
 const suelo1=ground;ground=(cx,cy,vw,vh,time)=>{suelo1(cx,cy,vw,vh,time);if(globalThis.huerta33)huerta33(cx,cy,vw,vh);const s=sol();
   if(s.dorado>0&&!s.lluvia){const k=time/700|0;for(let y=cy/T|0;y<(cy+vh)/T;y++)for(let x=cx/T|0;x<(cx+vw)/T;x++)if((x*11+y*5+k)%4==0&&inside(x+1,y)&&WET(F[(y*4+1)*FW+x*4])&&WET(F[(y*4+1)*FW+x*4+3]))R(ctx,`rgba(255,196,110,${.5*s.dorado})`,x*T+(x*7+y*3)%7,y*T+(x*5+y*11)%12,8,1)}
@@ -5106,6 +5105,151 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ac19)arr
 const pista40=document.createElement('div');pista40.id='pista40';pista40.textContent=movil?'♪ Música: toca':'♪ Haz clic para oír la música';
 pista40.style.cssText="position:fixed;z-index:10;left:calc(12px + var(--i,0px));bottom:calc(10px + var(--b,0px));pointer-events:none;opacity:0;transition:opacity .4s;background:#0b0806b8;color:#f5ead2;padding:4px 10px;border-radius:4px;font:bold 12px 'Courier New',monospace";document.body.appendChild(pista40);
 let muda40=0;setInterval(()=>{muda40=musica&&portada&&pant21=='inicio'&&!document.hidden&&!(ac19&&ac19.state=='running')?muda40+1:0;pista40.style.opacity=muda40>4?1:0},200);
+
+// ====================================================================
+//  FASE 41 · VER LAS CALLES TRAS LOS EDIFICIOS (solo aspecto: no cambia choques, daño ni guardado)
+// ====================================================================
+// 1) desde los pies del personaje salen rayos que paran en las paredes: eso es lo que se ve
+// 2) esa zona se guarda en una máscara pequeña (1 punto = 4 del juego) que cambia poco a poco: de ahí que nada parpadee
+// 3) a cada edificio cercano se le borra solo el trozo que tapa suelo visible; el resto sigue en su sitio
+// 4) lo que no se ve se atenúa, y los zombis que hay allí no se dibujan
+const VISTA41={
+  alcance:448,          // hasta dónde llega la vista (28 casillas, o el borde de la pantalla si está antes)
+  cada:24,cadaCasa:62,  // milisegundos: la máscara se rehace unas 30 veces por segundo y cada edificio abierto, unas 15, por turnos
+  lento:2.4,            // en un aparato que va justo se rehacen hasta 2,4 veces menos a menudo
+  corte:[112,176],      // los edificios se abren del todo hasta 7 casillas y nada a partir de 11
+  quita:.95,            // cuánto se borra de lo que tapa (1 = del todo)
+  alza:44,      // además del suelo se destapa esta altura: puertas y fachada del otro lado
+  sombra:.32,sombraNoche:.14, // atenuado de lo que no se ve, en la calle
+  dentro:.8,visto:.5,casa:.34, // en interiores: sin explorar, ya visto y tu refugio
+  suave:.15,            // segundos que tarda (más o menos) cada cambio
+  zombi:[7,15]};        // un zombi aparece si asoma a 7 puntos de lo visible y se va al pasar de 15
+const C41=4,RAY41=240,PASO41=Math.PI*2/RAY41,dist41=new Float32Array(RAY41),TINTE41='#0b0f22';
+// los lienzos de la máscara son diminutos y se leen desde aquí: mejor en memoria normal que en la tarjeta gráfica
+const lienzo41=leer=>{const c=document.createElement('canvas');c.width=c.height=1;return{c,g:c.getContext('2d',leer?{willReadFrequently:true}:undefined)}};
+const T41=lienzo41(1),D41=lienzo41(1),L41=lienzo41(1),V41=lienzo41();let M41=new Float32Array(1),N41=M41,K41=M41,A41=M41,B41=M41,Z41=null; // M lo visible, K lo que se abre, A y B de trabajo, Z el velo
+const mk41={k:'',ax:0,ay:0,w:0,h:0,ex:1e9,ey:1e9,t:0,cambia:0,ver:0,n:0}; // estado de la máscara
+const vE41=[],explora41=new Map(),muros41=new Map(),zv41=new WeakMap();
+
+const calma41=()=>Math.max(1,Math.min(VISTA41.lento,(med16-12)/6));
+// ---------- Paredes que cortan la vista ----------
+function lados41(b){if(b.l41)return b.l41;info(b);const l=[];if(b.H)b.p.forEach((u,i)=>{const v=b.p[(i+1)%b.p.length];l.push(u[0],u[1],v[0],v[1])});return b.l41=l}
+// dentro: los bordes entre suelo y pared del plano
+function ladosSala41(r){let l=muros41.get(r.p34);if(l)return l;l=[];const p=r.p34;for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++)if(!p.pared(x,y)){const X=x*T,Y=y*T;if(p.pared(x,y-1))l.push(X,Y,X+T,Y);if(p.pared(x,y+1))l.push(X,Y+T,X+T,Y+T);if(p.pared(x-1,y))l.push(X,Y,X,Y+T);if(p.pared(x+1,y))l.push(X+T,Y,X+T,Y+T)}muros41.set(p,l);return l}
+const dentro41=(p,x,y)=>{let d=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if(a[1]>y!=b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])d=!d}return d};
+// pegado a una pared los pies pueden pisar un par de puntos de su dibujo: el ojo se saca a la calle
+function ojo41(x,y){for(const b of edif29(x-1,x+1,y-1,y+1,vE41)){if(x<b.x0||x>b.x1||y<b.y0||y>b.y1||!dentro41(b.p,x,y))continue;let m=1e9,q=null;const l=lados41(b);
+    for(let i=0;i<l.length;i+=4){const ux=l[i+2]-l[i],uy=l[i+3]-l[i+1],t=lim(((x-l[i])*ux+(y-l[i+1])*uy)/(ux*ux+uy*uy||1)),px=l[i]+ux*t,py=l[i+1]+uy*t,d=Math.hypot(px-x,py-y);if(d<m){m=d;q=[px,py]}}
+    if(q&&m<14){const f=(m+1.5)/(m||1);x+=(q[0]-x)*f;y+=(q[1]-y)*f}}return[x,y]}
+// cada lado solo se compara con los rayos que pueden darle; se alarga punto y medio para que no se cuele la vista entre dos casas pegadas
+function corta41(l,ex,ey){for(let i=0;i<l.length;i+=4){let ux=l[i+2]-l[i],uy=l[i+3]-l[i+1];const o=1.5/(Math.hypot(ux,uy)||1),ax=l[i]-ux*o-ex,ay=l[i+1]-uy*o-ey;ux*=1+2*o;uy*=1+2*o;let a=Math.atan2(ay,ax),d=Math.atan2(ay+uy,ax+ux)-a;if(d>Math.PI)d-=2*Math.PI;else if(d<-Math.PI)d+=2*Math.PI;if(d<0){a+=d;d=-d}
+    const c=ax*uy-ay*ux;for(let k=Math.ceil(a/PASO41-.02),z=(a+d)/PASO41+.02;k<=z;k++){const q=k*PASO41,e=Math.cos(q)*uy-Math.sin(q)*ux;if(Math.abs(e)<1e-6)continue;const t=c/e,j=(k%RAY41+RAY41)%RAY41;if(t>0&&t<dist41[j])dist41[j]=t}}}
+const lejos41=()=>Math.min(VISTA41.alcance,Math.hypot(can.width/S,can.height/S)/2+64);
+function mira41(ex,ey){const R=room?VISTA41.alcance:lejos41();dist41.fill(R);if(room){corta41(ladosSala41(room),ex,ey);return}
+  for(const b of edif29(ex-R,ex+R,ey-R,ey+R,vE41))corta41(lados41(b),ex,ey)}
+// cuánto sobresale un punto de lo visible (0 o menos: se ve)
+function falta41(x,y){const dx=x-mk41.ex,dy=y-mk41.ey,k=Math.round(Math.atan2(dy,dx)/PASO41)+RAY41;return Math.hypot(dx,dy)-Math.max(dist41[k%RAY41],dist41[(k+1)%RAY41],dist41[(k+RAY41-1)%RAY41])}
+const pide41=(o,w,h)=>{if(o.c.width!=w||o.c.height!=h){o.c.width=w;o.c.height=h}};
+
+// ---------- La máscara: una vez por fotograma, y nada si no ha cambiado ----------
+function prepara41(){const m=mk41,t=performance.now(),k=room?'r'+room.d.id:'calle',nuevo=m.k!=k||Math.hypot(P.x-m.px,P.y-m.py)>40;if(room&&!room.p34)return;
+  if(!nuevo&&t-m.t<VISTA41.cada*calma41()&&t>=m.t)return;const dt=Math.min(.1,Math.max(0,(t-m.t)/1000));m.t=t;m.k=k;m.px=P.x;m.py=P.y;
+  let ax,ay,w,h;if(room){ax=-4;ay=-10;w=Math.ceil(room.w*T/C41)+8;h=Math.ceil(room.h*T/C41)+14}
+  else{ax=Math.floor(view.x/C41)-8;ay=Math.floor(view.y/C41)-8;w=Math.ceil(can.width/S/C41)+17;h=Math.ceil(can.height/S/C41)+28}
+  const [ex,ey]=room?[P.x,P.y-1]:ojo41(P.x,P.y-1),mueve=nuevo||Math.abs(ex-m.ex)+Math.abs(ey-m.ey)>1.2,talla=w!=m.w||h!=m.h,corre=ax!=m.ax||ay!=m.ay;
+  if(nuevo)m.salto=(m.salto||0)+1; // al salir de una casa todo se abre ya, sin esperar turno
+  if(mueve){m.ex=ex;m.ey=ey;mira41(ex,ey);m.n++}
+  if(mueve||talla||corre){m.cambia=t;pide41(T41,w,h);const g=T41.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.fillStyle='#000';g.beginPath();
+    for(let i=0;i<RAY41;i++){const d=(dist41[i]+3)/C41,q=i*PASO41;g.lineTo(m.ex/C41-ax+Math.cos(q)*d,m.ey/C41-ay+Math.sin(q)*d)}g.closePath();g.fill();
+    g.globalCompositeOperation='source-over';g.beginPath();g.arc(m.ex/C41-ax,m.ey/C41-ay,3,0,7);g.fill()}
+  const quieto=t-m.cambia>1100;if(quieto&&m.fin)return zombis41(dt,nuevo);m.fin=quieto;m.ver++;
+  const f=nuevo||talla||quieto?1:1-Math.exp(-dt/VISTA41.suave),n=w*h,t8=T41.g.getImageData(0,0,w,h).data;if(M41.length!=n){N41=new Float32Array(n);K41=new Float32Array(n);A41=new Float32Array(n);B41=new Float32Array(n);M41=new Float32Array(n)}
+  // cada punto se acerca un poco a su valor; lo de antes se busca donde estaba, porque la máscara camina contigo
+  const dx=ax-m.ax,dy=ay-m.ay,M=N41,O=M41;for(let y=0,i=0;y<h;y++){const oy=y+dy,si=oy>=0&&oy<h&&!talla;for(let x=0;x<w;x++,i++){const v=t8[i*4+3]/255,ox=x+dx,a=si&&ox>=0&&ox<w?O[oy*w+ox]:v,q=v-a;M[i]=q<.004&&q>-.004?v:a+q*f}}
+  N41=O;M41=M;Object.assign(m,{ax,ay,w,h});
+  // solo se abren los edificios cercanos: la misma máscara, desvanecida con la distancia
+  if(!room){const [r0,r1]=VISTA41.corte,px=P.x/C41-ax-.5,py=P.y/C41-ay-.5,a=r0/C41,b=r1/C41;for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const v=M[i];if(!v){K41[i]=0;continue}const d=Math.hypot(x-px,y-py);K41[i]=d<=a?v:d>=b?0:v*(b-d)/(b-a)}}
+  // lo que se oscurece: todo menos lo visible y la fachada que da a ello
+  const casa=room&&esCasa();let E=null;if(room){E=explora41.get(room.d.id);if(!E||E.length!=n)explora41.set(room.d.id,E=new Float32Array(n));for(let i=0;i<n;i++)if(M[i]>E[i])E[i]=M[i];alza41(E,B41,w,h,room?6:0)}
+  alza41(M,A41,w,h,room?6:12);if(!Z41||Z41.width!=w||Z41.height!=h){Z41=new ImageData(w,h);pide41(D41,w,h)}
+  const z=new Uint32Array(Z41.data.buffer),col=room?0x0e1115:0x220f0b,e1=room?1-(casa?VISTA41.casa:VISTA41.visto)/VISTA41.dentro:0;for(let i=0;i<n;i++)z[i]=((1-A41[i])*(room?1-(casa?1:B41[i])*e1:1)*255+.5|0)<<24|col;D41.g.putImageData(Z41,0,0);
+  // se difumina aquí, a un punto por punto del juego; en pantalla solo se amplía, como el resto de dibujos, que cuesta mucho menos
+  pide41(V41,w*C41,h*C41);V41.g.globalCompositeOperation='copy';V41.g.imageSmoothingEnabled=true;V41.g.drawImage(D41.c,0,0,w*C41,h*C41);if(!room)reparte41(z,w,h);
+  zombis41(dt,nuevo)}
+// lo visible, alzado hasta k puntos: el máximo de los que hay debajo
+function alza41(M,A,w,h,k){for(let x=0;x<w;x++)for(let y=0,i=x;y<h;y++,i+=w){let v=M[i];for(let e=2;e<=k&&v<1;e+=2){const j=i+e*w;if(j>=M.length)break;if(M[j]>v)v=M[j]}A[i]=v}}
+// El velo ocupa toda la pantalla. Se parte en cuadros de 8 x 8: los claros no se pintan, los oscuros van de un brochazo y solo los del borde se difuminan
+let lisos41=[],borde41=[];
+function reparte41(z,w,h){lisos41=[];borde41=[];const tinta=(v,l)=>{const q=l[l.length-1];if(q&&q[1]==v[1]&&q[0]+q[2]==v[0])q[2]+=v[2];else l.push(v)};
+  for(let Y=1;Y<h-1;Y+=8)for(let X=1;X<w-1;X+=8){const x1=Math.min(w-2,X+8),y1=Math.min(h-2,Y+8);let a=255,b=0;for(let y=Y-1;y<=y1&&!(a<250&&b>5);y++)for(let x=X-1,i=y*w+x;x<=x1;x++,i++){const v=z[i]>>>24;if(v<a)a=v;if(v>b)b=v}
+    if(b<=5)continue;tinta([X,Y,Math.min(8,w-1-X),Math.min(8,h-1-Y)],a>=250?lisos41:borde41)}}
+
+// ---------- Zombis: solo los que se ven, con aparición suave y margen para no parpadear ----------
+function zombis41(dt,ya){const [a,b]=VISTA41.zombi,s=ya?1:1-Math.exp(-dt/.09);for(const z of zombies){const d=Math.hypot(z.x-P.x,z.y-P.y);let q=zv41.get(z);if(!q)zv41.set(z,q={v:-1,si:false});if(d>VISTA41.alcance+60)continue;const f=falta41(z.x,z.y-1);if(d<20||f<a)q.si=true;else if(f>b)q.si=false;q.v=q.v<0?+q.si:q.v+((q.si?1:0)-q.v)*s}}
+const ve41=z=>{const q=zv41.get(z);return q?Math.max(0,q.v):1};
+const drawZ41=drawZ;drawZ=z=>{const a=ve41(z);if(a<.03)return;if(a>.97)return drawZ41(z);ctx.save();ctx.globalAlpha*=a;drawZ41(z);ctx.restore()};
+
+// ---------- Abrir el edificio que tapa ----------
+// por cada columna de la máscara, dónde empieza (por detrás) y dónde acaba (por delante) la planta del edificio
+const ALZA41=Math.ceil(VISTA41.alza/C41);
+function columnas41(b){if(b.q41)return b.q41;const x=Math.floor(b.x0/C41),n=Math.ceil(b.x1/C41)-x,a=[],l=[];for(let i=0;i<n;i++){const X=Math.max(b.x0+.5,Math.min(b.x1-.5,(x+i)*C41+2));a.push(topAt(b,X)+1);l.push(baseAt(b,X))}return b.q41={x,n,a,b:l}}
+// ¿tapa algo de lo que se ve de cerca? se mira en unas cuantas columnas de detrás y se apunta el rectángulo que hay que abrir
+const c41=[0,0,0,0];
+function tapa41(b){const R=VISTA41.corte[1];if(P.x<b.x0-R||P.x>b.x1+R||P.y>b.y1||P.y<b.y0-b.H-R)return false;const r=c41,A=VISTA41.alza;r[0]=r[1]=1e9;r[2]=r[3]=-1e9;
+  const mira=(x,j,e)=>{if(Math.hypot(x-P.x,j-P.y)>R||falta41(x,j)>e)return;if(x<r[0])r[0]=x;if(x>r[2])r[2]=x;if(j<r[1])r[1]=j;if(j>r[3])r[3]=j};
+  const q=columnas41(b);for(let i=Math.max(0,Math.floor((P.x-R)/C41)-q.x),n=Math.min(q.n,Math.ceil((P.x+R)/C41)-q.x);i<n;i+=2){const x=(q.x+i)*C41+2,y=q.a[i],z=q.b[i];for(let j=y-3;j>y-b.H-20;j-=11)mira(x,j,4);for(let j=y+6;j<z;j+=11)if(!dentro41(b.p,x,j))mira(x,j,0)}
+  if(r[2]<r[0])return false;r[0]-=14;r[1]-=14+A;r[2]+=14;r[3]+=16;return true}
+// El recorte va en un lienzo pequeño, solo del tamaño del hueco; lo demás se sigue pintando con el dibujo de siempre.
+// El rectángulo recuerda lo abierto en el último segundo largo, para que lo que se está cerrando también se cierre poco a poco.
+function abre41(b,im){const m=mk41,t=m.t;let o=b.c41;if(o&&o.im===im&&o.sa==m.salto&&(o.ver==m.ver&&o.n==m.n||t-o.tr<VISTA41.cadaCasa*calma41()&&t>=o.tr))return;if(!o||o.n!=m.n){const si=tapa41(b);if(!si&&!o)return;if(!o)o=b.c41={...lienzo41(),a:null,b:null,ta:t};o.n=m.n;
+    if(t-o.ta>900||t<o.ta){o.b=o.a;o.a=null;o.ta=t;if(!si&&!o.b){b.c41=null;return}}if(si){const q=c41;o.a=o.a?[Math.min(o.a[0],q[0]),Math.min(o.a[1],q[1]),Math.max(o.a[2],q[2]),Math.max(o.a[3],q[3])]:[...q]}}
+  o.ver=m.ver;o.im=im;o.sa=m.salto;o.tr=t-(o.tr?0:b.id*7%50);const u=o.a||o.b,v=o.b||o.a;o.w=0;if(!u)return;
+  const x0=Math.max(0,Math.floor(Math.min(u[0],v[0])-b.ox)),y0=Math.max(0,Math.floor(Math.min(u[1],v[1])-b.oy)),x1=Math.min(im.width,Math.ceil(Math.max(u[2],v[2])-b.ox)),y1=Math.min(im.height,Math.ceil(Math.max(u[3],v[3])-b.oy)),w=x1-x0,h=y1-y0;if(w<=0||h<=0)return;
+  // el hueco se compone en pequeño (suelo y fachada de enfrente, sin pasarse a lo que está delante) y se borra de una vez
+  const q=columnas41(b),bx=Math.floor((b.ox+x0)/C41),by=Math.floor((b.oy+y0)/C41),lw=Math.ceil((b.ox+x1)/C41)-bx+1,lh=Math.ceil((b.oy+y1)/C41)-by+1,D=new ImageData(lw,lh),z=D.data;
+  for(let i=0;i<lw;i++){const x=bx+i-m.ax,c=Math.max(0,Math.min(q.n-1,bx+i-q.x));if(x<0||x>=m.w)continue;const at=q.a[c],ba=q.b[c];
+    for(let j=0;j<lh;j++){const y=by+j;let v=0;for(let e=0;e<=ALZA41;e+=2){const G=y+e,g=G-m.ay;if(g<0)continue;if(g>=m.h)break;const s=G*C41+2;if(s>at&&(e||s>ba||dentro41(b.p,(bx+i)*C41+2,s)))break;const k=K41[g*m.w+x];if(k>v)v=k}z[(j*lw+i)*4+3]=v*255}}
+  if(L41.c.width<lw||L41.c.height<lh)pide41(L41,Math.max(L41.c.width,lw),Math.max(L41.c.height,lh));L41.g.putImageData(D,0,0);
+  if(o.c.width<w||o.c.height<h)pide41(o,Math.max(o.c.width,w+63&~63),Math.max(o.c.height,h+63&~63));const g=o.g;g.globalAlpha=1;g.globalCompositeOperation='copy';g.imageSmoothingEnabled=false;g.drawImage(im,x0,y0,w,h,0,0,w,h);
+  g.globalCompositeOperation='destination-out';g.globalAlpha=VISTA41.quita;g.imageSmoothingEnabled=true;g.drawImage(L41.c,0,0,lw,lh,bx*C41-b.ox-x0,by*C41-b.oy-y0,lw*C41,lh*C41);Object.assign(o,{x:x0,y:y0,w,h})}
+// una tira de un edificio abierto: lo de alrededor, de su dibujo; el hueco, del lienzo recortado
+function parte41(o,im,x,w,b){const p=(c,sx,sy,a,h,dx,dy)=>{if(a>0&&h>0)ctx.drawImage(c,sx,sy,a,h,b.ox+dx,b.oy+dy,a,h)},x0=Math.max(x,o.x),x1=Math.min(x+w,o.x+o.w),y1=o.y+o.h;if(x1<=x0)return p(im,x,0,w,im.height,x,0);
+  p(im,x,0,w,o.y,x,0);p(im,x,y1,w,im.height-y1,x,y1);p(im,x,o.y,x0-x,o.h,x,o.y);p(im,x1,o.y,x+w-x1,o.h,x1,o.y);p(o.c,x0-o.x,0,x1-x0,o.h,x0,o.y)}
+
+// ---------- El personaje, siempre nítido ----------
+// silueta clara cuando algo que no se abre (un árbol, un coche, un muro) le pasa por delante
+const cont41=new WeakMap();let sil41=0,fan41=0;
+function contorno41(){const s=figura26(P.dir,modo26(),amp26>0?cuadro26(fase26):0,Math.ceil(amp26*2),weapon?1:0,0,!amp26&&quieto26%2.8>1.6?1:0);let c=cont41.get(s);if(!c){c=cv(26,24,g=>{for(const [a,b] of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(s,a,b);g.globalCompositeOperation='source-in';g.fillStyle='#ffe9a0';g.fillRect(0,0,26,24);g.globalCompositeOperation='destination-out';g.drawImage(s,1,1)});cont41.set(s,c)}
+  ctx.save();ctx.translate(snap(P.x),snap(P.y)+1-GY);if(P.dir=='side'&&P.left)ctx.scale(-1,1);ctx.drawImage(c,-CX-1,-1);ctx.restore()}
+// la forma de cada objeto se lee una vez, la primera que pasas cerca, y se guarda en una rejilla de 4 puntos
+const forma41=new WeakMap();let hoja41=null;
+function formaDe41(p){let f=forma41.get(p);if(f)return f;const N=176;if(!hoja41){hoja41=document.createElement('canvas');hoja41.width=hoja41.height=N;hoja41=hoja41.getContext('2d',{willReadFrequently:true})}
+  const g=hoja41;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,N,N);const x=p.x*T+(p.dx||0),y=p.y*T+(p.dy||0);g.save();g.translate(64-x,128-y);drawProp(g,p,x,y);g.restore();
+  const d=g.getImageData(0,0,N,N).data;f=new Uint8Array(44*44);for(let j=0;j<44;j++)for(let i=0;i<44;i++)f[j*44+i]=d[((j*4+2)*N+i*4+2)*4+3]>150?1:0;forma41.set(p,f);return f}
+function delante41(){if(room){if(room.p34)for(const m of room.p34.mob)if((m.y+m.h)*T-1>P.y+2&&P.x>m.x*T-3&&P.x<(m.x+m.w)*T+3&&P.y-7>m.y*T-M34[m.t].a)return true;return false}
+  const x=P.x,y=P.y;for(const p of cerca29(x-100,x+64,y-20,y+120,vP41)){if((p.y+p.h)*T-1<=y+2)continue;const i=(x-p.x*T-(p.dx||0)+64)>>2,j=y-p.y*T-(p.dy||0)+128;if(i<0||i>43||j<16||j>175)continue;
+    const f=formaDe41(p);let n=0;for(const e of[4,9,14])n+=f[(j-e>>2)*44+i];if(n>1)return true}
+  for(const q of muros31){const by=q.ay+q.m*(x-q.x);if(x>q.x-2&&x<q.x+q.w+2&&by>y+2&&y>q.y+6)return true}
+  if(P.x>358*T&&P.y<162*T)for(const q of tirasM31)if(!q.techo&&x>=q.x&&x<q.x+q.w&&q.by>y+2&&y>q.y+30)return true;return false}
+const vP41=[];
+// se llama al final de la lista de edificios, con la función que dice quién tapa un punto
+function encima41(list,quien){const s=1-Math.exp(-(Math.min(100,mk41.t-(encima41.t||0)))/110);encima41.t=mk41.t;const b=quien(P.x,P.y);
+  // rozando una pared, o en un entrante del propio edificio, no hay nada que abrir: va por delante
+  const roza=b&&P.y>topAt(b,P.x);if(roza)list.push({y:1e9,f:()=>drawMe()});
+  for(const z of zombies)if(Math.abs(z.x-P.x)<VISTA41.corte[1]&&Math.abs(z.y-P.y)<VISTA41.corte[1]&&ve41(z)>.03){const q=quien(z.x,z.y);if(q&&z.y>topAt(q,z.x))list.push({y:1e9,f:()=>drawZ(z)})}
+  silueta41(list,b&&!roza&&!b.c41,s)}
+function silueta41(list,abriendo,s){
+  // último recurso: transparente solo mientras el edificio se está abriendo
+  fan41+=((abriendo?1:0)-fan41)*s;sil41+=((delante41()?1:0)-sil41)*s;
+  if(fan41>.04||sil41>.04)list.push({y:1e9,f:()=>{ctx.globalAlpha=.8*Math.max(fan41,sil41);drawMe();ctx.globalAlpha=.9*sil41;if(sil41>.04)contorno41();ctx.globalAlpha=1}})}
+
+// ---------- Enganches ----------
+const indoor41=indoor;indoor=()=>{prepara41();indoor41()};
+const casa41=pintaCasa;pintaCasa=list=>{casa41(list);const t=performance.now();silueta41(list,false,1-Math.exp(-Math.min(100,t-(encima41.t||0))/110));encima41.t=t};
+// se oscurece después de los personajes y antes de la noche
+const light41=light;light=()=>{if(mk41.w&&(!room||room.p34)){const n=room?VISTA41.dentro:VISTA41.sombra+(VISTA41.sombraNoche-VISTA41.sombra)*lim(oscuro(hora())/.8);ctx.setTransform(S,0,0,S,-Math.round(view.x*S),-Math.round(view.y*S));ctx.imageSmoothingEnabled=false;ctx.globalAlpha=n;const m=mk41;
+    const v=()=>ctx.drawImage(V41.c,m.ax*C41,m.ay*C41),caja=q=>[(m.ax+q[0])*C41,(m.ay+q[1])*C41,q[2]*C41,q[3]*C41];ctx.save();ctx.beginPath();
+    if(room){ctx.rect(-9,-9,room.w*T+18,room.h*T+18);ctx.clip();v()}else{ctx.fillStyle=TINTE41;for(const q of lisos41)ctx.fillRect(...caja(q));if(borde41.length){for(const q of borde41)ctx.rect(...caja(q));ctx.clip();v()}}ctx.restore();ctx.globalAlpha=1}light41()};
 
 setTimeout(()=>{if(dia()>1||hora()>9)ayuda.style.display='none'},45000);
 if(!world.pista)nuevaPista();if(!world.objetivos)generaObjetivos();
