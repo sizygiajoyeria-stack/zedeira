@@ -1939,7 +1939,7 @@ function pausa21(){if(panel||dead||abierto||durmiendo||portada||wrap.style.displ
 function sale21(){save();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});nota21='Guardado. Ya puedes salir.';abre21('inicio')}
 // empezar de cero: la partida actual pasa a «anterior» y se puede recuperar
 function nueva21(n){const v={...NIVEL21[n]};if(!hay21()){world.par=v;return juega21()}
-  try{localStorage.setItem(SAVE+'-anterior',partida());localStorage.setItem(SAVE,JSON.stringify({v:14,nuevo:1,par:v}))}catch(e){nota21='Este navegador no deja guardar partidas.';return repinta21()}
+  try{localStorage.setItem(SAVE+'-anterior',partida());localStorage.setItem(SAVE,JSON.stringify({v:14,nuevo:1,par:v,...(quiere42()?{tuto42:{}}:{})}))}catch(e){nota21='Este navegador no deja guardar partidas.';return repinta21()}
   try{sessionStorage.setItem('cedeira-directo','1')}catch(e){}save=()=>{};location.reload()}
 const pie21=c=>{const d=pon21(c,'div','','cab21');c.prepend(d);d.append(c.querySelector('h2'));boton21(d,'Volver',vuelve21)};
 const PANT21={
@@ -4089,7 +4089,8 @@ function lleva33(t){const libre=!portada&&!panel&&!dead&&!durmiendo&&wrap.style.
 // flecha sobre la casilla o el mueble que toca
 const quieto33=matchMedia('(prefers-reduced-motion:reduce)');
 function flecha33(t){if(!ver33||panel||portada)return;let q=null;if(ver33.i!=null&&!room)q={x:ver33.i,y:ver33.j};else if(ver33.k!=null&&esCasa()&&room.boxes[ver33.k])q={x:room.boxes[ver33.k][0],y:room.boxes[ver33.k][1]};if(!q)return;
-  const x=q.x*T+8,y=q.y*T-(ver33.t=='cavar'||ver33.t=='plantar'?2:8)-(quieto33.matches?0:Math.round(Math.abs(Math.sin(t/260))*4));ctx.setTransform(S,0,0,S,-Math.round(view.x*S),-Math.round(view.y*S));
+  marca33(q.x*T+8,q.y*T-(ver33.t=='cavar'||ver33.t=='plantar'?2:8),t)}
+function marca33(x,y,t){x=Math.round(x);y=Math.round(y)-(quieto33.matches?0:Math.round(Math.abs(Math.sin(t/260))*4));ctx.setTransform(S,0,0,S,-Math.round(view.x*S),-Math.round(view.y*S));
   R(ctx,'#1c1512',x-3,y-12,6,7);R(ctx,'#ffd766',x-2,y-11,4,6);for(let i=0;i<5;i++)R(ctx,'#1c1512',x-6+i,y-6+i,12-2*i,2);for(let i=0;i<4;i++)R(ctx,'#ffd766',x-4+i,y-5+i,8-2*i,1);ctx.setTransform(1,0,0,1,0,0)}
 let tg33=-1e9;const draw33=draw;draw=time=>{draw33(time);if(time-tg33>150||time<tg33){tg33=time;lleva33(time)}flecha33(time)};
 // azada y semillas de cortesía: una sola vez por mundo
@@ -5251,6 +5252,176 @@ const light41=light;light=()=>{if(mk41.w&&(!room||room.p34)){const n=room?VISTA4
     const v=()=>ctx.drawImage(V41.c,m.ax*C41,m.ay*C41),caja=q=>[(m.ax+q[0])*C41,(m.ay+q[1])*C41,q[2]*C41,q[3]*C41];ctx.save();ctx.beginPath();
     if(room){ctx.rect(-9,-9,room.w*T+18,room.h*T+18);ctx.clip();v()}else{ctx.fillStyle=TINTE41;for(const q of lisos41)ctx.fillRect(...caja(q));if(borde41.length){for(const q of borde41)ctx.rect(...caja(q));ctx.clip();v()}}ctx.restore();ctx.globalAlpha=1}light41()};
 
+// ====================================================================
+//  FASE 42 · TUTORIAL GUIADO (opcional, solo al empezar una partida)
+// ====================================================================
+// Todo lo ajustable, junto. Distancias en casillas, tiempos en segundos.
+const TUTO={casaMin:11,casaMax:26,rodeo:1.5,marca:7,        // la primera casa: ni pegada ni lejos, y sin dar un gran rodeo
+  zona:45,lejos:55,espera:90,                               // radio protegido · a partir de aquí te has ido · cuánto se espera a que vuelvas
+  leer:4,reloj:.1,gasto:.15,hambre:50,sed:45,minimo:35,     // reloj parado al leer y luego al 10 % · hambre, sed y energía apenas bajan
+  zombi:{ritmo:.6,golpe:6,vida:60},alarma:45,recupera:65,suelo:25, // el zombi de prácticas · salud en la que se aleja, en la que vuelve, y mínimo absoluto
+  botin:['palanca','venda','lata','agua'],tic:900,final:14};
+// world.tuto42: null o {casa, k: mueble con lo necesario, ini, marca, h: pasos hechos}. Va dentro de la partida: al recargar sigue donde estaba.
+let act42=null,t42=null,desde42=0,hecho42=null,lejos42=0,fuera42=false,calma42=false,fin42=0,cola42=[],nota42=0,sedA=0,foodA=0;
+const op42='cedeira-tutorial',lee42=()=>{try{return localStorage.getItem(op42)}catch(e){return null}},guarda42=v=>{try{localStorage.setItem(op42,v)}catch(e){}};
+// sin elección guardada: «sí» solo para quien no ha jugado nunca en este aparato
+const jugo42=()=>{let a=null;try{a=localStorage.getItem(SAVE+'-anterior')}catch(e){}return hay21()||!!a||Object.keys(usos22).length>0};
+globalThis.quiere42=()=>{const v=lee42();return v?v=='si':!jugo42()};
+const yo42=()=>room?outside:P,dist42=(q,o=yo42())=>Math.hypot((q[0]+.5)*T-o.x,(q[1]+.5)*T-o.y)/T;
+const puerta42=()=>doors.find(d=>d.id==t42.casa&&!d.alt)||doors.find(d=>d.id==t42.casa),caja42=()=>t42.casa+':'+t42.k;
+const seguro42=()=>!!t42&&!fuera42;
+
+// ---------- Empezar: un sitio con una casa cerca, y lo necesario en un solo mueble ----------
+function camino42(d){const x0=Math.round(spawn[0]*2),y0=Math.round(spawn[1]*2),X=Math.round((d.x+.5)*2),Y=Math.round((d.y+1.4)*2),pr=new Map([[x0+','+y0,null]]),q=[[x0,y0]];
+  for(let i=0;i<q.length&&q.length<9000;i++){const [x,y]=q[i];if(Math.abs(x-X)<2&&Math.abs(y-Y)<2){const r=[];let k=x+','+y;while(k){r.push(k.split(',').map(n=>n/2));k=pr.get(k)}return r.reverse()}
+    for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(x+a)+','+(y+b);if(!pr.has(k)&&!blocked((x+a)*8,(y+b)*8)){pr.set(k,x+','+y);q.push([x+a,y+b])}}}return null}
+const tapado42=(x,y)=>BL.some(b=>x>b.x0&&x<b.x1&&b.y1>y&&(info(b),baseAt(b,x)>y&&y-6>topAt(b,x)-b.H));
+function prepara42(id){const n=ROOMS[doors.find(d=>d.id==id).kind].boxes.length,cajas=Array.from({length:n},(_,k)=>id+':'+k),es=(l,i)=>(l||[]).some(o=>(o.id||o)==i);
+  // casi siempre basta con lo que la primera casa ya trae; solo se añade lo que falte
+  let k=cajas.findIndex(c=>TUTO.botin.slice(1).every(i=>es(world.opened[c],i)));if(k<0)k=0;const l=world.opened[cajas[k]]=(world.opened[cajas[k]]||loot(doors.find(d=>d.id==id).kind,k)).map(i=>typeof i=='string'?{id:i,born:world.clock,nu:1}:i);
+  for(const i of TUTO.botin)if(!es(l,i)&&!(i=='palanca'&&cajas.some(c=>es(world.opened[c],i))))l.push({id:i,born:world.clock,nu:1});world.cleared[id]=1;return k}
+function empieza42(){const cuarto=room;room=null;zombies=[];world.opened={};world.cleared={};
+  const l=SITIOS27.map(([x,y])=>{const d=primera27(x+.5,y+.5);return{x,y,d,e:Math.hypot(d.x-x,d.y-y)}}).filter(o=>o.e>=TUTO.casaMin&&o.e<=TUTO.casaMax&&/^casa[123]$/.test(o.d.kind)&&!blocked((o.x+.5)*T,(o.y+.5)*T)).sort(()=>Math.random()-.5);
+  let mejor=null;for(const o of l){spawn[0]=o.x+.5;spawn[1]=o.y+.5;const r=camino42(o.d);if(!r||r.length/2>o.e*TUTO.rodeo+4)continue;const p=sitio30(BD[o.d.id]);mejor={o,r};if(p&&!tapada30(p)&&!tapado42((o.x+.5)*T,(o.y+.5)*T)&&!r.some(([x,y],i)=>i%4==0&&tapado42(x*T,y*T)))break}
+  if(!mejor){room=cuarto;sortea27();P.x=spawn[0]*T;P.y=spawn[1]*T;world.tuto42=null;return}
+  const {o,r}=mejor;spawn[0]=o.x+.5;spawn[1]=o.y+.5;world.inicio=[...spawn];P.x=spawn[0]*T;P.y=spawn[1]*T;P.dir='down';prepara27();
+  const m=r[Math.min(TUTO.marca*2,Math.max(4,r.length-10))];t42=world.tuto42={casa:o.d.id,k:prepara42(o.d.id),ini:[o.x,o.y],marca:[m[0]-.5,m[1]-.5],h:{}};food=TUTO.hambre;sed=TUTO.sed;
+  if(world.objetivos)generaObjetivos();if(abierto)cierraDia()}
+const nueva40=nueva21;nueva21=n=>{const si=quiere42();guarda42(si?'si':'no');if(!hay21()&&si)empieza42();nueva40(n)};
+const resumen40=resumen;resumen=(c,tipo)=>{if(tipo=='nuevo'&&world.tuto42)return;resumen40(c,tipo)}; // el tutorial sustituye al cartel del primer día
+
+// ---------- Acabar: por terminarlo, saltarlo o irse. No vuelve hasta pedirlo en otra partida ----------
+function acaba42(como){if(!t42)return;const h=t42.h;zombies=zombies.filter(z=>!z.tuto);if(room&&outside.z)outside.z=outside.z.filter(z=>!z.tuto);
+  if(!h.comer)food=Math.max(food,80);if(!h.beber)sed=Math.max(sed,80); // se empezó con algo de hambre solo para verla subir
+  world.tuto42=t42=null;guarda42('no');calma42=fuera42=false;act42=null;if(movil)cierraMision();spawnT=2;document.body.classList.remove('tuto42','obj42');luce42([]);clave33='';barAnt='';
+  if(como=='fin')ayuda.style.display='none';else{hecho42=null;fin42=0;aviso(como=='lejos'?'Te has ido por tu cuenta: tutorial terminado.':'Tutorial saltado. Puedes activarlo al crear otra partida.','#9fdc7a')}
+  const l=cola42.slice(-3);cola42=[];l.forEach((a,i)=>setTimeout(()=>aviso(...a),(como=='fin'?TUTO.final*1000:2500)+i*2500));pinta42(performance.now());save()}
+const aviso40=aviso;aviso=(t,c)=>{if(!seguro42())return aviso40(t,c);if(!/hambre|sed|herido|Partida recuperada/i.test(t)&&!cola42.some(a=>a[0]==t))cola42.push([t,c])};
+
+// ---------- Protección: solo cerca del comienzo y de la casa. Morir no se puede en ningún sitio mientras dure ----------
+const tope42=zTope;zTope=()=>seguro42()?0:tope42();
+const ve42=zVe;zVe=()=>calma42?0:ve42();
+const vel42=zVel;zVel=()=>vel42()*(seguro42()?TUTO.zombi.ritmo:1);
+const golpe42=zGolpe;zGolpe=()=>calma42?0:seguro42()?Math.min(TUTO.zombi.golpe,golpe42()):golpe42();
+const muere42=die;die=()=>{if(!t42)return muere42();hp=TUTO.suelo;calma42=true};
+const grande42=d=>['super','cuartel','poli','cole'].includes(d.kind);
+const entra42=enter;enter=d=>{entra42(d);if(!t42||!room||grande42(d))return;if(seguro42())zombies=[];
+  // si entras en otra casa antes de registrar la señalada, vale esa: lo necesario se muda allí
+  if(d.id!=t42.casa&&!t42.h.registrar&&!t42.h.coger&&!(world.opened[d.id+':0'])){for(let k=0;k<ROOMS[puerta42().kind].boxes.length;k++){const c=world.opened[t42.casa+':'+k];if(c)world.opened[t42.casa+':'+k]=c.filter(i=>!TUTO.botin.includes(i.id))}t42.casa=d.id;t42.k=prepara42(d.id)}if(d.id==t42.casa)t42.h.mover=t42.h.ir=1};
+const upd42=update;update=dt=>{if(!t42)return upd42(dt);const c=world.clock,f=food,s=sed,e=energia;if(calma42)for(const z of zombies){z.cd=1;z.alert=0;const x=z.x-P.x,y=z.y-P.y,d=Math.hypot(x,y)||1;z.t=1;z.wx=d<110?x/d*2.2:0;z.wy=d<110?y/d*2.2:0;if(d<14){const u=d>1?x/d:1,v=d>1?y/d:0;move(z,u*24*dt,v*24*dt)}}
+  else for(const z of zombies)if(z.tuto&&z.alert<=0){z.t=1;z.wx=z.wy=0}
+  upd42(dt);if(!t42)return;if(!fuera42){world.clock=c+(world.clock-c)*(performance.now()-desde42<TUTO.leer*1000?0:TUTO.reloj);
+    const baja=(v,a)=>v<a?Math.max(Math.min(a,TUTO.minimo),a-(a-v)*TUTO.gasto):v;food=baja(food,f);sed=baja(sed,s);energia=baja(energia,e)}
+  if(hp<TUTO.suelo)hp=TUTO.suelo;if(hp<TUTO.alarma)calma42=true;
+  if(calma42){if(!cura42())hp=Math.min(TUTO.recupera,hp+dt*6);if(hp>=TUTO.recupera)calma42=false}};
+const cura42=()=>inv.some(i=>ITEMS[i.id].heal);
+// el zombi de prácticas: uno, a la vista, con el camino libre
+function suelta42(){if(room||zombies.some(z=>z.tuto))return;let b=null,m=-1;const w=can.width/S/2,h=can.height/S/2;
+  for(let a=0;a<48;a++)for(const r of[120,100,80]){const c=Math.cos(a*.131),s=Math.sin(a*.131),x=P.x+c*r,y=P.y+s*r;if(Math.abs(c*r)>w-20||s*r>h-60||s*r<70-h)continue;let ok=true;for(let q=8;q<=r&&ok;q+=4)ok=!blocked(P.x+c*q,P.y+s*q);if(!ok||isWater(x,y)||tapado42(x,y))continue;const v=r+Math.abs(c)*30;if(v>m){m=v;b=[x,y]}}
+  if(!b)return;const z=zed(...b);z.tuto=1;z.hp=TUTO.zombi.vida;zombies.push(z)}
+
+// ---------- Los pasos: se hacen solos cuando se cumple su condición, en cualquier orden ----------
+const E42=(t,b)=>movil?`toca «${b}»`:`pulsa ${t}`,M42=s=>s[0].toUpperCase()+s.slice(1),zt42=()=>zombies.find(z=>z.tuto&&z.hp>0),ta42=l=>l.find(Boolean);
+const tiene42=()=>(t42.h.comer||mejorComida())&&(t42.h.beber||count('agua')); // con F se coge todo sin abrir la ventana
+const casa42=()=>!!room&&room.d.id==t42.casa,ir42=()=>room?{x:`Sal de aquí: ${E42('E en la puerta','Salir')}.`,sal:1}:dist42([puerta42().x,puerta42().y+.4])*T<PUERTAS.aviso?{x:`Junto a la puerta, ${E42('E','Entrar')}.`,o:'casa',b:['acc']}:{x:'Ve a la casa de la flecha.',o:'casa'};
+const sale42=()=>({x:`Sal a la calle: ${E42('E en la puerta','Salir')}.`,sal:1});
+const PASO42=[
+ {k:'mover',n:1,x:()=>room?sale42():{x:movil?'Arrastra el pulgar izquierdo para andar hasta la marca.':'Anda hasta la marca con W, A, S y D.',o:'marca',b:['palanca']},ok:()=>room||dist42(t42.marca)<1.6||dist42([puerta42().x,puerta42().y+1])<Math.hypot(puerta42().x-t42.marca[0],puerta42().y+1-t42.marca[1])},
+ {k:'ir',n:2,x:ir42,ok:casa42},
+ {k:'registrar',n:3,x:()=>casa42()?{x:`Registra ${nom34(t42.k)}: ${E42('E','Registrar')} y espera.`,o:'caja',b:['acc']}:ir42(),ok:()=>box&&box.key==caja42()||tiene42()},
+ {k:'coger',n:3,x:()=>box?{x:movil?'Toca «Coger todo».':'Coge todo: pulsa F o «Coger todo».',b:['todo']}:casa42()?{x:`Coge la comida y el agua: ${E42('E','Abrir')}.`,o:'caja',b:['acc']}:ir42(),ok:()=>tiene42()},
+ {k:'comer',n:4,x:()=>mejorComida()?{x:panel?'Cierra la ventana.':movil?'Come: toca la comida, abajo.':'Come algo: pulsa 1.',b:panel?['cerrar']:['r0']}:otra42(),ok:()=>false},
+ {k:'beber',n:4,x:()=>count('agua')?{x:panel?'Cierra la ventana.':movil?'Bebe: toca el agua, abajo.':'Ahora bebe: pulsa 2.',b:panel?['cerrar']:['r1']}:otra42(),ok:()=>false},
+ {k:'refugio',n:5,x:()=>casa42()?{x:(movil?'Toca «Establecer refugio».':'Pulsa R: será tu refugio.')+' Aquí duermes a salvo y guardas tus cosas.',b:['R']}:ir42(),ok:()=>world.refugio!=null},
+ {k:'armar',n:6,x:()=>({x:movil?'Empuña el arma: tócala, abajo.':'Empuña el arma: pulsa 3.',b:['r2']}),ok:()=>weapon&&weapon!='cana'||!arma.some(count)},
+ {k:'correr',n:6,x:()=>room?sale42():{x:movil?'Corre: toca «Correr» y muévete.':'Corre: mantén Mayús y muévete.',b:['corre']},ok:()=>corrido42>.9},
+ {k:'golpear',n:6,x:()=>room?sale42():{x:movil?'Un zombi. Acércate y toca «Golpear».':'Un zombi. Acércate y golpea con Espacio.',o:'zombi',b:['golpe']},ok:()=>world.est.elim>0||zombies.some(z=>z.tuto&&z.hp<TUTO.zombi.vida)},
+ {k:'apartar',n:6,x:()=>room?sale42():{x:'Apártate antes de que te alcance.',b:['corre'],o:'zombi'},ok:()=>world.est.elim>0||t42.h.golpear&&(!zt42()||Math.hypot(zt42().x-P.x,zt42().y-P.y)>46)},
+ {k:'rematar',n:6,x:()=>room?sale42():{x:movil?'Bien. Vuelve y remátalo: «Golpear».':'Bien. Vuelve y remátalo con Espacio.',o:'zombi',b:['golpe']},ok:()=>world.est.elim>0},
+ {k:'curar',n:6,x:()=>cura42()?{x:movil?'Te ha herido. Cúrate: toca la venda, abajo.':'Te ha herido. Cúrate con la venda: pulsa 5.',b:['r4']}:{x:'Respira: aquí te recuperas solo.'},ok:()=>t42.h.rematar&&hp>=(cura42()?99:60)&&!herido},
+ {k:'mapa',n:7,x:()=>wrap.style.display=='flex'?{x:`Tu refugio está marcado. ${movil?'Cierra con ✕.':'Cierra con M.'}`,b:['cerrar']}:{x:movil?'Abre el mapa, arriba a la derecha.':'Abre el mapa: pulsa M.',b:['mapa']},ok:()=>mapa42&&wrap.style.display!='flex'},
+ {k:'hoy',n:7,x:()=>movil&&visto42?{x:'Esto es lo que te conviene hacer hoy.'}:({x:movil?'Toca la bandera: son tus objetivos de hoy.':'Arriba a la izquierda están tus objetivos de hoy.',b:['mision']}),ok:()=>act42&&act42.k=='hoy'&&!hecho42&&(movil&&visto42?performance.now()-visto42>4500:performance.now()-desde42>(movil?12000:6000))}];
+let corrido42=0,mapa42=false,visto42=0;
+// si tiraste o perdiste lo que toca usar, vuelve a estar en el mueble
+function otra42(){const id=t42.h.comer?'agua':'lata',l=world.opened[caja42()]=world.opened[caja42()]||[];if(!l.some(i=>id=='agua'?i.id=='agua':ITEMS[i.id].food&&!rot(i)))l.push({id,born:world.clock});return casa42()?{x:`Queda en ${nom34(t42.k)}: ${E42('E','Abrir')}.`,o:'caja',b:['acc']}:ir42()}
+const usa42=use;use=k=>{const it=inv[k],d=it&&ITEMS[it.id],n=inv.length,a=it&&it.id;usa42(k);if(!t42||!d||inv.length==n&&it.id==a)return;if(d.food)t42.h.comer=1;if(d.drink)t42.h.beber=1;if(d.heal){t42.h.curar=1;if(hp>=TUTO.alarma)calma42=false}};
+const hint42=hintAhora;hintAhora=t=>{hint42(t);if(!t42||!act42||act42.k!='refugio'||!casa42()||panel||esCasa()||zombies.length)return;const s=hint.style.display=='none'?'':hint.textContent;if(/R: /.test(s))return;hint.textContent=(s?s+' · ':'')+'R: establecer refugio';hint.style.display='block'};
+
+// ---------- Cartel, botón de saltar y botones que se iluminan ----------
+{const c=document.createElement('style');c.textContent=`
+#tuto42{display:none;position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:14px;box-sizing:border-box;width:max-content;max-width:min(680px,56vw);align-items:center;gap:14px;padding:10px 12px 10px 16px;background:#2b2118f7;border:3px solid #ffd766;color:#f5ead2;font:bold 19px/1.3 'Courier New',monospace;pointer-events:none}
+#tuto42.va{display:flex}#tuto42 p{margin:0;flex:1 1 auto}#tuto42 small{display:block;font-size:13px;color:#ffd766}#tuto42 i{font-style:normal;color:#ffd766;white-space:nowrap}
+#tuto42.ok{border-color:#9fdc7a}#tuto42.ok p,#tuto42.ok small{color:#b9f09a}
+#tuto42 button{pointer-events:auto;flex:none;font:bold 13px 'Courier New',monospace;color:#f5ead2;background:#4a382a;border:2px solid #a8865a;border-radius:4px;min-height:44px;padding:4px 10px;cursor:pointer}#tuto42 button:hover{background:#6b4a2a}#tuto42 button:focus-visible{outline:3px solid #fff1b0;outline-offset:2px}
+body.tuto42:not(.obj42) #obj14,body.tuto42 #guia33,body.tuto42 #help,body.tuto42 #fin14,body.tuto42:not(.obj42) #mis22{display:none!important}
+body.tuto42 #bar14 button.pulsa42{display:block}
+.pulsa42{outline:3px solid #ffd766!important;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.pulsa42{animation:pulsa42 .7s ease-in-out infinite alternate}}@keyframes pulsa42{to{outline-color:#ffd76640;outline-offset:6px}}
+.movil #tuto42{top:calc(50px + var(--a));max-width:min(520px,calc(var(--vw)*62));gap:10px;padding:5px 6px 5px 12px;border-width:2px;border-radius:8px;font-size:16px;line-height:1.2}.movil #tuto42 small{font-size:12px}.movil #tuto42 button{font-size:12px;padding:4px 8px}
+.movil:is(.quieto,.obj42.mision) #tuto42{top:auto;bottom:calc(6px + var(--b))}body.obj42:not(.movil) #tuto42,body:not(.movil) #tuto42.fin42{top:auto;bottom:150px}body.pausa21 #tuto42{display:none}
+.tut42{border:2px solid #ffd766;border-radius:4px;padding:8px 12px;margin:4px 0 12px!important}.movil .tut42{padding:4px 10px;margin:2px 0 8px!important}
+`;document.head.appendChild(c)}
+const caja_42=crea('div','tuto42'),txt42=crea('p','','',caja_42),num42=crea('small','','',txt42),fra42=crea('span','','',txt42),met42=crea('i','','',txt42),sal42=crea('button','','Saltar tutorial',caja_42);sal42.type='button';num42.setAttribute('role','status');fra42.setAttribute('role','status');
+sal42.onclick=()=>{sal42.blur();if(t42)acaba42('salta');else{fin42=0;pinta42(performance.now())}};
+let luz42=[];function luce42(l){if(l.length==luz42.length&&l.every((e,i)=>e==luz42[i]))return;for(const e of luz42)e.classList.remove('pulsa42');luz42=l;for(const e of l)e.classList.add('pulsa42')}
+const ver42=b=>({r0:()=>botones[0],r1:()=>botones[1],r2:()=>botones[2],r4:()=>botones[4],golpe:()=>movil&&golpe18,corre:()=>movil&&corre18,palanca:()=>movil&&base18,cerrar:()=>movil&&cerrar18,mapa:()=>movil&&sup18.children[1],mision:()=>movil?mis22:obj14,acc:()=>movil&&[...acc18.children].find(q=>/^(Entrar|Registrar|Abrir)/.test(q.textContent)),todo:()=>[...bag.querySelectorAll('button')].find(q=>q.textContent=='Coger todo'),R:()=>movil&&[...acc18.children].find(q=>/^Establecer/.test(q.textContent))}[b]());
+// dos notas breves; respeta el volumen y el silencio de la música
+function suena42(){if(!musica||!ac19||ac19.state!='running')return;const t=ac19.currentTime;for(const [f,d] of[[660,0],[990,.09]]){const o=ac19.createOscillator(),g=ac19.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(Math.min(.09,MUSICA.vol*2.4),t+d+.012);g.gain.exponentialRampToValueAtTime(.0004,t+d+.16);o.connect(g);g.connect(ac19.destination);o.start(t+d);o.stop(t+d+.18)}}
+const pon42=(e,t)=>{if(e.textContent!=t)e.textContent=t};let inf42=null;
+function pinta42(t){const si=(t42||t<fin42)&&!portada&&!dead;caja_42.classList.toggle('va',!!si);if(!si)return luce42([]);
+  caja_42.classList.toggle('fin42',!t42);if(!t42){caja_42.classList.add('ok');pon42(num42,'✔ Tutorial terminado');pon42(fra42,'Ya sabes lo básico: registra de día, vuelve a tu refugio antes de la noche.');pon42(met42,'');pon42(sal42,'Cerrar');return luce42([])}
+  pon42(sal42,'Saltar tutorial');if(hecho42){caja_42.classList.add('ok');pon42(num42,`✔ Paso ${hecho42.n} de 7`);pon42(fra42,hecho42.x);pon42(met42,'');return luce42([])}
+  caja_42.classList.remove('ok');if(!act42||!inf42)return;pon42(num42,`${fuera42?'Te alejas · ':''}Paso ${act42.n} de 7`);pon42(fra42,fuera42?'Vuelve hacia la flecha.':inf42.x);
+  const q=obj42(),m=q&&!q.dentro?Math.round(dist42([q.x/T-.5,q.y/T-.5])*1.5):0;pon42(met42,m>4?` ${m} m`:'');luce42((inf42.b||[]).map(ver42).filter(Boolean))}
+// adónde apunta la flecha, en puntos del mundo o de la sala
+function obj42(){if(!inf42)return null;const o=fuera42&&!room?'casa':inf42.o;if(room){if(inf42.sal)return{x:room.w/2*T,y:(room.h-1)*T,dentro:1};if(o!='caja'||!room.p34)return null;const c=room.p34.cont[t42.k];return{x:(c.x+c.w/2)*T,y:c.y*T-M34[c.t].a+6,dentro:1}}
+  if(o=='marca')return{x:(t42.marca[0]+.5)*T,y:(t42.marca[1]+.5)*T,suelo:1};if(o=='zombi'){const z=zt42();return z?{x:z.x,y:z.y-14}:null}
+  if(o=='casa'){const d=puerta42(),p=sitio30(BD[d.id]);return p?{x:p.cx,y:p.y-p.h,puerta:1}:{x:(d.x+.5)*T,y:d.y*T,puerta:1}}return null}
+function flecha42(time){if(!t42||panel||portada||hecho42||dead||wrap.style.display=='flex')return;const q=obj42();if(!q)return;const k=pxCss*S,w=can.width/S,h=can.height/S,x=q.x-view.x,y=q.y-view.y,arr=(movil?112:92)/k,ab=(movil?26:84)/k;
+  ctx.setTransform(S,0,0,S,-Math.round(view.x*S),-Math.round(view.y*S));
+  if(x>8&&x<w-8&&y>arr*.7&&y<h-ab*.4||q.dentro&&x>4&&x<w-4&&y>arr*.85&&y<h){ // a la vista
+    if(q.suelo){const r=7+(quieto33.matches?0:Math.sin(time/260)*1.5);ctx.strokeStyle='#1c1512';ctx.lineWidth=4;ctx.setLineDash([]);ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.6,0,0,7);ctx.stroke();ctx.strokeStyle='#ffd766';ctx.lineWidth=2;ctx.stroke()}
+    if(!q.puerta||Math.hypot(q.x-P.x,q.y-P.y)>PUERTAS.aviso+30)marca33(q.x,q.y-(q.suelo?4:0),time)} // de cerca manda la flecha de la puerta
+  else{ // fuera de la pantalla: en el borde, girada hacia allí
+    const cx=w/2,cy=(arr+h-ab)/2,dx=x-cx,dy=y-cy,mx=w/2-16,my=(h-ab-arr)/2-6,f=Math.min(mx/Math.max(1,Math.abs(dx)),my/Math.max(1,Math.abs(dy))),a=Math.atan2(dy,dx),b=quieto33.matches?0:Math.abs(Math.sin(time/260))*3;
+    ctx.save();ctx.translate(view.x+cx+dx*f-Math.cos(a)*b,view.y+cy+dy*f-Math.sin(a)*b);ctx.rotate(a);const g=[[11,0],[0,-9],[0,-4],[-9,-4],[-9,4],[0,4],[0,9]],tr=()=>{ctx.beginPath();g.forEach(([u,v],i)=>i?ctx.lineTo(u,v):ctx.moveTo(u,v));ctx.closePath()};ctx.setLineDash([]);ctx.lineJoin='round';tr();ctx.strokeStyle='#1c1512';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#ffd766';ctx.fill();ctx.restore()}
+  ctx.setTransform(1,0,0,1,0,0)}
+
+// dentro de casa la sala baja un poco para que el cartel no tape ni al jugador ni el mueble señalado
+const vista42=vista18;vista18=r=>{const v=vista42(r);if(!t42||!r.p34)return v;const k=pxCss*S,arr=(movil?118:92)/k,h=can.height/S;if(!movil)return{x:v.x,y:r.h*T+arr<h-64/k?Math.min(v.y,-arr):v.y};
+  let y=Math.min(v.y,P.y-34-arr);if(inf42&&inf42.o=='caja'&&!hecho42){const c=r.p34.cont[t42.k];if(c)y=Math.min(y,Math.max(c.y*T-M34[c.t].a-14-arr,P.y-h+24))}return{x:v.x,y}};
+
+// ---------- Unas ocho veces por segundo ----------
+let ult42=-1e9;function mira42(time){const dt=Math.min(.3,(time-ult42)/1000);ult42=time;t42=world.tuto42&&world.tuto42.casa!=null?world.tuto42:null;if(!t42){if(time>fin42)fin42=0;return pinta42(time)}
+  if(!document.body.classList.contains('tuto42')){document.body.classList.add('tuto42');desde42=time;foodA=food;sedA=sed}
+  if(portada||dead){if(portada)desde42=Math.max(desde42,time-1);return pinta42(time)}
+  const h=t42.h;if(wrap.style.display=='flex')mapa42=true;if(sed>sedA+3)h.beber=1;if(food>foodA+3)h.comer=1;foodA=food;sedA=sed;
+  if(!panel&&!room&&corre26&&amp26>0)corrido42+=dt;
+  if(!visto42&&act42&&act42.k=='hoy'&&movil&&document.body.classList.contains('mision')&&obj14.classList.contains('abre'))visto42=time;
+  // irse lejos: allí el mundo es el de siempre (salvo morir); pasado un rato, se entiende que no lo quieres
+  const d=Math.min(dist42(t42.ini),dist42([puerta42().x,puerta42().y]),world.refugio!=null?lejos():1e9);if(d>TUTO.lejos)fuera42=true;else if(d<TUTO.zona)fuera42=false;
+  if(fuera42){if(!panel)lejos42+=dt;if(lejos42>TUTO.espera)return acaba42('lejos')}else{lejos42=0;const lim=z=>z.tuto||Math.hypot(z.x-P.x,z.y-P.y)<170;if(!room&&zombies.some(z=>!lim(z)))zombies=zombies.filter(lim)}
+  // qué se ha cumplido ya, esté o no en turno
+  let nuevo=null;for(const p of PASO42){if(!h[p.k]&&p.ok())h[p.k]=1;if(h[p.k]&&act42==p&&!hecho42)nuevo=p}
+  if(calma42&&!h.rematar)h.curar=0;
+  if(nuevo){hecho42={n:nuevo.n,x:tx42(nuevo.k),hasta:time+TUTO.tic};suena42();save()}
+  if(hecho42&&time>hecho42.hasta)hecho42=null;
+  if(!hecho42){const p=calma42?PASO42.find(p=>p.k=='curar'):PASO42.find(p=>!h[p.k]);
+    if(!p){suena42();fin42=time+TUTO.final*1000;acaba42('fin');return pinta42(time)}
+    if(p!=act42){act42=p;desde42=time}document.body.classList.toggle('obj42',p.k=='hoy');
+    if(!room&&/golpear|apartar|rematar/.test(p.k)&&!zt42())suelta42();inf42=p.x()}
+  pinta42(time)}
+const tx42=k=>({mover:'Ya sabes moverte.',ir:'Estás dentro.',registrar:'Registrado.',coger:'Comida y agua guardadas.',comer:'Mira cómo sube la barra de hambre.',beber:'Y ahora, la de sed.',refugio:'Ya tienes refugio.',armar:'Arma en la mano.',correr:'Correr cansa y hace ruido.',golpear:'¡Le has dado!',apartar:'Bien esquivado.',rematar:'Zombi eliminado.',curar:'Curado.',mapa:'Ya conoces el mapa.',hoy:'Objetivos vistos.'}[k]);
+const guia42=lleva33;lleva33=t=>{if(t42||performance.now()<fin42){ver33=null;return pinta33(false)}guia42(t)};
+// la vista de la fase 41 no esconde nunca al zombi de práctica: su visibilidad queda fija en 1
+const veo42=typeof zv41=='undefined'?()=>{}:()=>{const z=t42&&zt42();if(z&&!zv41.get(z)?.fijo)zv41.set(z,{fijo:1,get v(){return 1},set v(x){},si:true})};
+const draw42=draw;draw=time=>{veo42();draw42(time);if(!world.tuto42&&!t42&&!fin42)return;const t=performance.now();if(t-ult42>120)mira42(t);flecha42(t)};
+
+// ---------- Interruptor en «Partida nueva» ----------
+const nuevaP42=PANT21.nueva;PANT21.nueva=c=>{nuevaP42(c);const f=crea('div','','');f.className='fila21 tut42';const s=crea('span','','Tutorial guiado',f);crea('small','','Dos o tres minutos para aprender jugando. Se puede saltar.',s);
+  const g=crea('div','','',f);g.className='seg21';g.setAttribute('role','group');g.setAttribute('aria-label','Tutorial guiado');for(const [t,v] of[['Sí','si'],['No','no']])boton21(g,t,()=>{guarda42(v);repinta21()}).setAttribute('aria-pressed',quiere42()==(v=='si'));
+  c.insertBefore(f,c.querySelector('.op21'))};
+if(world.tuto42){if(nuevo&&world.tuto42.casa==null)empieza42();else if(!doors.some(d=>d.id==world.tuto42.casa))world.tuto42=null;t42=world.tuto42}
 setTimeout(()=>{if(dia()>1||hora()>9)ayuda.style.display='none'},45000);
 if(!world.pista)nuevaPista();if(!world.objetivos)generaObjetivos();
 if(nuevo)resumen(['Cedeira está vacía. Necesitas agua, comida y un sitio seguro antes de que anochezca.','De noche hay más zombis, son más rápidos y ven más lejos. Si duermes en tu refugio, amaneces a salvo.'],'nuevo');
