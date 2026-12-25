@@ -1,6 +1,6 @@
 // Zedeira sin conexión. VERSION cambia sola en cada montaje (app_build.py).
 // Se abre siempre lo guardado; si hay versión nueva se descarga detrás y sale en la siguiente apertura.
-const VERSION='zedeira-2a2f48896b';
+const VERSION='zedeira-40920226e3';
 // La música va aparte (audio/): se guarda la primera vez que suena y no se vuelve a descargar con cada versión.
 // Si cambia una pista, hay que cambiarle el NOMBRE al archivo.
 const MUSICA='zedeira-audio';
