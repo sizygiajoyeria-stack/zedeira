@@ -182,7 +182,7 @@ try{const n=localStorage.getItem(SAVE);if(n)Object.assign(world,JSON.parse(n));
     if(v.player){v.player.born*=k;v.player.inv=t(v.player.inv)}Object.assign(world,v)}}}catch(e){}
 let save=()=>{};
 let hp=100,food=85,inv=[],weapon=null,dead=false,room=null,zombies=[],outside=null,born=world.clock,msg='',msgT=0,swing=0,hurtT=0,shot=null,anim=null,spawnT=0,panel=false,saveT=0;
-const say=t=>{msg=t;msgT=3.5};
+const say=t=>{msg=texto52(t);msgT=3.5};
 save=()=>{try{world.player=dead?null:{hp,food,inv,weapon,born,x:room?outside.x:P.x,y:room?outside.y:P.y};localStorage.setItem(SAVE,JSON.stringify(world))}catch(e){}};
 if(world.player){({hp,food,inv,weapon,born}=world.player);P.x=world.player.x;P.y=world.player.y}
 addEventListener('beforeunload',()=>save());
@@ -1024,7 +1024,7 @@ const nodo=(id,cls='')=>{const d=document.createElement('div');d.id=id;d.classNa
 hud.style.display='none';const hud14=nodo('hud14','box'),obj14=nodo('obj14','box'),av14=nodo('av14'),bar14=nodo('bar14'),fin14=nodo('fin14'),negro=nodo('negro14'),dia14=nodo('dia14');dia14.appendChild(el('','box'));
 hint.style.bottom='92px';toast.style.top='150px';const ayuda=document.getElementById('help');
 ayuda.style.maxWidth='300px';ayuda.style.bottom='34px';ayuda.textContent='WASD mover · Mayús correr · E usar · F coger todo · Espacio golpear · Clic disparar · 1-5 barra rápida · I mochila · M mapa · R refugio · Z dormir fuera · H ocultar ayuda';
-function aviso(t,col='#ffd766'){const d=document.createElement('div');d.textContent=t;d.style.borderColor=col;av14.appendChild(d);while(av14.children.length>4)av14.firstChild.remove();setTimeout(()=>d.style.opacity=0,5200);setTimeout(()=>d.remove(),5700)}
+var base52;function aviso(t,col='#ffd766'){if(base52)return base52(t,col);const d=document.createElement('div');d.textContent=t;d.style.borderColor=col;av14.appendChild(d);while(av14.children.length>4)av14.firstChild.remove();setTimeout(()=>d.style.opacity=0,5200);setTimeout(()=>d.remove(),5700)}
 let flot=[],chispas=[];const flota=(t,col='#fff',dy=0)=>flot.push({t,col,x:P.x,y:P.y-20-flot.filter(f=>f.v<.5).length*9-dy,v:0});
 function premio(t){fin14.textContent='✔ '+t;fin14.classList.add('va');setTimeout(()=>fin14.classList.remove('va'),2300);for(let i=0;i<16;i++){const a=i/16*6.28;chispas.push({x:P.x,y:P.y-8,vx:Math.cos(a)*45,vy:Math.sin(a)*45-15,t:.7,c:i%2?'#ffd766':'#9fdc7a'})}}
 
@@ -1214,7 +1214,7 @@ let barAnt='';function pintaBarra(){const e=RAP.map(r=>{const it=r[1]();return[i
 // ---------- Pantalla ----------
 let hudAnt='',objAnt='',objT=0;
 function hudAhora(){const h=hora(),b=(n,v,c)=>`<div>${n} <i><b style="width:${Math.max(0,Math.round(v))}%;background:${v<20?'#e0402f':c}"></b></i> ${Math.ceil(Math.max(0,v))}</div>`,s=!movil?hud44():`Día ${dia()} · ${hhmm(h)} ${night()?'☾':h>=18.5||h<7.5?'◐':'☀'}${b('Salud&nbsp;&nbsp;',hp,'#c8563d')}${b('Hambre&nbsp;',food,'#d9a441')}${b('Sed&nbsp;&nbsp;&nbsp;&nbsp;',sed,'#5aa9d8')}${b('Energía',energia,'#8fbf4f')}${hudExtra()}`;if(s!=hudAnt)hud14.innerHTML=hudAnt=s;
-  if(performance.now()>objT){objT=performance.now()+250;const o=world.objetivos,f=o?o.l.map(o=>`<div class="${o.ok?'ok':o.no?'no':''}">${o.ok?'☑':o.no?'☒':'☐'} ${o.tx}${o.n>1&&!o.ok?` (${o.p}/${o.n})`:''}${o.ok||o.no?'':rumbo(o.id)}</div>`).join(''):'',q=f+(world.refugio!=null&&!esCasa()?`<div>Tu refugio:${rumboCasa()}</div>`:'');if(q!=objAnt)obj14.innerHTML=objAnt=q}
+  if(performance.now()>objT){objT=performance.now()+250;const o=world.objetivos,q=objetivos52(o);if(q!=objAnt)obj14.innerHTML=objAnt=q}
   pintaBarra()}
 function hintAhora(t){let s=t?pide(t):'';if(!dead&&room&&!esCasa()&&!zombies.length&&(!t||t.type=='exit'))s=(s?s+' · ':'')+(world.refugio==null?'R: establecer refugio':'R: trasladar aquí el refugio');
   if(!s&&!dead&&!esCasa()&&puedeDormir()&&(night()||energia<20))s='Z: dormir '+(room?'aquí':'a la intemperie')+' (arriesgado)';hint.style.display=s&&!panel&&wrap.style.display!='flex'?'block':'none';if(hint.textContent!=s)hint.textContent=s}
@@ -1236,7 +1236,7 @@ const map0=drawMap;drawMap=()=>{map0();const c=mm.getContext('2d'),k=2,e=(d,t,co
 const update0=update;let vigT=0;update=dt=>{if(durmiendo)return;update0(dt);for(const f of flot)f.v+=dt;flot=flot.filter(f=>f.v<1.6);for(const c of chispas){c.x+=c.vx*dt;c.y+=c.vy*dt;c.t-=dt}chispas=chispas.filter(c=>c.t>0);
   if(dead||panel||wrap.style.display=='flex')return;sigueObjetivos();if((vigT-=dt)<0){vigT=.5;vigila();if(diaAbs()>world.alba)amanecer()}};
 addEventListener('keydown',e=>{if(e.repeat)return;if(abierto){if(['KeyE','Escape','Space','Enter'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();cierraDia()}return}
-  if(durmiendo){e.stopImmediatePropagation();return}if(dead)return;if(e.code=='KeyF'&&(box||!panel))return rapido();if(e.code=='KeyH'){ayuda.style.display=ayuda.style.display=='none'?'':'none';return}
+  if(durmiendo){e.stopImmediatePropagation();return}if(dead)return;if(e.code=='KeyF'&&(box||!panel))return rapido();if(e.code=='KeyH'){ayuda52();return}
   if(panel||wrap.style.display=='flex')return;if(e.code=='KeyR')fijaRefugio();if(e.code=='KeyZ')dormirFuera();if(/^Digit[1-5]$/.test(e.code))rapida(+e.code[5]-1)},true);
 // ====================================================================
 //  FASE 15 · REFUGIO, EXPEDICIÓN Y ESCASEZ (capa sobre el bucle diario)
@@ -1792,7 +1792,7 @@ function acciones(){const s=hint.style.display=='none'?'':hint.textContent;if(s=
 const CAMBIO=[[/ \([EBC]\)/g,''],[/(algo|venda) \([125]\)/g,'$1'],[/Pulsa Espacio/g,'¡Toca el botón!'],[/Pulsa E junto a ella para cocinar/g,'Acércate a ella para cocinar'],[/pulsa R(?=\W|$)/g,'toca «Establecer refugio»'],[/Pulsa R otra vez/g,'Tócalo otra vez'],[/B: mejoras del refugio y taller/g,'Toca «Mejoras y taller» para mejorar tu refugio']];
 const trad=t=>{for(const [a,b] of CAMBIO)t=t.replace(a,b);return t};
 function traduce(n){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){const t=trad(x.data);if(t!=x.data)x.data=t}}
-const plega=()=>{let v=0;for(const d of obj14.children){const suya=d.textContent.startsWith('Tu refugio'),ver=suya||!v&&!d.className;if(!suya&&ver)v=1;d.classList.toggle('plega',!ver)}};
+const plega=()=>{let v=0;for(const d of obj14.children){const suya=d.textContent.startsWith('Tu refugio'),ver=suya||!v&&!/\b(ok|no)\b/.test(d.className);if(!suya&&ver)v=1;d.classList.toggle('plega',!ver)}};
 const ojo=new MutationObserver(l=>{if(!movil)return;for(const n of new Set(l.map(m=>m.target))){traduce(n);if(n==obj14)plega()}});for(const n of[bag,dia14,obj14,av14,hud14])ojo.observe(n,{childList:true,subtree:true});
 obj14.addEventListener('click',()=>{if(movil)obj14.classList.toggle('abre')});
 // las listas no saltan arriba al mover cosas
@@ -2474,7 +2474,7 @@ const elem25=(t,c,p,x)=>{const e=document.createElement(t);if(c)e.className=c;if
 function pinta25(cajas,extra){const baja=[...bag.querySelectorAll('.rej25')].map(r=>r.scrollTop),alto=movil?AL:innerHeight,dos=cajas.length>1,junto=dos&&(movil||alto<700),foco=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k25:null;
   bag.innerHTML='';const v=elem25('div','inv25'+(dos?' dos25':' sola25')+(junto?' junto25':''),bag);bag.classList.toggle('ancho25',junto);bag.classList.toggle('solo25',!dos);
   if(sel25&&!cajas.some(c=>c.d==sel25.d&&c.l.some(i=>group(i)==sel25.k)))sel25=null;
-  const info=(ic,tx,l,k)=>{ic.style.display=l?'':'none';if(l)ic.style.backgroundImage=ic25(l[0].id,rot(l[0]));tx.textContent='';if(l){elem25('b','',tx,ITEMS[l[0].id].n+(l.length>1?` ×${l.length}`:''));elem25('small','',tx,cuenta25(l))}else elem25('small','',tx,movil?'Toca un objeto para ver qué es.':dos?'Pulsa un objeto para elegirlo. Otra vez, y pasa entero al otro lado. Con el botón derecho pasa uno.':'Pulsa un objeto para ver qué puedes hacer con él.')};
+  const info=(ic,tx,l,k)=>{ic.style.display=l?'':'none';if(l)ic.style.backgroundImage=ic25(l[0].id,rot(l[0]));tx.textContent='';if(l){elem25('b','',tx,ITEMS[l[0].id].n+(l.length>1?` ×${l.length}`:''));elem25('small','',tx,cuenta25(l));ficha52(tx,l)}else elem25('small','',tx,movil?vacio52('Toca un objeto para ver qué es.'):dos?'Pulsa un objeto para elegirlo. Otra vez, y pasa entero al otro lado. Con el botón derecho pasa uno.':'Pulsa un objeto para ver qué puedes hacer con él.')};
   const det=document.createElement('div');det.className='det25';const ic=elem25('i','',det),tx=elem25('p','',det),bt=elem25('div','bot25',det);let sel=null;
   for(const c of cajas){const s=elem25('section','caj25'+(c.d=='m'?' moc25':''),v),h=elem25('div','cab25',s),p=sum(c.l),r=c.max?p/c.max:0;elem25('b','',h,c.n);const w=elem25('span','pes25',h),b=elem25('i',r>.95?'lleno':r>.75?'casi':'',w);elem25('b','',b).style.width=Math.min(100,r*100)+'%';elem25('span','',w,`${movil?'':'Peso '}${+p.toFixed(1)}/${c.max}`);
     const rj=elem25('div','rej25',s),col=junto?(movil?6:8):dos?10:movil?9:10;rj.style.setProperty('--col',col);const ms=montones(c.l);
@@ -4731,7 +4731,7 @@ const mini36=(t)=>{const c=document.createElement('canvas');c.width=c.height=36;
 const pide36c=(d,c,h,cu)=>{Object.entries(c).forEach(([k,n],i)=>{if(i)d.append(' · ');const a=cu(k);elem25('span',a>=n?'si36':'fa36',d,`${ITEMS[k].n.toLowerCase()} ${a}/${n}`)});if(h){d.append(' · ');elem25('span',tengo('herram')?'si36':'fa36',d,'herramientas '+(tengo('herram')?'✔':'✘'))}};
 function pintaManual(){const y=(bag.querySelector('.hoja36')||{}).scrollTop||0,misma=fireOpen.ult===pag36;fireOpen.ult=pag36;bag.innerHTML='';bag.classList.remove('ancho25','solo25');const v=elem25('div','inv25 sola25 man36',bag),s=elem25('section','caj25',v),h=elem25('div','cab25',s);elem25('b','',h,'Manual de construcción');elem25('span','pes25',h,'Construcción: nivel '+nh('construccion'));
   const t=elem25('div','pag36',s);t.setAttribute('role','tablist');PAG36.forEach((n,i)=>{const b=elem25('button','',t,n);b.setAttribute('role','tab');b.setAttribute('aria-selected',i==pag36);b.onclick=()=>{pag36=i;fireOpen.man=i;pintaManual()}});
-  const j=elem25('div','hoja36',s),fila=(ic,n,d,c,he,cu,bt,f,no,extra)=>{const r=elem25('div','fila36'+(no?' no36':''),j);r.appendChild(mini36(ic));const x=elem25('div','',r);elem25('b','',x,n);elem25('small','',x,d);if(c)pide36c(elem25('small','',x),c,he,cu);if(extra)elem25('small','fa36',x,extra);if(bt){const b=elem25('button','',r,bt);b.type='button';if(f)b.onclick=()=>{b.blur();f()};else b.disabled=true}};
+  const j=elem25('div','hoja36',s),fila=(ic,n,d,c,he,cu,bt,f,no,extra)=>{const r=elem25('div','fila36'+(no?' no36':''),j);r.appendChild(mini36(ic));const x=elem25('div','',r);elem25('b','',x,n);elem25('small','',x,d);if(c)materiales52(elem25('small','',x),c,he,cu);if(extra)elem25('small','fa36',x,extra);if(bt){const b=elem25('button','',r,bt);b.type='button';if(f)b.onclick=()=>{b.blur();f()};else b.disabled=true}};
   if(pag36==4)decora46(fila,j);else if(pag36==1||pag36==2){for(const k in OBRA){const D=OBRA[k];if(D.pag!=pag36)continue;const no=nh('construccion')<D.niv;fila(k,D.n,D.d,D.c,0,hay36,no?'Nivel '+D.niv:'Colocar',!no&&count('martillo')&&!falta36(D.c).length&&(!room||k=='baul'&&esCasa())?()=>empieza36(k):null,no,no?`Se aprende con Construcción ${D.niv}`:'')}}
   else if(pag36==0){const I={barr:'M_barr',cocina:'M_coc',bidon:'M_bid',almacen:'baul',huerto:'M_rie',radio:'M_rad',luz:'M_luz'};for(const k in MEJ){const q=sigue(k),n=nivel(k);fila(I[k]||'herram',`${MEJ[k].n} ${'★'.repeat(n)}${'☆'.repeat(MEJ[k].niv.length-n)}`,q?q.d:'Al máximo',q&&q.c,q&&q.h,tengo,q?'Construir':'',q&&esCasa()&&!falta(q).length?()=>{construye(k);if(panel)pintaManual()}:null)}repara44(fila)}
   else for(const q of TAL){const ic={Venda:'venda','Mochila grande':'M_moc',Cantimplora:'M_can',Azada:'azada','Azada de madera':'azadam',Martillo:'martillo','Clavos (6)':'clavos'}[q.n]||'herram';fila(ic,q.n,q.d[0].toUpperCase()+q.d.slice(1),q.c,0,tengo,'Hacer',(esCasa()||q.libre)&&q.ok()&&Object.entries(q.c).every(([k,n])=>tengo(k)>=n)?()=>{for(const [k,n] of Object.entries(q.c))gasta(k,n);q.da();flota('+1 '+q.n,'#9fdc7a');save();pintaManual()}:null)}
@@ -5646,7 +5646,7 @@ const draw44=draw;draw=time=>{draw44(time);if(time-t44<150&&time>=t44)return;t44
   if(movil)return;const p=Math.round(hud14.getBoundingClientRect().bottom)+10+'px';if(hud14.offsetHeight&&av14.style.top!=p)av14.style.top=p;
   if(place.textContent!=lug44){lug44=place.textContent;tLug44=time+VER44.lugar}place.classList.toggle('va44',time<tLug44);
   const l=world.objetivos?world.objetivos.l:[],k=l.map(o=>o.tx+(o.ok?1:0)).join();if(k!=objs44){objs44=k;verObj44=time+VER44.objetivos}
-  let ya=false,n=0;for(const d of obj14.children){const suya=d.textContent.startsWith('Tu refugio'),v=suya||!ya&&!d.className;if(!suya&&v)ya=true;if(!v&&!d.classList.contains('ok')&&!d.classList.contains('no'))n++;d.classList.toggle('no44',!v)}
+  let ya=false,n=0;for(const d of obj14.children){const suya=d.textContent.startsWith('Tu refugio'),v=suya||!ya&&!/\b(ok|no)\b/.test(d.className);if(!suya&&v)ya=true;if(!v&&!d.classList.contains('ok')&&!d.classList.contains('no'))n++;d.classList.toggle('no44',!v)}
   obj14.classList.toggle('pleg44',!fijaObj44&&time>verObj44);const tx=n?`${n} más (O)`:'';if(obj14.dataset.n!=tx)obj14.dataset.n=tx};
 obj14.addEventListener('click',()=>{if(!movil)fijaObj44=!fijaObj44});
 addEventListener('keydown',e=>{if(e.code=='KeyO'&&!e.repeat&&!movil&&!ocupa44()&&!portada&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName)){fijaObj44=obj14.classList.contains('pleg44');if(!fijaObj44)verObj44=0}});
@@ -5697,7 +5697,7 @@ function manana44(tipo,c,y,ref,m,pl,L,u){dia14.firstChild.classList.add('con44')
   const N={comer:['comida','Come algo'],beber:['agua','Bebe'],descansar:['energia','Descansa'],'curar la herida':['venda','Cura la herida']};
   const rf=ref?`<h3>Refugio</h3><div class="fi44">${ti44('agua',`agua ${world.bidon[ref.id]??4}/${AJ.bidonMax}`)}${ti44('lata',reservas())}${pl?ti44('sem_g',L?`${pl44(L,'planta lista','plantas listas')}`:pl44(pl,'planta','plantas')):''}${m.barr?ti44('M_barr',`${Math.round(m.hp)}/${barrMax()}`,m.hp<barrMax()*.4):''}</div>`:'';
   const ur=u.length?`<div class="fi44">${u.map(t=>ti44((N[t]||['vida'])[0],(N[t]||[,t])[1],1)).join('')}</div>`:'';
-  const notas=c.map(t=>`<p>${t}</p>`).join(''),hoy=`<h3>Hoy</h3>${world.objetivos.l.map(o=>`<p class="hoy44">${o.tx}</p>`).join('')}`;
+  const notas=c.map(nota52).join(''),hoy=`<h3>Hoy</h3>${world.objetivos.l.map(hoy52).join('')}`;
   return`<div class="tar44"><header><h2>Día ${dia()}</h2><span>${tipo=='nuevo'?'Empieza la partida':night()?'':'Buenos días'}</span></header><div class="hoja44 dos44"><div>${ay}${notas}${ay?'':ur}</div><div>${rf}${ay?ur:''}${hoy}</div></div><footer><button>Empezar el día (E)</button></footer></div>`}
 Object.assign(HOJA25,{baul44:['.OOOOOOOOOO.','ObbbbbbbbbbB','ObbbbbbbbbbB','BBBBByyBBBBB','ObbbbyybbbbB','ObbbbbbbbbbB','ObbbbbbbbbbB','BBBBBBBBBBBB'],agachar44:['......ooo...','......ooo...','...rrrrr....','..rrrrrr.oo.','..rrrrrrr...','..UUUU......','..UU.UUUU...','.UUU...UU...','.OOO...OOO..']});
 
@@ -6620,7 +6620,263 @@ const ajustes51=PANT21.ajustes;PANT21.ajustes=c=>{ajustes51(c);if(!cierres51.len
   for(const a of cierres51)pon21(c,'p',dice51(a));boton21(pon21(c,'div','','op21'),'Borrar la lista',()=>{cierres51=[];pon51(CIERRES51,cierres51);repinta21()})};
 if(portada&&pant21=='inicio'&&nota21)repinta51();function repinta51(){const n=nota21;abre21('inicio');nota21=n}
 
-setTimeout(()=>{if(dia()>1||hora()>9)ayuda.style.display='none'},45000);
+
+// ====================================================================
+//  FASE 52 · MENOS TEXTO Y MÁS DIBUJOS (capa: solo cambia cómo se cuenta, no las reglas)
+// ====================================================================
+// Regla: dibujo, número y una palabra. La frase entera sale las primeras veces y siempre está a un toque o al pasar el ratón.
+// Los textos de antes siguen en la página, ocultos a la vista: los leen los lectores de pantalla y las demás capas.
+const MENOS52={veces:2,        // cuántos días (objetivos) o veces (avisos) se lee la frase entera antes de resumirla
+  aviso:4300,corto:3000,cola:2100,guarda:3, // ms que dura un aviso, uno ya conocido, y uno cualquiera si hay otro esperando · cuántos esperan
+  tecla:6};                    // usos de una tecla antes de que deje de salir en la ayuda del ordenador
+
+// ---------- Pictogramas: mismos puntos que los objetos ----------
+const COL52={a:'#ffd766',A:'#d59a2c',r:'#d8432f',R:'#96281c',p:'#f7c0b0',g:'#c4ccd0',G:'#7d868c',k:'#1c1512',K:'#4a3a30',w:'#f5ead2',b:'#b98450',B:'#7a5230',v:'#7fc05a',V:'#3f7a34',z:'#5aa9d8',Z:'#2f6a94',s:'#93ab7a',h:'#4d5540',c:'#77766c',o:'#e58a3a',m:'#f2d3ae',M:'#c79a70'};
+const PIC52={flechad:['.......','.a...a.','..a..a.','...a.a.','....aa.','.aaaaa.','.......'],flecha:['...a...','...aa..','aaaaaa.','aaaaaaa','aaaaaa.','...aa..','...a...'],
+ cora:['.rr.GG.','rprrGGG','rrrGGGG','.rrGGG.','..rGG..','...G...'],lento:['......A.A','..bbb.AA.','.bmmmbAA.','bmbbmbAA.','bmbmbbAA.','.bbbbAAAA','AAAAAAAA.'],
+ mano:['..m.m.m..','..m.m.m..','..m.m.m.m','..mmmmmmm','m.mmmmmmm','mmmmmmmm.','.mmmmmmm.','..mmmmm..','..MMMMM..'],pesa:['...gg...','..g..g..','...gg...','.GGGGGG.','GGGGGGGG','GGGGGGGG','GGGGGGGG'],
+ mira:['....w....','...rwr...','..r.w.r..','.r.....r.','www.w.www','.r.....r.','..r.w.r..','...rwr...','....w....'],golpe:['rr....rr','rrr..rrr','.rroorr.','..oaao..','..oaao..','.rroorr.','rrr..rrr','rr....rr'],
+ onda:['w....o..','ww..o.o.','www.o.o.','www.o.o.','ww..o.o.','w....o..'],rapido:['a...a...','aa..aa..','aaa.aaa.','aaaaaaaa','aaa.aaa.','aa..aa..','a...a...'],
+ zombi:['..hhhh..','.hhhhhh.','.hssssh.','.sksks..','.sssss..','..sss...','.cccccss','.ccccc..','.ccccc..','..K.K...','..K.K...'],
+ no:['r.....r','rr...rr','.rr.rr.','..rrr..','.rr.rr.','rr...rr','r.....r'],si:['.......v','......vv','v....vv.','vv..vv..','.vvvv...','..vv....'],
+ reloj:['..gggg..','.gwwkwg.','gwwwkwwg','gwwwkwwg','gwwwkkkg','gwwwwwwg','.gwwwwg.','..gggg..'],pin:['..rrrr..','...rr...','...rr...','..rrrr..','.rrrrrr.','...gg...','...gg...','...g....'],
+ basura:['...gg...','gggggggg','.GgGgGg.','.GgGgGg.','.GgGgGg.','.GgGgGg.','.GgGgGg.','.GGGGGG.'],puerta:['BBBBBBB','BbbbbbB','BbbbbbB','BbbbbbB','BbbbbaB','BbbbbbB','BbbbbbB','BbbbbbB'],
+ cama:['B........','Bww......','Bwwrrrrrr','BBrrrrrrr','BBBBBBBBB','B.......B'],lupa:['..gggg...','.gzzzzg..','gzwzzzzg.','gzzzzzzg.','gzzzzzzg.','.gzzzzg..','..ggggbb.','......bbb','.......bb'],
+ foto:['..gg.....','ggggggggg','gGGkkkGGg','gGkzzzkGg','gGkzwzkGg','gGkzzzkGg','gGGkkkGGg','ggggggggg'],nota:['...wwwww','...wwwww','...w...w','...w...w','...w...w','.www.www','wwwwwwww','.ww..ww.'],
+ pantalla:['aaa..aaa','a......a','a......a','........','a......a','a......a','aaa..aaa'],planta:['.vv..vv.','vvv.vvvv','.vvvvvv.','...vv...','...V....','...V....','BBBBBBBB','.BBBBBB.'],
+ persona:['..BBBB..','.BBBBBB.','.BmmmmB.','.mkmmkm.','..mmmm..','.rrrrrr.','mrrrrrrm','mrrrrrrm','.zzzzzz.','.zz..zz.'],copa:['aaaaaaaa','a.aaaa.a','aaaaaaaa','.aaaaaa.','..aaaa..','...aa...','...aa...','.AAAAAA.'],
+ lluvia:['..gggg...','.gggggg..','ggggggggg','ggggggggg','.........','z..z..z..','..z..z..z','.z..z..z.'],niebla:['.gggggg..','.........','ggggggggg','.........','..ggggggg','.........','gggggg...'],
+ mover:['...w...','..www..','...w...','.w.w.w.','wwwwwww','.w.w.w.','...w...','..www..','...w...'],mas:['...a...','...a...','...a...','aaaaaaa','...a...','...a...','...a...'],menu:['wwwwwwww','........','wwwwwwww','........','wwwwwwww'],
+ gira:['..zzzz.z','.z....zz','z....zzz','z.......','z......z','.z....z.','..zzzz..'],antena:['z.......z','z.z...z.z','z.z.g.z.z','z...g...z','....g....','...ggg...','..g.g.g..','.ggggggg.'],
+ disco:['ggGGGGg.','ggGGgGgg','ggGGGGgg','gggggggg','gwwwwwwg','gwkkkkwg','gwwwwwwg','gwkkkkwg'],tuyo:['....a....','...aaa...','..aaaaa..','.aaaaaaa.','..aaaaa..','..aaBaa..','..aaBaa..'],visto:['....v....','...vvv...','..vvvvv..','.vvvvvvv.','..vvvvv..','..vvBvv..','..vvBvv..'],vacio:['....G....','...GGG...','..GGGGG..','.GGGGGGG.','..GGGGG..','..GGKGG..','..GGKGG..'],
+ yo:['r......','rrr....','rrrrr..','rrrrrrr','rrrrr..','rrr....','r......']};
+// siluetas del álbum: qué se busca, sin enseñar la foto
+const SIL52={A:['....##......','...####.....','.....##.....','############','#.###..####.','#.##....###.','#.###..####.','############','##..####..##','##..####..##'],
+ C:['##..........','.##########.','..#########.','..########..','...#######..','....#.......','....########','.....#...#..','....###.###.'],D:['.....#......','.....###....','.....#......','...######...','..########..','############','##.##.##.###','############','##.##.##.###','#####..#####'],
+ E:['.....#......','....###.....','.....#......','....###.....','...#####....','...##.##....','.##########.','############','####.##.####','####....####','####....####'],F:['............','..####....#.','.######..##.','#.########..','##########..','.######..##.','..####....#.'],
+ G:['.##########.','############','#.##.##.##.#','.#..#..#..#.','.#........#.','.#.######.#.','.#.######.#.','.#.######.#.'],H:['............','...######...','.##########.','############','###..##..###','##....#...##','##....#...##'],
+ I:['........###.','##########..','.......##...','......##....','.....##.....','....##......','...##.......','..##########','.###........'],J:['..#......#..','.###....###.','############','#.##.##.##.#','############','#.##.##.##.#','#####..#####','#####..#####'],
+ K:['....#######.','....#######.','....#.....#.','....#.....#.','....#.....#.','..###...###.','.####..####.','..##....##..'],L:['#####..#####','######.#####','######.#####','######.#####','######.#####','######.#####','#####..#####','.....##.....'],
+ M:['.##########.','############','#..#..#..#.#','#..#..#..#.#','############','############','.##......##.','.##......##.'],N:['....####....','....####....','....####....','############','############','############','....####....','....####....']};SIL52.B=SIL52.N;
+const urls52={},EXTRA52={};
+function mapa52(id,filas,col){return urls52[id]||(urls52[id]=(()=>{const w=Math.max(...filas.map(l=>l.length)),h=filas.length,s=Math.max(w,h)+2,x0=(s-w)>>1,y0=(s-h)>>1;return`url(${cv(s,s,c=>{for(const p of[0,1])filas.forEach((l,j)=>[...l].forEach((q,i)=>{if(q!='.')p?R(c,col[q],x0+i,y0+j,1,1):R(c,'#1c1512',x0+i-1,y0+j-1,3,3)}))}).toDataURL()})`})())}
+// un dibujo por nombre: pictograma, dibujo del móvil u objeto
+const url52=id=>PIC52[id]?mapa52(id,PIC52[id],COL52):DIB[id]?mapa52(id,DIB[id].map(l=>l.replace(/^\.|\.$/g,'')),COL22):ic25(id);
+const i52=(id,cl='')=>`<i class="d52 ${cl}" style="background-image:${url52(id)}"></i>`;
+const h52=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+// flechas de la letra → flecha dibujada, girada. «flecha:4» apunta a la izquierda
+const fl52=t=>t.replace(/[→↘↓↙←↖↑↗]/g,c=>`<i class="d52 fl52" style="background-image:${url52(FL.indexOf(c)%2?'flechad':'flecha')};transform:rotate(${(FL.indexOf(c)>>1)*90}deg)"><span class="oc52">${c}</span></i>`);
+// texto corto a la vista y el completo dentro, oculto: el contenido del elemento no cambia
+const corto52=(corto,todo)=>`<span class="c52" data-t="${h52(corto)}"><span class="oc52">${h52(todo)}</span></span>`;
+function boton52(b,ics,corto){const t=b.textContent;b.setAttribute('aria-label',t);if(!movil&&corto!=null&&corto!=t)b.title=t;b.innerHTML=ics.map(i=>i52(i)).join('')+(corto==null||corto==t?h52(t):corto52(corto,t));b.classList.add('b52')}
+
+// ---------- Lo que ya se ha leído varias veces en este aparato ----------
+const CLAVE52='cedeira-leido';let leido52={};try{leido52=JSON.parse(localStorage.getItem(CLAVE52)||'{}')||{}}catch(e){}
+const guarda52=()=>{try{localStorage.setItem(CLAVE52,JSON.stringify(leido52))}catch(e){}};
+const cuenta52=k=>{leido52[k]=(leido52[k]||0)+1;guarda52();return leido52[k]};
+// por días: durante el mismo día no cambia de frase a resumen a media lectura
+const nuevo52=k=>{const d=diaAbs(),a=leido52[k]||[0,-1];if(a[1]!=d){leido52[k]=[Math.min(99,a[0]+1),d];guarda52();return a[0]+1<=MENOS52.veces}return a[0]<=MENOS52.veces};
+
+{const c=document.createElement('style');c.textContent=`
+.d52{display:inline-block;width:1.7em;height:1.7em;background-color:transparent!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important;image-rendering:pixelated;vertical-align:middle;flex:none;font-style:normal}
+.oc52{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.c52::before{content:attr(data-t)}
+.d52.mal52{filter:grayscale(.5) opacity(.55)}.x52{position:relative;display:inline-block;flex:none}.x52>.d52:last-child{position:absolute;right:-5px;bottom:-4px;width:1.05em;height:1.05em}
+.k52{display:inline-block;min-width:1.1em;padding:1px 6px 2px;border-radius:4px;background:#f5ead2;color:#1c1512;font-weight:bold;text-align:center;box-shadow:0 2px 0 #9c8a68;font-size:.95em;line-height:1.3}
+.b52{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
+/* objetivos */
+#obj14 .o52{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:26px}#obj14 .o52 .d{color:#ffd766;display:inline-flex;align-items:center;gap:3px}#obj14 .o52 b{white-space:nowrap}#obj14 .fl52{width:1.35em;height:1.35em}
+#obj14 .o52 .f52{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#obj14 .o52[data-n="1"],#obj14.abre .o52,body:not(.movil) #obj14:hover .o52{flex-wrap:nowrap}
+#obj14 .o52[data-n="1"] .f52,#obj14.abre .o52 .f52,body:not(.movil) #obj14:hover .o52 .f52{position:static;width:auto;height:auto;clip-path:none;white-space:normal;flex:1 1 auto}
+#obj14 .o52[data-n="1"] .v52,#obj14.abre .o52 .v52,body:not(.movil) #obj14:hover .o52 .v52,#obj14 .o52[data-n="1"] .m52,#obj14.abre .o52 .m52,body:not(.movil) #obj14:hover .o52 .m52{display:none}
+#obj14 .m52{display:inline-flex;align-items:center;gap:2px;color:#ffb3a6;font-weight:bold}#obj14 .o52.ok,#obj14 .o52.no{opacity:.6}
+/* avisos */
+#av14 div{display:flex;align-items:center;gap:7px}#av14 .d52{width:26px;height:26px}#av14 .d52.fl52,#av14 .d52.men52{width:16px;height:16px}.movil #av14 div{justify-content:center}.movil #av14 .d52{width:24px;height:24px}
+/* botón de acción del móvil y cartel del ordenador */
+#tactil #acc18 button.b52 .d52{width:26px;height:26px}#tactil #acc18 button.b52{padding-left:10px;flex-wrap:wrap}#tactil #acc18 button.b52 small{flex-basis:auto}#acc18 button.b52 span{background:none;padding:0;border-radius:0;font-size:inherit}
+#hint18{display:flex;align-items:center;gap:8px}#hint18 .d52{width:24px;height:24px}#hint18 .g52{display:inline-flex;align-items:center;gap:7px}#hint18 .g52~.g52{margin-left:8px}#hint18 small{opacity:.8;font-size:.9em}
+.aviso18 .d52{width:22px;height:22px;margin-right:4px}
+/* teclas del ordenador */
+body:not(.movil) #help{border:0;bottom:84px;background:#1c1512b0;border-radius:8px;padding:7px 11px;max-width:min(560px,46vw)!important;font-size:13px}#help .t52{display:inline-flex;align-items:center;gap:5px;margin:3px 12px 3px 0;white-space:nowrap}#help .d52{width:20px;height:20px}#help .t52:last-child{margin-right:0}
+/* fichas de la mochila */
+.det25 .v25{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:14px}.det25 .v25>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.det25 .v25 .d52{width:20px;height:20px}
+.nv52{display:inline-flex;gap:2px}.nv52 u{width:6px;height:12px;background:#ffffff26}.nv52 u.s{background:#ffd766}.movil .nv52 u{width:5px}.movil .det25 .v25{gap:2px 9px}.nv52.r u.s{background:#e8674f}.nv52.o u.s{background:#e58a3a}.nv52.v u.s{background:#7fc05a}
+#bag18 .bot25 .b52 .d52{width:20px;height:20px}#bag18 .man36b.b52 .d52{width:20px;height:20px}
+/* manual */
+#bag18 .man36 .pag36 button .d52{width:24px;height:24px}.movil #bag18 .man36 .pag36 button:not([aria-selected=true]){flex:0 1 74px}
+.man36 .fila36 small.p52{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px}.man36 .p52 .d52{width:24px;height:24px}.man36 .p52 .d52.fl52,.man36 .p52 .d52.men52{width:14px;height:14px}.man36 .p52 b{font-size:14px}
+.man36 .fila36 small.c36{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px}.man36 .c36>span{display:inline-flex;align-items:center;gap:4px}.man36 .c36 .d52{width:22px;height:22px}
+.man36 .fila36>div{cursor:help}.man36 .fila36 small.e52{display:none}.man36 .fila36.lee52 small.e52{display:block}
+.man36 .fila36 .tit52{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px}
+/* cocina */
+.box .coc52{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}.box .coc52 .d52{width:24px;height:24px}.coc52{cursor:help}.coc52.lee52>:not(.oc52){display:none}.coc52.lee52>.oc52{position:static!important;width:auto;height:auto;clip-path:none;white-space:normal}.coc52 u{text-decoration:none;opacity:.75}
+/* mañana, muerte */
+.n52{display:flex;align-items:center;gap:8px;margin:6px 0}.n52 .d52{width:28px;height:28px}.n52 .d52.fl52,.n52 .d52.men52{width:17px!important;height:17px!important}.n52 .gr52{display:flex;flex:none;align-items:center;gap:2px}.hoja44 .hoy44.o53{display:flex;align-items:center;gap:7px;padding-left:20px}.hoja44 .hoy44.o53::before{top:calc(50% - 7px)}.hoja44 .o53 .d52{width:24px;height:24px}.movil .n52 .d52{width:24px;height:24px}.movil .n52{margin:3px 0;gap:6px}
+#fin44 .cua44 .d52{width:28px;height:28px;display:block;margin:0 auto 2px}.movil #fin44 .cua44 .d52{width:20px;height:20px}#fin44 .q52{display:flex;justify-content:center;gap:6px 26px;margin-top:8px;flex-wrap:wrap}#fin44 .q52 span{display:flex;align-items:center;gap:6px}#fin44 .q52 .d52{width:24px;height:24px}#fin44 header .d52{width:24px;height:24px;margin-right:6px}.movil #fin44 .q52{margin-top:4px}
+/* menús */
+.col21 .fila21>span{position:relative}.col21 .fila21>span .d52{width:26px;height:26px;margin-right:8px}#portada18 .fila21 .q53{min-width:32px;width:32px;min-height:32px;padding:0;border-radius:50%;margin-left:8px;font-size:15px}.fila21 small.cer52{display:none}.fila21 small.ab52{margin-top:4px}
+.op21 .d52{width:26px;height:26px}#portada18 .op21 .dif52{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px}.dif52 b{flex:0 0 96px}.dif52 span{display:inline-flex;align-items:center;gap:1px}.dif52 span .d52{width:26px;height:26px}.dif52 span .d52+.d52{margin-left:-5px}
+.vin52{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}.vin52>div{background:#e9dcba;color:#33231a;border-radius:4px;padding:8px 6px;text-align:center;font-size:14px;line-height:1.25}.vin52>div .fi52{display:flex;justify-content:center;align-items:center;gap:4px;height:40px}.vin52 .d52{width:34px;height:34px}.vin52 .d52.fl52,.vin52 .d52.men52{width:18px;height:18px}.vin52>div:not(:last-child){position:relative}
+.tec52{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px 14px;margin:8px 0 14px}.tec52>div{display:flex;align-items:center;gap:8px;font-size:15px}.tec52 .d52{width:26px;height:26px}.tec52 .pt52{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:#4a382a}.tec52 .pt52 .d52{width:20px;height:20px;margin:0}
+.col21 details{border-top:2px solid #a8865a55;padding:4px 0}.col21 details:last-of-type{border-bottom:2px solid #a8865a55}.col21 summary{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer;font-size:16px;font-weight:bold;list-style:none}.col21 summary::-webkit-details-marker{display:none}.col21 summary::after{content:'+';margin-left:auto;font-size:22px;color:#ffd766;padding:0 6px}.col21 details[open] summary::after{content:'−'}.col21 summary:focus-visible{outline:3px solid #fff1b0}.col21 summary .d52{width:28px;height:28px}
+.movil .vin52>div{font-size:12.5px;padding:5px 4px}.movil .vin52>div .fi52{height:32px}.movil .vin52 .d52{width:28px;height:28px}
+.alb47 .no47 .sil52{width:62%;aspect-ratio:1;background:center/contain no-repeat;image-rendering:pixelated}.alb47 small:has(.fl52){display:flex;align-items:center}.alb47 small .fl52{width:16px;height:16px;margin-right:4px}
+/* cultivo y mapa */
+#guia33 .cin52{display:flex;justify-content:center;gap:4px;margin-bottom:4px}.movil #guia33 .cin52{justify-content:flex-start}#guia33 .cin52 span{padding:3px;border-radius:5px;opacity:.38;filter:grayscale(.8)}#guia33 .cin52 span.h{opacity:.75;filter:none}#guia33 .cin52 span.y{opacity:1;filter:none;background:#ffd76640;box-shadow:0 0 0 2px #ffd766}#guia33 .cin52 .d52{width:26px;height:26px;display:block}.movil #guia33 .cin52 .d52{width:22px;height:22px}
+#ley44{pointer-events:none}#ley44 .d52{width:20px;height:20px;border:0;box-shadow:none;margin-right:7px;vertical-align:middle}.movil #ley44 .d52{width:16px;height:16px}#ley44>div{display:flex;align-items:center;min-height:22px}.movil #ley44>div{min-height:17px}
+`;document.head.appendChild(c)}
+
+// ---------- T1 · Objetivos: dibujo, palabra, cuánto llevas y hacia dónde ----------
+const OBJ52={refugio:['casa','Elige refugio'],agua:['agua','Agua'],comida:['comida','Comida'],cura:['venda','Vendas'],cosechar:['planta','Cosecha'],regar:['agua','Riega el huerto'],plantar:['planta','Planta'],sem:['sem_g','Semillas'],hacha:['hacha','Un hacha'],lena:['madera','Leña'],cocinar:['M_coc','Cocina algo'],volver:['luna','En casa a las 22:00'],evento:['baul44','Alijo (opcional)'],mejora:['martillo','']};
+const MEJIC52={barr:'M_barr',cocina:'M_coc',bidon:'M_bid',almacen:'baul44',huerto:'M_rie',radio:'M_rad',luz:'M_luz'};
+function que52(o){let [ic,t]=OBJ52[o.t]||['mision',o.tx.split(':')[0]];if(o.t=='evento'&&/alarma/.test(o.tx)){ic='onda';t='Alarma (opcional)'}
+  if(o.t=='mejora'){const k=o.k||(o.k=null);t=k&&MEJ[k]?MEJ[k].n:o.tx.split(':')[0];ic=MEJIC52[k]||'martillo'}return[ic,t]}
+function objetivo52(o){const [ic,t]=que52(o),cl=o.ok?'ok':o.no?'no':'',n=o.n>1&&!o.ok?` (${o.p}/${o.n})`:'',va=!cl;let mat='';
+  if(va&&o.t=='mejora'&&o.k&&MEJ[o.k]){const q=sigue(o.k),f=q?falta(q):[];mat=f.length?f.map(([i,k])=>`<span class="m52">${i52(i)}${i=='herram'?'':`${tengo(i)}/${k}`}</span>`).join(''):`<span class="m52">${i52('si')}</span>`}
+  return`<div class="${cl}" data-n="${va&&nuevo52('o_'+o.t)?1:0}">${va?'':i52(o.ok?'si':'no')}${i52(ic)}<b class="v52"${n||o.n>1?` data-p="1"`:''}><span class="c52" data-t="${h52(t+(o.n>1&&!o.ok?` ${o.p}/${o.n}`:''))}"></span></b>${mat}<span class="f52"><span class="oc52">${o.ok?'☑':o.no?'☒':'☐'} </span>${o.tx}${n}</span>${va?fl52(rumbo(o.id)):''}</div>`}
+const tuyo52=()=>`<div data-n="0">${i52('casa')}<span class="oc52">Tu refugio:</span><span class="d">${fl52(rumboCasa())}</span></div>`;
+function objetivos52(o){return(o?o.l.map(objetivo52).join(''):'')+(world.refugio!=null&&!esCasa()?tuyo52():'')}
+// en el móvil el botón de la bandera lleva el dibujo de lo que toca ahora
+let mis52='';function mision52(){if(!movil)return;const p=(world.objetivos?world.objetivos.l:[]).find(o=>!o.ok&&!o.no&&o.t!='volver'),ic=p?que52(p)[0]:'mision';if(ic!=mis52){mis52=ic;mis22.style.backgroundImage=url52(ic)}}
+
+// ---------- T2 · Botón de acción (móvil) y cartel de la tecla (ordenador) ----------
+const ACC52=[[/^entrar/i,'puerta',1],[/^salir/i,'puerta'],[/^registrar|^desvalijar/i,'lupa'],[/^deprisa/i,'rapido'],[/^coger todo/i,'mano'],[/^(coger|recoger)/i,'mano',1],[/^abrir/i,'baul44'],[/^cerrar/i,'puerta',1],[/^cavar/i,'azada'],[/^plantar/i,'sem_g',1],[/^regar/i,'agua'],[/^cosechar/i,'planta',1],[/^cocinar/i,'M_coc'],[/^dormir/i,'cama',1],[/^beber/i,'agua'],[/^rellenar/i,'agua'],[/^establecer|^trasladar/i,'casa',1],[/^manual/i,'martillo',1],[/^construir|^reparar|^poner|^colocar/i,'martillo'],[/^(confirmar )?desmontar/i,'palanca',1],[/^terminar|^dejarlo/i,'no',1],[/^foto/i,'foto'],[/^escuchar/i,'M_rad'],[/^(encender|apagar)/i,'M_luz',1],[/^avivar/i,'madera'],[/^calentar|^hoguera/i,'M_coc',1]];
+// si hace falta el nombre (lugares, qué se recoge) se deja; si no, basta el verbo: la cosa está delante y marcada
+function verbo52(t){for(const [r,ic,todo] of ACC52)if(r.test(t))return[ic,todo?t:/^coger todo/i.test(t)?t:t.split(' ')[0]];return null}
+const acciones52=()=>{for(const b of acc18.children){if(b.tagName!='BUTTON'||b.dataset.v52)continue;b.dataset.v52=1;const n=b.firstChild,s=b.querySelector('small');if(!n||n.nodeType!=3)continue;const t=n.data,v=verbo52(t);if(!v)continue;b.setAttribute('aria-label',b.textContent);const x=document.createElement('span');x.innerHTML=i52(v[0]);b.insertBefore(x.firstChild,n);
+    if(v[1]!=t){x.innerHTML=corto52(v[1],t);n.replaceWith(x.firstChild)}if(s&&/^(aún no|ruido|\d+ leña)/.test(s.textContent)&&s.textContent=='ruido')s.innerHTML=i52('onda','men52')+'ruido';b.classList.add('b52')}};
+const acc52=acciones;acciones=()=>{acc52();acciones52()};
+function cartel52(){if(movil)return;const s=hint.textContent;if(!s||hint.dataset.v52==s&&hint.firstElementChild)return;hint.dataset.v52=s;
+  hint.innerHTML=s.split(' · ').map(p=>{const m=p.match(/^([A-Z]): (.+)$/);if(!m)return`<span class="g52">${h52(p)}</span>`;const q=m[2].match(/^(.*?)( \(.*\))?$/),v=verbo52(q[1]);
+    return`<span class="g52"><span class="k52">${m[1]}</span><span class="oc52">: </span>${v?i52(v[0]):''}${v&&v[1]!=q[1]?corto52(v[1],q[1]):`<span>${h52(q[1])}</span>`}${q[2]?`<small>${h52(q[2])}</small>`:''}</span>`}).join('<span class="oc52"> · </span>')}
+new MutationObserver(cartel52).observe(hint,{childList:true,characterData:true,subtree:true});
+
+// ---------- T3 y T6 · Avisos: con dibujo, resumidos cuando ya se conocen, y de uno en uno ----------
+// [cómo empieza, dibujos («>» es una flecha), resumen o nada si la frase hace falta siempre]
+const AV52=[[/^Estás herido/,'cora lento > venda','Cúrate'],[/^Empiezas a tener hambre/,'comida','Hambre'],[/^Tienes mucha hambre/,'comida','Mucha hambre'],[/^Sin comer/,'cora > comida','¡Come ya!'],[/^Empiezas a tener sed/,'agua','Sed'],[/^Tienes mucha sed/,'agua','Mucha sed'],[/^Deshidratación/,'cora > agua','¡Bebe ya!'],
+ [/^Estás cansándote/,'energia','Cansancio'],[/^Estás agotado: duerme/,'energia > cama cafe','Agotado'],[/^No puedes correr: duerme/,'correr no > cama cafe','No puedes correr'],[/^El cuerpo ya casi/,'energia > cama','¡Duerme!'],
+ [/^Empieza a atardecer/,'sol > luna','Atardece'],[/^Anochece/,'luna zombi','Anochece'],[/^Es casi de noche/,'luna > casa','¡A casa!'],[/^Las 22:00/,'luna zombi','Las 22:00: ¡cuidado!'],[/^Ya puedes dormir/,'cama luna','Ya puedes dormir'],[/^Sales de noche/,'luna > agachar','Agáchate y no corras'],
+ [/^¡Salta la alarma del coche/,'onda zombi','¡Alarma del coche!'],[/^¡Salta la alarma/,'onda zombi','¡Alarma!'],[/^El gritón ha dado/,'onda zombi','¡Vienen todos!'],[/^Ese corre/,'zombi correr','Corredor'],[/^Un gritón/,'zombi onda','Gritón: túmbalo ya'],[/^Están golpeando/,'zombi M_barr','Golpean lo construido'],[/^¡Han roto un tramo/,'M_barr no','¡Valla rota!'],[/^Unas estacas/,'estacas no'],[/^Han reventado/,'baul44 no'],[/^Han tirado/,'antorcha no'],
+ [/^Se oyen pasos/,'zombi onda','Hay alguien dentro...'],[/^Aquí ya no queda/,'baul44 no','Vacío'],[/^Te espabilas/,'energia','Te espabilas'],[/^Las gaviotas/,'onda','Las gaviotas hacen ruido'],[/^Cocinas:/,'M_coc'],[/^Preparas café/,'cafe'],[/^Primera captura/,'pez'],[/^Cada vez pican/,'pez no','Aquí ya pican poco'],
+ [/^¡?Álbum completo|^Foto guardada/,'foto'],[/^Tu mochila quedó/,'mochila > mapa'],[/^Tienes un martillo/,'martillo > mochila'],[/^Un gato/,'tela'],[/^Necesitas llevar un martillo/,'martillo no','Necesitas un martillo'],[/^Necesitas 1 leña|^Necesitas 1 madera/,'madera no'],[/^Te falta: |^Para reparar te falta /,'martillo no'],[/: hecho\. Para otra/,'si'],[/^Ya puedes construir/,'martillo si'],[/^(Acércate a un mueble|Muévete o)/,'mano'],[/^(Toca «Manual|B: manual)/,'martillo'],[/^Partida recuperada/,'disco'],[/^Radio:/,'M_rad'],[/^Lees sobre/,'libro'],[/^(Ahora se cultiva fuera|Había una azada)/,'azada'],[/^En un armario/,'cafe'],[/^\S+ \d: /,'copa'],
+ // carteles cortos
+ [/^No llevas comida/,'comida no'],[/^No llevas agua|^El bidón está vacío|^No queda agua|^Lejos del refugio se riega/,'agua no'],[/^No llevas vendas/,'venda no'],[/^No llevas café/,'cafe no'],[/^Sin balas/,'municion no'],[/^Sin cartuchos/,'cartucho no'],[/^No llevas armas/,'palanca no'],[/^No llevas (herramientas|el martillo)/,'martillo no'],[/^(Mochila (llena|demasiado)|No te cabe|Lo que no te cabe|No cabe todo)/,'mochila no'],[/^Estás agotado: no/,'energia no'],[/^No tienes semillas/,'sem_g no'],[/^(Demasiados zombis|Hay zombis|Primero acaba)/,'zombi'],[/^No hay ningún zombi/,'mira no'],[/^¡Picó/,'pez'],[/^(Aún no|Todavía no) tienes sueño/,'cama no'],[/^A salvo/,'casa si'],[/^(Este es tu refugio|Trasladas)/,'casa si'],[/^Estaba podrido/,'cora'],[/^Dormir /,'cama zombi'],[/^Está vacío/,'baul44 no'],[/^Tus mejoras se quedarán/,'casa no'],[/^La luz necesita/,'combustible no'],[/ya está regado/,'agua si']];
+const dibujos52=l=>l.split(' ').map(q=>q=='>'?`<i class="d52 fl52" style="background-image:${url52('flecha')}"></i>`:i52(q,q=='no'||q=='si'?'men52':'')).join('');
+{const e=(id,f)=>PIC52[id]=f;e('estacas',['B..B..B.','bB.bB.bB','bB.bB.bB','bBBbBBbB','.bB.bB.b','.b..b..b']);e('antorcha',['..aa..','.aooa.','.aooa.','..oo..','..bB..','..bB..','..bB..','..bB..','..bB..'])}
+const da52=t=>{const k=AV52.findIndex(a=>a[0].test(t));return k<0?null:{k,d:AV52[k][1],c:AV52[k][2]}};
+let cola52=[],ya52=null,tm52=0;
+function sigue52(){clearTimeout(tm52);if(ya52){const d=ya52.el;ya52=null;d.style.opacity=0;setTimeout(()=>d.remove(),350)}const a=cola52.shift();if(!a)return;
+  const q=da52(a.t),n=q&&q.c?cuenta52('a_'+q.k):0,c=n>MENOS52.veces,d=document.createElement('div');if(q)d.innerHTML=dibujos52(q.d)+(c?corto52(q.c,a.t):`<span>${h52(a.t)}</span>`);else d.textContent=a.t;d.style.borderColor=a.c;av14.appendChild(d);
+  ya52={...a,el:d,desde:performance.now(),dura:c?MENOS52.corto:Math.max(MENOS52.aviso,1600+a.t.length*48)};plan52()}
+function plan52(){clearTimeout(tm52);if(!ya52)return;const lleva=performance.now()-ya52.desde,d=cola52.length?Math.min(ya52.dura,cola52[0].u&&!ya52.u?700:Math.max(MENOS52.cola,ya52.t.length*30)):ya52.dura;tm52=setTimeout(sigue52,Math.max(0,d-lleva))}
+// lo urgente (rojo) pasa delante; el mismo aviso no se repite mientras está puesto o esperando
+base52=(t,c)=>{t=texto52(t);if(ya52&&ya52.t==t||cola52.some(a=>a.t==t))return;const a={t,c,u:c=='#e0563f'};if(a.u){const i=cola52.findIndex(q=>!q.u);cola52.splice(i<0?cola52.length:i,0,a)}else cola52.push(a);while(cola52.length>MENOS52.guarda){let i=cola52.findIndex(q=>!q.u);cola52.splice(i<0?0:i,1)}
+  ya52?plan52():sigue52()};
+function toast52(){const t=toast.textContent;if(!t||toast.dataset.v52==t&&toast.firstElementChild)return;toast.dataset.v52=t;const q=da52(t);if(q)toast.innerHTML=dibujos52(q.d)+`<span>${h52(t)}</span>`}
+new MutationObserver(toast52).observe(toast,{childList:true,characterData:true,subtree:true});
+
+// ---------- T4 · En el móvil no se nombran teclas ----------
+CAMBIO.push([/^B: manual de mejoras del refugio\.?$/,'Toca «Manual del refugio» para mejorarlo.'],[/^B: manual del refugio$/,'Manual del refugio'],[/Pulsa B: /g,'Mochila: '],[/^WASD.*$/,''],[/Pulsa (un|el|la) /g,'Toca $1 ']);
+function texto52(t){return movil?trad(t):t}
+
+// ---------- T5 · Ordenador: teclas dibujadas, solo las que sirven en ese momento y hasta que las conoces ----------
+let modo52=0,ayu52='';const TODAS52=[['W A S D','mover','Moverte'],['Mayús','correr','Correr'],['C','agachar','Agacharte'],['E','mano','Usar'],['F','rapido','Deprisa'],['Espacio','golpe','Golpear'],['Clic','mira','Disparar'],['1-6','mochila','Barra rápida'],['3','palanca','Cambiar arma'],['G','puno','Guardarla'],['I','mochila','Mochila'],['M','mapa','Mapa'],['B','martillo','Manual'],['O','mision','Objetivos'],['R','casa','Refugio'],['Z','cama','Dormir'],['P','menu','Menú'],['N','nota','Música'],['H','no','Quitar esto']];
+const tecla52=(k,ic,t)=>`<span class="t52">${k.split(' ').map(q=>`<span class="k52">${q}</span>`).join('')}${i52(ic)}<span>${t}</span></span>`;
+const COD52={KeyW:'W A S D',KeyA:'W A S D',KeyS:'W A S D',KeyD:'W A S D',ShiftLeft:'Mayús',KeyC:'C',Space:'Espacio',KeyI:'I',KeyM:'M',Digit1:'1',Digit2:'2',Digit5:'5',Digit6:'6',KeyG:'G'};
+addEventListener('keydown',e=>{const k=COD52[e.code];if(!k||e.repeat||panel||portada||movil||(leido52['t_'+k]||0)>=MENOS52.tecla)return;cuenta52('t_'+k)});
+addEventListener('mousedown',()=>{if(!movil&&!panel&&!portada&&weapon&&ITEMS[weapon].gun&&(leido52['t_Clic']||0)<MENOS52.tecla)cuenta52('t_Clic')});
+function utiles52(){const l=[],z=zombies.filter(z=>Math.hypot(z.x-P.x,z.y-P.y)<190),sigue=z.some(z=>z.alert>0),cerca=z.some(z=>Math.hypot(z.x-P.x,z.y-P.y)<60),pon=(k,ic,t)=>{if((leido52['t_'+k]||0)<MENOS52.tecla)l.push([k,ic,t])};
+  if(cerca||sigue)weapon&&ITEMS[weapon]&&ITEMS[weapon].gun?pon('Clic','mira','Disparar'):pon('Espacio','golpe','Golpear');if(sigue)pon('Mayús','correr','Correr');else if(z.length&&!agachado)pon('C','agachar','Agacharte');
+  if((herido||hp<60)&&(count('venda')||count('botiquin')))pon('5','venda','Curarte');if(food<40&&RAP[0][2]())pon('1','comida','Comer');if(sed<40&&count('agua'))pon('2','agua','Beber');if(energia<30&&RAP[5]&&RAP[5][2]())pon('6','energia','Espabilarte');
+  if(!z.length){pon('W A S D','mover','Moverte');pon('I','mochila','Mochila');pon('M','mapa','Mapa')}return l.slice(0,3)}
+function ayuda52(){modo52=(modo52+1)%3;ayu52=null;pinta52()}
+function pinta52(){if(movil||portada)return;let h='';if(modo52==1)h=TODAS52.map(a=>tecla52(...a)).join('');else if(!modo52){const l=utiles52();h=l.map(a=>tecla52(...a)).join('')+(l.length?tecla52('H','mas','Todas'):'')}
+  if(h!==ayu52){ayu52=h;ayuda.innerHTML=h}const v=h?'':'none';if(ayuda.style.display!=v)ayuda.style.display=v}
+
+// ---------- T7, T8 y T9 · Manual: pestañas con dibujo, para qué sirve en pictogramas y materiales contados ----------
+const PAGIC52=['casa','M_barr','baul44','martillo','planta'];
+const PARA52={valla:'zombi no',puerta:'puerta si zombi no',antorcha:'luna antorcha|3 noches',estacas:'zombi > cora lento',reforzada:'zombi no|×3',baul:'pesa|25',barr1:'zombi no casa',barr2:'zombi no casa|×2',cocina1:'comida|+25 %','cocina2':'comida|+40 %',bidon1:'agua lluvia|18',bidon2:'agua lluvia|26',almacen1:'baul44|36 → 60',almacen2:'baul44|60 → 90',huerto1:'planta|4 → 6',huerto2:'planta|6 → 8',radio1:'antena baul44|avisa la víspera',luz1:'luna M_luz zombi|atrae algo',
+ Venda:'cora > vida','Mochila grande':'pesa|20 → 27'};
+const nombre52=k=>k=='herram'?'herramientas':ITEMS[k].n.toLowerCase();
+const PZ52=(d,k,a,n)=>{const ok=a>=n,s=elem25('span',ok?'si36':'fa36',d);s.title=nombre52(k);s.innerHTML=i52(k)+corto52(ok?`${a}/${n}`:`${nombre52(k)} ${a}/${n}`,`${nombre52(k)} ${a}/${n}`)};
+function materiales52(d,c,h,cu){d.className='c36';for(const [k,n] of Object.entries(c)){if(d.firstChild)elem25('span','oc52',d,' · ');PZ52(d,k,cu(k),n)}
+  if(h){elem25('span','oc52',d,' · ');const si=!!tengo('herram'),s=elem25('span',si?'si36':'fa36',d);s.innerHTML=i52('herram')+corto52(si?'✔':'herramientas ✘','herramientas '+(si?'✔':'✘'));s.title='herramientas'}}
+// qué fila es: la reconoce por su nombre
+function clave52Fila(n){for(const k in OBRA)if(OBRA[k].n==n)return k;for(const k in MEJ)if(n.startsWith(MEJ[k].n+' '))return k+(nivel(k)+1);return n}
+const abierta52=new Set();
+function manual52(){const m=bag.querySelector('.man36');if(!m)return;
+  m.querySelectorAll('.pag36 button').forEach((b,i)=>{const t=b.textContent;b.setAttribute('aria-label',t);b.title=t;b.innerHTML=i52(PAGIC52[i]||'martillo')+(movil&&b.getAttribute('aria-selected')!='true'?`<span class="oc52">${h52(t)}</span>`:`<span>${h52(t)}</span>`);b.classList.add('b52')});
+  let hay=false;for(const f of m.querySelectorAll('.fila36')){const n=f.querySelector('b').textContent,s=f.querySelector('small'),p=PARA52[clave52Fila(n)];if(!s||!p)continue;hay=true;const [d,x]=p.split('|'),q=document.createElement('small');q.className='p52';q.setAttribute('aria-hidden','true');q.innerHTML=dibujos52(d)+(x?`<b>${h52(x)}</b>`:'');s.classList.add('e52');s.before(q);f.classList.toggle('lee52',abierta52.has(n));
+    const caja=f.querySelector('div');caja.title=s.textContent;caja.onclick=()=>{abierta52.has(n)?abierta52.delete(n):abierta52.add(n);f.classList.toggle('lee52')}}
+  if(hay){const p=m.querySelector('.pie36 span');if(p&&!m.querySelector('.fa36.pie')&&/^Cuentan la mochila/.test(p.textContent))p.textContent='Toca un dibujo para leer qué hace. '+p.textContent;if(!movil&&p)p.textContent=p.textContent.replace('Toca un dibujo','Pulsa un dibujo')}}
+{const p=pintaManual;pintaManual=()=>{p();manual52()}}
+
+// ---------- T10, T11, T12 y T13 · Mochila y muebles ----------
+const barra52=(v,cl)=>`<span class="nv52 ${cl}" aria-hidden="true">${[1,2,3,4,5].map(i=>`<u${i<=v?' class="s"':''}></u>`).join('')}</span>`,cinco52=(v,a,b)=>Math.max(1,Math.min(5,Math.round((v-a)/(b-a)*4)+1));
+function dano52(id){return id=='escopeta'?80:COMBATE.fuego[id]?COMBATE.fuego[id].dmg||60:ITEMS[id].dmg||8}
+function ficha52(tx,l){const it=l[0],d=ITEMS[it.id],mala=rot(it),frase=cuenta25(l),v=[],pon=(ic,t)=>v.push(`<span>${i52(ic)}${t}</span>`);
+  const a=COMBATE.arma[it.id],f=COMBATE.fuego[it.id];
+  if(f||a&&(d.tool||d.dmg)){pon('golpe',barra52(cinco52(dano52(it.id),10,80),'r'));pon('mira',barra52(f?cinco52(f.al,60,210):cinco52(a.l,14,60),'v'));pon('onda',barra52(f?cinco52(f.ruido||75,10,90):it.id=='cuchillo'?1:2,'o'))}
+  else{if(mala)v.push(`<span>${i52('cora')}Podrido</span>`);else if(d.food)pon('comida','+'+Math.round(d.food*(it.b||1)));const s=(d.drink||0)+(d.drink&&cantim?12:0)+(d.sed||0);if(s)pon('agua','+'+s);const en=(d.en||0)+(it.en||0);if(en&&!mala)pon('energia','+'+en);if(d.heal)pon('vida','+'+d.heal);
+    if(d.life&&!mala){const q=(Math.min(...l.map(i=>i.born))+d.life*DAY-world.clock)/DAY;v.push(`<span${q<1?' style="color:#ff9a86"':''}>${i52('reloj')}${q<1?'hoy':Math.floor(q)+(q<2?' día':' días')}</span>`)}
+    const e=typeof PLATO47=='object'&&PLATO47[it.id]&&EF47[PLATO47[it.id]];if(e)v.push(`<span>${i52('mas','men52')}${e[0]}</span>`)}
+  pon('pesa',+(d.w*l.length).toFixed(1));
+  const p=PARA25[it.id],lee=p&&(!(f||a)||leida52(it.id)),s=tx.querySelector('small');if(!s)return;const c=elem25('span','v25',tx);c.setAttribute('aria-hidden','true');c.innerHTML=v.join('');s.before(c);
+  if(!movil)tx.title=frase;s.innerHTML=lee?`<span class="oc52">${h52(frase.replace(p,''))}</span>${h52(p)}`:`<span class="oc52">${h52(frase)}</span>`}
+// la explicación de un arma se lee las primeras veces que la eliges (no cada vez que se repinta)
+let ult52='';const leida52=id=>{if(ult52!=id){ult52=id;cuenta52('i_'+id)}return(leido52['i_'+id]||0)<=MENOS52.veces+1};
+const BOT52=[[/^Comer$/,'comida'],[/^Beber$/,'agua'],[/^Tomar$/,'energia'],[/^Usar$/,'vida'],[/^Empuñar$/,'mano'],[/^Guardar$/,'mochila'],[/^Fijar en la (tecla 3|casilla de arma)/,'pin',()=>movil?'Fijar':'Fijar 3'],[/^Fijar en la (tecla 4|casilla útil)/,'pin',()=>movil?'Fijar útil':'Fijar 4'],[/^Quitar de la/,'pin','Soltar'],[/^Tirar 1$/,'basura','1'],[/^Tirar los (\d+)/,'basura','Todo'],[/^Tirar$/,'basura'],[/^Coger todo$/,'mano','Todo'],[/^Coger (1|los \d+)$/,'mano'],[/^Coger$/,'mano'],[/^Dejar/,'baul44'],[/^Encender hoguera/,'madera'],[/^Manual/,'martillo']];
+function mochila52(){for(const b of bag.querySelectorAll('.bot25 button,.man36b')){if(b.classList.contains('b52'))continue;const t=b.textContent,q=BOT52.find(q=>q[0].test(t));if(q)boton52(b,[q[1]],typeof q[2]=='function'?q[2]():q[2])}}
+{const p=pinta25;pinta25=(c,x)=>{p(c,x);mochila52()};const r=renderInv;renderInv=()=>{r();mochila52()}}
+// con el mueble abierto, lo de «toca un objeto» solo hasta que se sabe
+const vacio52=t=>{if((leido52.toca||0)>6)return'';return t};
+{const o=openBox;openBox=k=>{if((leido52.toca||0)<8)cuenta52('toca');o(k)}}
+
+// ---------- T14 · La mañana ----------
+const NOTA52=[[/^Cedeira está vacía/,'agua comida casa','Busca agua, comida y un sitio seguro antes de que anochezca.'],[/^De noche hay más/,'luna zombi zombi','De noche hay más zombis y son más rápidos. En tu refugio estás a salvo.'],[/^Esta vez empiezas en .*?(cerca \S):/,'casa lupa',t=>`Hay una casa tranquila ${t.match(/cerca \S/)[0]}. Mira si queda algo.`],[/^Otra persona llega.*refugio/,'persona casa'],[/^Otra persona llega/,'persona'],[/^Llueve/,'lluvia zombi','Llueve: agua para el bidón y el huerto, y más zombis en la calle.'],[/^Mañana en calma/,'sol si','Calma: hoy hay menos zombis.'],[/^Niebla/,'niebla','Niebla hasta el mediodía: ni tú ni ellos veis lejos.'],[/horda/i,'zombi zombi zombi'],[/alarma/,'onda baul44'],[/alijo/,'baul44 mas'],[/^El bidón ha/,'agua no'],[/^Se ha estropeado/,'comida no'],[/^La luz/,'M_luz no'],[/^Asalto.*aguantan/,'zombi M_barr si'],[/^Asalto|^Han forzado/,'zombi M_barr no'],[/^La herida/,'vida si'],[/^No has dormido/,'energia no'],[/huerto|planta|cosech/i,'planta'],[/barricada|valla/i,'M_barr'],[/^Has dormido|dormi/i,'cama']];
+const nota52=t=>{const q=NOTA52.find(q=>q[0].test(t));if(!q)return`<p>${t}</p>`;const x=typeof q[2]=='function'?q[2](t):q[2]||t;return`<div class="n52"><span class="gr52">${dibujos52(q[1])}</span><span>${fl52(h52(x))}</span></div>`};
+const hoy52=o=>{const [ic,t]=que52(o),n=(leido52['o_'+o.t]||[0])[0]<MENOS52.veces;return`<p class="hoy44 o53">${i52(ic)}<span>${n?o.tx:corto52(t+(o.n>1?' ×'+o.n:''),o.tx)}</span></p>`};
+
+// ---------- T15 · Cómo se juega: viñetas arriba, y el detalle plegado por temas ----------
+const TEMA52={Construir:'martillo','Energía':'energia',Cultivar:'planta',Pescar:'pez',Platos:'M_coc','Qué llevas en las manos':'mano',Controles:'mover'};
+{const y=PANT21.ayuda;PANT21.ayuda=c=>{y(c);const intro=[...c.children].find(e=>e.tagName=='P'),v=document.createElement('div');v.className='vin52';
+  v.innerHTML=[['sol > lupa','De día, sal a buscar'],['luna > casa','Vuelve antes de las 22:00'],['martillo casa mas','Mejora tu refugio'],['cama > sol','Duerme y a por otro día']].map(([d,t])=>`<div><span class="fi52">${dibujos52(d)}</span>${t}</div>`).join('');if(intro){intro.after(v);intro.className='oc52'}else c.append(v);
+  const h=[...c.querySelectorAll('h3')];for(const t of h){const l=[];for(let e=t.nextElementSibling;e&&e.tagName=='P';e=e.nextElementSibling)l.push(e);const d=document.createElement('details'),s=document.createElement('summary');s.innerHTML=(TEMA52[t.textContent]?i52(TEMA52[t.textContent]):'')+`<span>${h52(t.textContent)}</span>`;d.append(s);t.before(d);t.remove();for(const p of l)d.append(p);
+    if(s.textContent=='Controles'){const g=document.createElement('div');g.className='tec52';g.innerHTML=movil?[['mover','Pulgar izquierdo: moverte'],['correr','Correr: cansa y hace ruido'],['agachar','Agacharte: lento y callado'],['mano','Amarillo: hace lo que toca'],['puno','Rojo: golpear o disparar'],['mochila','Abajo: comer, beber, arma, curar']].map(([i,t])=>`<div><span class="pt52">${i52(i)}</span>${t}</div>`).join(''):TODAS52.filter(a=>a[0]!='H').map(([k,i,t])=>`<div>${k.split(' ').map(q=>`<span class="k52">${q}</span>`).join('')}${i52(i)}${t}</div>`).join('');d.before(g);s.lastChild.textContent='Controles, con detalle'}}}}
+
+// ---------- T16 · Dificultad: cuántos zombis y cuánto se encuentra ----------
+const DIF52={Tranquila:[1,3],Normal:[2,2],'Difícil':[3,1]};
+{const n=PANT21.nueva;PANT21.nueva=c=>{n(c);if(pide21)return;for(const b of c.querySelectorAll('.op21 button')){const t=b.firstChild.data,s=b.querySelector('small'),q=DIF52[t];if(q){const x=s?s.textContent:'';b.innerHTML=`<b>${t}</b><span>${i52('zombi').repeat(q[0])}</span><span>${i52('baul44').repeat(q[1])}</span><small class="oc52">${h52(x)}</small>`;b.classList.add('dif52');b.title=x}else if(t=='Tu personaje'){b.classList.add('dif52');b.innerHTML=`<b style="flex:0 0 auto">${t}</b>${i52('persona')}<small class="oc52">${s?h52(s.textContent):''}</small>`}}}}
+
+// ---------- T17 · Ajustes: dibujo delante y la explicación detrás de un «?» ----------
+const AJU52=[[/^Tu personaje/,'persona'],[/^Círculo de ruido/,'onda'],[/^Volumen de la música/,'nota'],[/^Volumen de los efectos/,'ruido'],[/^Música de persecución/,'zombi'],[/^Pantalla completa/,'pantalla'],[/^Cámara/,'foto'],[/^Dificultad/,'copa'],[/^Cantidad de zombis/,'zombi'],[/^Daño/,'golpe'],[/^Botín/,'baul44'],[/^Hambre/,'comida'],[/^Duración/,'reloj']],aju52=new Set();
+{const a=PANT21.ajustes;PANT21.ajustes=c=>{a(c);for(const f of c.querySelectorAll('.fila21')){const s=f.querySelector(':scope>span');if(!s||!s.firstChild)continue;const t=s.firstChild.data||'',q=AJU52.find(q=>q[0].test(t));if(q)s.insertAdjacentHTML('afterbegin',i52(q[1]));const m=s.querySelector('small');if(!m||!m.textContent||/tecla N/.test(m.textContent))continue;
+    m.className=aju52.has(t)?'ab52':'cer52';const b=document.createElement('button');b.className='q53';b.textContent='?';b.setAttribute('aria-label','Qué es: '+t);b.setAttribute('aria-expanded',aju52.has(t));b.onclick=()=>{aju52.has(t)?aju52.delete(t):aju52.add(t);m.className=aju52.has(t)?'ab52':'cer52';b.setAttribute('aria-expanded',aju52.has(t))};s.insertBefore(b,m)}}}
+
+// ---------- T18 · Primer cultivo: cinco dibujos y el de ahora encendido ----------
+const PASO52=['azada','sem_g','agua','reloj','planta'];let cin52=null;
+{const p=pinta33;pinta33=(si,t,x)=>{p(si,t,x);if(!si)return;if(!cin52){cin52=document.createElement('div');cin52.className='cin52';guia33.prepend(cin52);gT33.classList.add('oc52')}
+  const m=t.match(/(\d)\/5/),n=m?+m[1]:6;if(cin52.dataset.n!=n){cin52.dataset.n=n;cin52.innerHTML=PASO52.map((i,k)=>`<span class="${k+1<n?'h':k+1==n?'y':''}">${i52(i)}</span>`).join('');cin52.setAttribute('role','img');cin52.setAttribute('aria-label',t)}}}
+
+// ---------- T19 · Cocina: ingredientes sumados ----------
+{const p=pintaCocina;pintaCocina=()=>{p();cocina52()}}
+function cocina52(){const w=document.createTreeWalker(bag,NodeFilter.SHOW_TEXT),nudos=[];while(w.nextNode())nudos.push(w.currentNode);for(const n of nudos){const r=REC.find(r=>n.data.startsWith(ITEMS[r.id].n+':'));if(!r)continue;const t=n.data,s=document.createElement('span');s.className='coc52';s.title=t;s.onclick=()=>s.classList.toggle('lee52');const e=PLATO47[r.id]&&EF47[PLATO47[r.id]];
+    s.innerHTML=`<span class="oc52">${h52(t)}</span><span>${h52(ITEMS[r.id].n)}</span>`+r.c.map(a=>(a.length>4?[a.find(count)||'pez']:a).map(i=>i52(i,count(i)?'':'mal52')).join('<u>o</u>')).join('<u>+</u>')+`<i class="d52 fl52" style="background-image:${url52('flecha')}"></i>${i52('comida')}<b>+${Math.round(ITEMS[r.id].food*bono())}</b>`+(e?` <u>${h52(e[0])}</u>`:'');n.replaceWith(s)}
+  for(const b of bag.querySelectorAll('button')){const m=b.textContent.match(/^Cocinar → (\d+) hambre$/);if(m){const t=b.textContent;b.setAttribute('aria-label',t);b.innerHTML=`${corto52('Cocinar',t)}${i52('comida')}<span aria-hidden="true" class="c52" data-t="+${m[1]}"></span>`;b.classList.add('b52')}}}
+
+// ---------- T20 · Álbum: silueta del sitio y flecha ----------
+{const a=PANT21.album;PANT21.album=c=>{a(c);c.querySelectorAll('.alb47>div').forEach((d,k)=>{const l=LUG47[k],i=d.querySelector(':scope>i'),s=d.querySelector('small');if(i&&i.textContent=='?'){i.innerHTML=`<span class="sil52" style="background-image:${sil52(l[0])}"></span>`}if(s&&/a unos/.test(s.textContent)){const t=s.textContent;s.innerHTML=fl52(h52(t.replace(' a unos','')));s.title=t}})}}
+const sil52=k=>urls52['s_'+k]||(urls52['s_'+k]=`url(${cv(12,12,c=>(SIL52[k]||SIL52.N).forEach((l,j,f)=>[...l].forEach((q,i)=>q=='#'&&R(c,'#8d8063',i,j+((12-f.length)>>1),1,1)))).toDataURL()})`);
+
+// ---------- T21 · Leyenda del mapa ----------
+ley44.innerHTML=[['yo','Tú'],['tuyo','Tu refugio'],['visto','Queda algo'],['vacio','Vacío']].map(([c,t])=>`<div>${i52(c)}${t}</div>`).join('')+`<div class="nom52">${i52('mano')}Ver nombre</div>`;
+
+// ---------- T22 · Muerte ----------
+{const m=die;die=()=>{m();const f=document.getElementById('fin44');if(!f||!dead)return;f.querySelectorAll('.cua44>div').forEach((d,i)=>d.insertAdjacentHTML('afterbegin',i52(['sol','zombi','casa','copa'][i])));const s=f.querySelector('header span'),t=s.textContent;s.insertAdjacentHTML('afterbegin',i52(/zombis/.test(t)?'zombi':/sed/.test(t)?'agua':/hambre/.test(t)?'comida':'cora'));
+  const p=f.querySelector('.hoja44>p');if(p){p.classList.add('oc52');p.insertAdjacentHTML('afterend',`<div class="q52" aria-hidden="true"><span>${i52('mochila')}${i52('no','men52')}Pierdes la mochila</span><span>${i52('casa')}${i52('si','men52')}Tu refugio sigue</span></div>`)}}}
+
+// ---------- Repasos ligeros, unas cuatro veces por segundo ----------
+let t52=0;{const d=draw;draw=time=>{d(time);if(time-t52<240&&time>=t52)return;t52=time;for(const e of obj14.children)if(!e.classList.contains('o52'))e.classList.add('o52');mision52();if(!movil)pinta52()}}
 if(!world.pista)nuevaPista();if(!world.objetivos)generaObjetivos();
 if(nuevo)resumen(['Cedeira está vacía. Necesitas agua, comida y un sitio seguro antes de que anochezca.','De noche hay más zombis, son más rápidos y ven más lejos. Si duermes en tu refugio, amaneces a salvo.'],'nuevo');
 else if(diaAbs()>world.alba)world.alba=diaAbs();
