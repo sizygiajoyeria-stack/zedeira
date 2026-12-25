@@ -4408,9 +4408,13 @@ function dib34(t,e,v){const k=t+e+'.'+v%60;let s=SPR34.get(k);if(!s){const q=M34
 function sil34(t,e,v){const k=t+e+'.'+v%60;let s=SIL34.get(k);if(!s){const o=dib34(t,e,v);s=cv(o.width+2,o.height+2,c=>{for(const [a,b] of[[0,1],[2,1],[1,0],[1,2]])c.drawImage(o,a,b);c.globalCompositeOperation='source-in';c.fillStyle='#ffe9a0';c.fillRect(0,0,o.width+2,o.height+2)});SIL34.set(k,s)}return s}
 const pon34=(t,x,y,e=0,v=0)=>{const q=M34[t],X=Math.round(x*T),Y=Math.round((y+q.h)*T);R(ctx,'#1c120f33',X+1,Y-2,q.w*T,4);ctx.drawImage(dib34(t,e,v),X,Y-q.h*T-q.a)};
 // en el ordenador la sala se aparta del panel de encargos y de la barra de abajo; si no cabe, se desliza contigo
-let izq34=0,der34=0,vez34=0;const lado34=(a,b,l,t)=>a+l<=b?(a+b-l)/2:a+(b-l-a)*Math.max(0,Math.min(1,t));
+let izq34=0,der34=0,sala55=null,talla55='';
+function mide55(r){const t=can.width+'x'+can.height+'x'+S;if(sala55==r&&talla55==t&&izq34&&!(velo46>0))return;const l=document.body.classList,p=l.contains('panel44');if(sala55==r&&talla55==t&&p)return;
+  if(p)l.remove('panel44');const q=obj14.getBoundingClientRect(),u=hud14.getBoundingClientRect();if(p)l.add('panel44');
+  sala55=r;talla55=t;izq34=q.width&&q.left<innerWidth/3?q.right:0;der34=u.width&&u.left>innerWidth*.6?innerWidth-u.left:0}
+const lado34=(a,b,l,t)=>a+l<=b?(a+b-l)/2:a+(b-l-a)*Math.max(0,Math.min(1,t));
 const vista34=vista18;vista18=r=>{if(movil||!r.p34)return vista34(r);const w=can.width/S,h=can.height/S,k=can.width/(innerWidth||1)/S;
-  if(vez34--<=0){vez34=30;const q=obj14.getBoundingClientRect();izq34=q.width&&q.left<innerWidth/3?q.right:0;const u=hud14.getBoundingClientRect();der34=u.width&&u.left>innerWidth*.6?innerWidth-u.left:0}
+  mide55(r);
   return{x:-lado34(Math.min(w*.4,izq34*k)+3,w-Math.min(w*.3,der34*k)-3,r.w*T,P.x/r.w/T),y:-lado34(2,h-72,r.h*T,(P.y/T-2)/(r.h-4))}};
 const indoor34=indoor;indoor=()=>{const r=room,p=r.p34;if(!p)return indoor34();view=vista18(r);const im=fondo34(r);
   ctx.setTransform(1,0,0,1,0,0);R(ctx,'#15110e',0,0,can.width,can.height);ctx.setTransform(S,0,0,S,-Math.round(view.x*S),-Math.round(view.y*S));ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0);
