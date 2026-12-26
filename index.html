@@ -1414,7 +1414,7 @@ const HUE={};function huecos(kind){if(HUE[kind])return HUE[kind];const r=ROOMS[k
 const muebles1=muebles;muebles=d=>{const l=muebles1(d),h=huecos(d.kind),p=world.huertos[d.id],n=nivel('huerto',d.id),P1=EQ.parcelas[n];while(p.length<P1)p.push(null);for(let i=4;i<P1&&h[i-2];i++)l.push({f:'plot',x:h[i-2][0],y:h[i-2][1],w:1,h:1,i,p:p[i]});
   if(nivel('radio',d.id)&&h[0])l.push({f:'radio',x:h[0][0],y:h[0][1],w:1,h:1});if(nivel('luz',d.id)&&h[1])l.push({f:'luz',x:h[1][0],y:h[1][1],w:1,h:1});return l};
 const pide1=pide;pide=t=>{if(t.type=='casa'){if(t.m.f=='radio')return'E: escuchar la radio';if(t.m.f=='luz')return`E: ${world.luzOn?'apagar':'encender'} la luz (${world.luzGas>0?`queda para ${world.luzGas} noche${world.luzGas>1?'s':''}`:'sin combustible'})`;if(t.m.f=='cocina')return'E: cocinar'}
-  if(t.type=='box'&&!esCasa()){if(porBuscar(t.k))return'E: registrar';return world.opened[room.d.id+':'+t.k].length?'E: abrir':'Vacío'}
+  if(t.type=='box'&&!esCasa()){if(porBuscar(t.k))return'E: registrar';return world.opened[room.d.id+':'+t.k].length?'E: abrir':'E: abrir (vacío)'}
   if(t.type=='door'&&!es56(t.d.id))return pide1(t)+(todo(t.d)?' (saqueado)':'');return pide1(t)};
 const interact1=interact;interact=()=>{const t=target();if(t&&t.type=='casa'&&t.m.f=='radio')return say(parte());if(t&&t.type=='casa'&&t.m.f=='luz'){if(!world.luzOn&&world.luzGas<=0){if(!tengo('combustible'))return say('La luz necesita combustible. Búscalo en garajes y naves.');gasta('combustible',1);world.luzGas=2}world.luzOn=world.luzOn?0:1;save();return}
   if(t&&t.type=='exit'&&night()&&esCasa())aviso('Sales de noche: ve agachado (C) y no corras.','#8fb4e8');interact1()};
@@ -5242,32 +5242,32 @@ const P65={
   f('nevera',1,2,0,'comida','la nevera del 2º A');f('fogon',2,2);f('fregadero',3,2);f('tele',5,2);f('sofaE',1,5,1);f('mesa',6,5,1);f('cama2',1,8,1);f('mesilla',3,8,0,'varios','la mesilla del 2º A');f('ropero1',7,8,2,'ropa','el ropero del 2º A');
   f('encimera2',12,2,1);f('fogon',14,2);f('nevera',15,2,0,'bebida','la nevera del 2º B');f('libros',17,2,2,'libro','la librería del 2º B');f('sofaE',17,5,3);f('cama1',12,8,2);f('botiquin34',14,8,0,'cura','el botiquín del 2º B');f('comoda',17,8,3,'ropa','la cómoda del 2º B');f('costura',17,10);f('planta',9,2);
   d('ventana',2,0);d('ventana',13,0);d('cuadro',5,6,1);d('reloj',16.4,6);a('alfombra',3,3.5,3,1.3,2);a('alfombra',14,3.6,3,1.3,0)}),
- bloque:alta65(30,12,[12,9],{s:'salon',d:'dorm',m:'moderno',e:'dorm',b:'bano',p:'portal'},({s,g,v,ll,f,a,d})=>{s('s',1,2,6,4);s('d',8,2,4,4);s('m',14,2,6,4);s('e',21,2,4,4);s('b',26,2,3,4);s('p',1,8,28,3);v('s',7,4);v('m',20,4);g('p',3,6);g('p',16,6);ll(16,6);g('p',27,6);
+ bloque:alta65(30,12,[1,9],{s:'salon',d:'dorm',m:'moderno',e:'dorm',b:'bano',p:'portal'},({s,g,v,ll,f,a,d})=>{s('s',1,2,6,4);s('d',8,2,4,4);s('m',14,2,6,4);s('e',21,2,4,4);s('b',26,2,3,4);s('p',1,8,28,3);v('s',7,4);v('m',20,4);g('p',4,6);g('p',16,6);ll(16,6);g('p',27,6);
   f('nevera',1,2,0,'comida','la nevera del ático A');f('fogon',2,2);f('encimera2',3,2,0);f('sofaE',5,5,1);f('mesa',1,5,1);f('cama2',8,2,2);f('mesilla',10,2,2,'varios','la mesilla del ático A');f('ropero1',11,2,0,'ropa','el ropero del ático A');
   f('nevera',14,2,0,'bebida','la nevera del ático B');f('alacena',15,2,1,'comida','la alacena del ático B');f('tele',18,2);f('sofa',18,5,2);f('cama2',21,2,3);f('cajafuerte',23,2,0,'arma','la caja fuerte del ático B');f('water',26,2);f('lavabo',28,2);f('lavadora',26,5);f('botiquin34',28,5,0,'cura','el botiquín del rellano');
-  f('libros',22,8,3,'libro','los libros del rellano');f('bici',7,8,1);f('planta',1,10);f('planta',28,10,1);d('ventana',2,0);d('ventana',9,0);d('cuadro',16,0,1);d('extintor',11,6);d('cuadro',21,6,2);d('buzones',5,6);a('alfombra',3,3.4,3,1.3,0)}),
- hotel:alta65(38,12,[18,9],{q:'dorm',p:'pasillo'},({s,g,ll,f,a,d})=>{const X=[1,7,13,19,25,31];s('p',1,8,36,3);X.forEach((x,i)=>{s('q',x,2,5,4);g('p',x+2,6);f(i%3==1?'cama1':'cama2',x,2,i+1);f('mesilla',x+2,2,i%4,i%2?undefined:'varios',i%2?undefined:'la mesilla de la '+(201+i));
+  f('libros',22,8,3,'libro','los libros del rellano');f('bici',7,8,1);f('planta',1,8);f('planta',28,10,1);d('ventana',2,0);d('ventana',9,0);d('cuadro',16,0,1);d('extintor',11,6);d('cuadro',21,6,2);d('buzones',5,6);a('alfombra',3,3.4,3,1.3,0)}),
+ hotel:alta65(38,12,[35,9],{q:'dorm',p:'pasillo'},({s,g,ll,f,a,d})=>{const X=[1,7,13,19,25,31];s('p',1,8,36,3);X.forEach((x,i)=>{s('q',x,2,5,4);g('p',x+2,6);f(i%3==1?'cama1':'cama2',x,2,i+1);f('mesilla',x+2,2,i%4,i%2?undefined:'varios',i%2?undefined:'la mesilla de la '+(201+i));
    if(i==5)f('cajafuerte',34,2,0,'arma','la caja fuerte de la suite');else{f('ropero1',x+3,2,i%4,i%2?'ropa':undefined,i%2?'el ropero de la '+(201+i):undefined);f('water',x+4,2)}if(i!=5)f(i%2?'maletas60':'silla',x+4,5,i);d(i%2?'ventana':'ventanal',x,0);d('cuadro',x+4,6,i);a('alfombra',x+.6,4.2,2.8,1.2,i%5)});ll(33,6);
-  f('sillon',35,5,1);f('vending',12,8,0,'bebida','la máquina de refrescos');f('percha',25,8,2,'ropa','la ropa de cama');f('botiquin34',29,8,0,'cura','el botiquín del pasillo');f('planta',1,10);f('planta',36,10,1);d('extintor',18,6);d('flecha60',24,6)}),
- insti:alta65(36,13,[16,10],{a:'aula',b:'aula',l:'farmacia',o:'oficina',p:'pasillo'},({s,g,ll,f,a,d})=>{s('a',1,2,8,5);s('b',10,2,8,5);s('l',19,2,8,5);s('o',28,2,7,5);s('p',1,9,34,3);for(const x of[4,13,22,31])g('p',x,7);ll(31,7);
+  f('sillon',35,5,1);f('vending',12,8,0,'bebida','la máquina de refrescos');f('percha',25,8,2,'ropa','la ropa de cama');f('botiquin34',29,8,0,'cura','el botiquín del pasillo');f('planta',1,10);f('planta',36,8,1);d('extintor',18,6);d('flecha60',24,6)}),
+ insti:alta65(36,13,[1,10],{a:'aula',b:'aula',l:'farmacia',o:'oficina',p:'pasillo'},({s,g,ll,f,a,d})=>{s('a',1,2,8,5);s('b',10,2,8,5);s('l',19,2,8,5);s('o',28,2,7,5);s('p',1,9,34,3);for(const x of[4,13,22,31])g('p',x,7);ll(31,7);
   for(const x of[1,10]){d('pizarra',x+2,0);f('escritorio',x,2,1);for(const [i,j] of[[2,4],[4,4],[6,4],[1,6],[6,6]])f('pupitre',x+i,j,(i+j)%2);d('ventana',x+6,0)}f('armario',7,2,1,'papel','el armario de plástica');f('armario',16,2,2,'ropa','el armario del teatro');
   f('vitrina',19,2,0,'comp','la vitrina de física');f('estmetal',21,2,0,'comp','los aparatos de tecnología');f('trabajo',25,2,0,'herr','el banco de tecnología');f('mostrador',20,5,1);f('mostrador',24,5,1);f('fregadero',24,2);
   f('nevera',28,2,0,'comida','la nevera de profesores');f('fogon',29,2);f('mesag',30,4,0);f('sofa',33,6,1);f('botiquin34',34,2,0,'cura','el botiquín de profesores');f('libros',32,2,1,'libro','los libros de profesores');d('corcho',29,0);
-  f('taquillas',7,9,1,'ropa','las taquillas de arriba');f('taquillas',9,9,0);f('banco',25,9);f('planta',1,11);f('planta',34,11,1);d('mapa',19,7);d('reloj',17,7);d('extintor',28,7);d('cartel',25,7,1)}),
- concello:alta65(30,13,[20,10],{o:'oficina',s:'biblio',n:'almacen',p:'pasillo'},({s,g,ll,f,a,d})=>{s('o',1,2,7,5);s('s',9,2,12,5);s('n',22,2,7,5);s('p',1,9,28,3);g('p',4,7);g('p',14,7,2);g('p',25,7);ll(25,7);
+  f('taquillas',7,9,1,'ropa','las taquillas de arriba');f('taquillas',9,9,0);f('banco',25,9);f('planta',1,9);f('planta',34,11,1);d('mapa',19,7);d('reloj',17,7);d('extintor',28,7);d('cartel',25,7,1)}),
+ concello:alta65(30,13,[27,10],{o:'oficina',s:'biblio',n:'almacen',p:'pasillo'},({s,g,ll,f,a,d})=>{s('o',1,2,7,5);s('s',9,2,12,5);s('n',22,2,7,5);s('p',1,9,28,3);g('p',4,7);g('p',14,7,2);g('p',25,7);ll(25,7);
   f('escritorio',1,2,1,'papel','la mesa de intervención');f('archivador',5,2,1,'comp','el archivador de obras');f('escritorio',1,5,0);f('silla',3,5);f('planta',7,6);f('libros',9,2,1,'libro','la biblioteca municipal');f('libros',11,2,2);f('libros',17,2,3,'libro','los libros de historia');f('libros',19,2,0);f('mesa',10,5,0);f('mesa',18,5,1);f('sillon',14,3);
   f('cajafuerte',22,2,0,'arma','la caja fuerte de la policía local');f('armero',24,2,0,'arma','el armero');f('estmetal',27,2,1,'cura','el material de emergencias');f('cajas',22,6,0,'herr','las cajas de protección civil');
-  f('fuente',9,9);f('vending',10,9,0,'bebida','la máquina de refrescos');f('banco',6,9);f('banco',26,9);f('planta',1,11);f('planta',28,11,1);d('ventana',3,0);d('ventanal',15,0);d('bandera',13,0);d('mapa',11,7);d('reloj',18,7);d('extintor',27,7);a('alfombra',12.6,4.4,3.6,1.4,0)}),
+  f('fuente',9,9);f('vending',10,9,0,'bebida','la máquina de refrescos');f('banco',6,9);f('banco',18,9);f('planta',1,11);f('planta',28,9,1);d('ventana',3,0);d('ventanal',15,0);d('bandera',13,0);d('mapa',11,7);d('reloj',18,7);d('extintor',27,7);a('alfombra',12.6,4.4,3.6,1.4,0)}),
  cuartel:alta65(18,12,[1,9],{c:'dorm',n:'almacen',p:'pasillo'},({s,g,ll,f,d})=>{s('c',1,2,10,4);s('n',12,2,5,4);s('p',1,8,16,3);g('p',5,6);g('p',14,6);ll(14,6);
   f('litera',1,2,0);f('litera',3,2,1);f('litera',7,2,0);f('litera',9,2,1);f('taquillas',1,5,0,'ropa','las taquillas de la tropa');f('mesilla',5,2,0,'varios','la mesilla del cabo');f('taquillas',8,5,1,'cura','la taquilla del sanitario');
   f('armero',12,2,0,'arma','el armero de arriba');f('estmetal',15,2,0,'arma','la munición');f('cajas',12,5,0,'comb','los bidones de reserva');f('nevera',7,8,0,'comida','la nevera del cuartel');f('fogon',8,8);f('mesa',11,9,0);f('silla',10,9);f('planta',16,10);d('ventana',5,0);d('mapa',8,6);d('bandera',11,6);d('extintor',2,6)}),
  meson:alta65(24,11,[1,8],{d:'dorm',e:'dorm',b:'bano',n:'almacen',p:'taberna'},({s,g,ll,f,a,d})=>{s('d',1,2,6,4);s('e',8,2,6,4);s('b',15,2,3,4);s('n',19,2,4,4);s('p',1,8,22,2);g('p',4,6);g('p',11,6);g('p',16,6);g('p',21,6);ll(21,6);
   f('cama2',1,2,1);f('mesilla',3,2,2,'varios','la mesilla');f('ropero1',6,2,1,'ropa','el ropero');f('cama1',8,2,0);f('cama1',10,2,2);f('comoda',12,2,2,'ropa','la cómoda');f('water',15,2);f('ducha',16,2);f('botiquin34',17,5,0,'cura','el botiquín');f('barriles',19,2,0,'bebida','los barriles de reserva');f('alacena',21,2,1,'comida','la despensa de arriba');f('cajas',19,5);f('percha',7,8,0);f('planta',22,9);d('ventana',4,0);d('ventana',10,0);d('cuadro',6,6);d('cuadro',13,6,1);a('alfombra',2,4.2,3,1.2,1)}),
- oficina:alta65(22,12,[18,9],{d:'biblio',o:'oficina',n:'almacen',p:'pasillo'},({s,g,ll,f,a,d})=>{s('d',1,2,7,4);s('o',9,2,7,4);s('n',17,2,4,4);s('p',1,8,20,3);g('p',4,6);g('p',12,6);g('p',18,6);ll(18,6);
+ oficina:alta65(22,12,[1,9],{d:'biblio',o:'oficina',n:'almacen',p:'pasillo'},({s,g,ll,f,a,d})=>{s('d',1,2,7,4);s('o',9,2,7,4);s('n',17,2,4,4);s('p',1,8,20,3);g('p',4,6);g('p',12,6);g('p',18,6);ll(18,6);
   f('escritorio',1,2,2);f('libros',4,2,1,'libro','la librería de dirección');f('sofa',6,2,1);f('escritorio',9,2,0);f('escritorio',14,2,1);f('archivador',11,2,0,'papel','el archivador');f('fotocop',9,5);f('estmetal',17,2,1,'comp','los repuestos de ordenador');f('cajafuerte',19,2,0,'arma','la caja fuerte');f('cajas',19,5,0,'herr','las cajas de mantenimiento');
-  f('vending',7,8,0,'bebida','la máquina de refrescos');f('banco',9,8);f('planta',1,10);f('botiquin34',14,8,0,'cura','el botiquín');d('ventana',2,0);d('ventana',12,0);d('corcho',9,6);d('reloj',15,6);a('alfombra',2,4,3,1.2,2)})};
+  f('vending',7,8,0,'bebida','la máquina de refrescos');f('banco',9,8);f('planta',20,10);f('botiquin34',14,8,0,'cura','el botiquín');d('ventana',2,0);d('ventana',12,0);d('corcho',9,6);d('reloj',15,6);a('alfombra',2,4,3,1.2,2)})};
 // ---------- Qué edificios tienen segunda planta: [plano de arriba, escalera de abajo (columna, fila del plano de abajo)] ----------
-const EDIF65={"4":["bloque",14,11],"25":["cuartel",15,9],"238":["insti",19,10],"318":["casaA",1,5],"326":["casaA",5,2],"330":["bloque",14,2],"333":["piso",19,8],"342":["bloque",18,11],"345":["casaA",7,5],"351":["casaC",14,8],"354":["casaC",7,3],"355":["piso",17,6],"356":["casag",21,12],"362":["bloque",14,2],"364":["piso",1,8],"365":["casaA",3,2],"399":["casaC",1,9],"409":["meson",9,8],"415":["oficina",5,8],"417":["casag",1,12],"419":["oficina",12,8],"423":["casaC",17,9],"425":["casag",12,5],"438":["casag",21,12],"440":["bloque",14,2],"441":["casaA",1,4],"678":["casaA",11,5],"699":["casaD",8,10],"714":["piso",1,6],"720":["casaB",8,5],"864":["casaA",11,5],"894":["casaC",9,3],"1020":["meson",13,8],"1025":["hotel",15,13],"1146":["concello",20,14],"1189":["casaC",4,7],"1205":["casaD",8,10],"1214":["casaB",8,5],"1245":["casaB",7,3],"1248":["casaD",2,10],"1257":["casaC",10,7],"1266":["casaB",7,5],"1281":["casaC",11,10],"1361":["hotel",21,13],"1380":["casag",6,5]};
+const EDIF65={"4":["bloque",16,9],"25":["cuartel",1,9,0,12],"238":["insti",17,14],"318":["casaA",1,5],"326":["casaA",11,3],"330":["bloque",14,0,1],"333":["piso",19,0,1,12],"342":["bloque",16,9],"345":["casaA",7,4],"351":["casaC",7,3],"354":["casaC",1,0,1,7],"355":["piso",17,4,0,3],"356":["casag",21,3],"362":["bloque",14,0,1],"364":["piso",1,0,1,12],"365":["casaA",1,3],"399":["casaC",1,10],"409":["meson",10,8],"415":["oficina",1,10],"417":["casag",1,3],"419":["oficina",19,10],"423":["casaC",17,10],"425":["casag",17,3],"438":["casag",21,3],"440":["bloque",14,0,1],"441":["casaA",1,4],"678":["casaA",11,5],"699":["casaD",9,8,0,10],"714":["piso",1,4,0,3],"720":["casaB",1,5,0,5],"864":["casaA",11,5],"894":["casaC",15,0,1,7],"1020":["meson",14,8],"1025":["hotel",15,13],"1146":["concello",1,9],"1189":["casaC",15,3],"1205":["casaD",9,8,0,10],"1214":["casaB",1,5,0,5],"1245":["casaB",7,3],"1248":["casaD",1,8,0,10],"1257":["casaC",1,3],"1266":["casaB",5,2,0,3],"1281":["casaC",11,10],"1361":["hotel",21,13],"1380":["casag",1,3]};
 const alto65=c=>String.fromCharCode(c.charCodeAt(0)+256); // las letras de suelo de arriba no chocan con las de abajo
 const con65=id=>EDIF65[id],dy65=id=>EDIF65[id]?P65[EDIF65[id][0]].h+FASE65.hueco:0;
 // lo guardado antes de tener dos plantas (obras, cosas en el suelo, muebles movidos, puertas) baja con la planta de abajo. Una vez por edificio
@@ -5276,14 +5276,16 @@ function migra65(id){if(!con65(id)||typeof world=='undefined'||!world)return;con
   const s=(world.sitio46||{})[id];if(s)for(const c of[s.m,s.r])for(const k in c||{})c[k][1]+=n;
   const g=(world.puertas60||{})[id];if(g){const v={};for(const k in g){const m=/^(\d+)_(\d+)$/.exec(k);v[m?m[1]+'_'+(+m[2]+n):k]=g[k]}world.puertas60[id]=v}}
 // le pone la planta de arriba al plano ya montado de un edificio
-function piso65(p,d){const E=con65(d.id);if(!E||p.e65)return;const q=P65[E[0]],dy=dy65(d.id),w=p.w,h=p.h,ox=(w-q.w)>>1,m=[],li='#'.repeat(w);
+function piso65(p,d){const E=con65(d.id);if(!E||p.e65)return;const q=P65[E[0]],dy=dy65(d.id),w=p.w,h=p.h,hue=E[3],ox=(w-q.w)>>1,m=[],li='#'.repeat(w);
   for(let y=0;y<dy;y++)m.push(y<q.h?li.slice(0,ox)+q.m[y].replace(/[^#]/g,alto65)+li.slice(0,w-ox-q.w):li);for(const f of p.m)m.push(f);
+  if(E[4]!=null){const o=p.mob[E[4]];o.t='nada65';o.w=o.h=0}
+  if(hue){for(const y of[dy,dy+1])m[y]=m[y].slice(0,E[1])+m[dy+2].substr(E[1],2)+m[y].slice(E[1]+2);p.d=p.d.filter(([t,x,y])=>y||x>=E[1]+2.2||x+D34[t].w<=E[1]-.2)}p.hue65=hue;
   p.m=m;p.h=h+dy;p.pared=(x,y)=>x<0||y<0||x>=w||y>=p.h||m[y][x]=='#';for(const k in q.z)p.z[alto65(k)]=ZON34[q.z[k]];
   p.mob.forEach(o=>{if(o.t=='escalera60'){o.t='nada65';o.w=o.h=0}o.y+=dy});for(const k in p.r)p.r[k].y+=dy;p.a=p.a.map(([t,x,y,...r])=>[t,x,y+dy,...r]);p.d=p.d.map(([t,x,y,v])=>[t,x,y+dy,v]);p.zom=p.zom.map(([x,y])=>[x,y+dy]);if(p.fuego)p.fuego=[p.fuego[0],p.fuego[1]+dy,p.fuego[2]];
   const ll=((p.x60||{}).ll||[]).map(([x,y])=>[x,y+dy]);for(const [x,y] of q.ll)ll.push([p.esp?w-1-x-ox:x+ox,y]);p.x60={...p.x60,ll};
   p.n65=p.cont.length;for(const [t,x,y,v,c,n] of q.f){const M=M34[t],o={t,x:x+ox,y,w:M.w,h:M.h,v,n};if(c){o.k=p.cont.length;o.c65=c;p.cont.push(o)}p.mob.push(o)}
   for(const [t,x,...r] of q.a)p.a.push([t,x+ox,...r]);for(const [t,x,...r] of q.d)p.d.push([t,x+ox,...r]);
-  p.dy65=dy;p.e65=[{x:E[1],y:E[2]+dy},{x:ox+q.e[0],y:q.e[1]}];p.pl65=[{x:0,y:dy,w,h},{x:ox,y:0,w:q.w,h:q.h}];p.e65.forEach((e,i)=>p.a.push(['escal65',e.x,e.y,2,2,i]))}
+  p.dy65=dy;p.e65=[{x:E[1],y:E[2]+dy},{x:ox+q.e[0],y:q.e[1]}];p.pl65=[{x:0,y:dy-(hue?2:0),w,h:h+(hue?2:0)},{x:ox,y:0,w:q.w,h:q.h}];p.e65.forEach((e,i)=>p.a.push(['escal65',e.x,e.y,2,2,i]))}
 M34.nada65={w:1,h:1,a:0,d(){}};
 // el dibujo de la escalera en el suelo: 0 sube (peldaños cada vez más claros), 1 baja (se hunde en lo oscuro)
 A34.escal65=(c,x,y,w,h,v)=>{R(c,'#0004',x-1,y+2,34,32);R(c,K34,x,y,32,32);const n=6;for(let i=0;i<n;i++){const Y=y+1+i*5,k=v?tin34('#b98a58',-.08-.13*i):tin34('#c79a66',.24-.11*i);R(c,k,x+4,Y,24,5);R(c,tin34(k,.28),x+4,Y,24,1);R(c,'#1c120f88',x+4,Y+4,24,1)}
@@ -6445,7 +6447,7 @@ function decora46(fila,j){const n=hogar46(),t=Object.keys(DECO46).length;elem25(
 let mueve46=null; // {q cosa cogida, x, y, mal, punt}
 const FIJO46={nada65:1,chimenea:1,horno:1,lena34:1};
 function coloca46(p,id){const s=(world.sitio46||{})[id];if(p.ap46==null){p.ap46=1;for(const m of p.mob){m.x0=m.x;m.y0=m.y}for(const k in p.r){const q=p.r[k];q.x0=q.x;q.y0=q.y;q.mob=q.ya?p.mob.findIndex(m=>m.x0==q.x&&m.y0==q.y):-1}}
-  p.mob.forEach((m,i)=>{const v=s&&s.m&&s.m[i];m.x=v?v[0]:m.x0;m.y=v?v[1]:m.y0});for(const k in p.r){const q=p.r[k],v=s&&s.r&&s.r[k];if(q.mob>=0){q.x=p.mob[q.mob].x;q.y=p.mob[q.mob].y}else{q.x=v?v[0]:q.x0;q.y=v?v[1]:q.y0}}
+  p.mob.forEach((m,i)=>{let v=s&&s.m&&s.m[i];if(v&&p.e65&&p.e65.some(e=>v[0]<e.x+2&&v[0]+m.w>e.x&&v[1]<e.y+2&&v[1]+m.h>e.y))v=0;m.x=v?v[0]:m.x0;m.y=v?v[1]:m.y0});for(const k in p.r){const q=p.r[k],v=s&&s.r&&s.r[k];if(q.mob>=0){q.x=p.mob[q.mob].x;q.y=p.mob[q.mob].y}else{q.x=v?v[0]:q.x0;q.y=v?v[1]:q.y0}}
   p.solid.clear();for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)if(p.pared(x,y))p.solid.add(x+','+y);for(const m of p.mob)for(let a=0;a<m.w;a++)for(let b=0;b<m.h;b++)p.solid.add((m.x+a)+','+(m.y+b));return p}
 const listo46=new Set(),plano46=plano34;plano34=d=>{const p=plano46(d);if(p&&!listo46.has(d.id)){listo46.add(d.id);migra65(d.id);rellena46(p,d);piso65(p,d);coloca46(p,d.id)}return p};
 // lo sólido de la sala, sin la cosa que se lleva en la mano. Las mejoras (cama, bidón...) también ocupan
@@ -7490,7 +7492,7 @@ else if(diaAbs()>world.alba)world.alba=diaAbs();
 // ---------- A. Partida: copia que no vale, no entra; y si deja de poder guardarse, se dice ----------
 const ob59=x=>!!x&&typeof x=='object'&&!Array.isArray(x),nu59=x=>typeof x=='number'&&Number.isFinite(x),en59=(x,a,b)=>Math.max(a,Math.min(b,x));
 // campo de la partida -> qué tiene que ser: o objeto, l lista, n número, a cualquiera de los que admite vacío
-const TIPO59={alt65:'o',puertas60:'o',cleared:'o',unlocked:'o',felled:'o',huertos:'o',bidon:'o',mej:'o',est:'o',par:'o',campo:'o',surcos:'o',picado54:'o',grifo54:'o',luces56:'o',album47:'o',guia33:'o',peces47:'o',sitio46:'o',vida44:'o',yo:'o',limpio:'o',objetivos:'o',evento:'o',prox:'o',player:'o',
+const TIPO59={sabe67:'o',alt65:'o',puertas60:'o',cleared:'o',unlocked:'o',felled:'o',huertos:'o',bidon:'o',mej:'o',est:'o',par:'o',campo:'o',surcos:'o',picado54:'o',grifo54:'o',luces56:'o',album47:'o',guia33:'o',peces47:'o',sitio46:'o',vida44:'o',yo:'o',limpio:'o',objetivos:'o',evento:'o',prox:'o',player:'o',
   fires:'l',obras:'l',mallas:'l',bases56:'l',cronica:'l',calor:'l',sangre50:'l',suelo:'l',inicio:'l',viejo37:'l',sellos61:'l',clock:'n',best:'n',nObra:'n',alba:'n'};
 const NOMBRE59={player:'el personaje',objetivos:'los encargos',obras:'las construcciones',mallas:'las construcciones',bases56:'las bases',mej:'las mejoras',campo:'el huerto',opened:'los muebles y baúles',par:'la dificultad'};
 // texto de una copia -> {v} si vale (ya arreglada) o {mal} con el motivo. No toca nada de lo guardado
@@ -7764,7 +7766,7 @@ new MutationObserver(()=>{if(wrap.style.display!='flex')ver61=null;mira61()}).ob
 // ====================================================================
 let ya65=false,oy65=0,turno65=0,mz65={k:''};
 const pl65=(o,r=room)=>r&&r.p34&&r.p34.dy65&&o.y<(r.p34.dy65-1)*T?1:0; // 0 abajo · 1 arriba
-const en65=o=>{const e=room.p34.e65[pl65(o)],x=o.x/T-e.x,y=(o.y-1)/T-e.y;return x>.3&&x<1.7&&y>.25&&y<1.75};
+const en65=o=>{const e=room.p34.e65[pl65(o)],x=o.x/T-e.x,y=(o.y-1)/T-e.y;return x>.5&&x<1.5&&y>.4&&y<1.6};
 const cen65=i=>{const e=room.p34.e65[i];return[(e.x+1)*T,(e.y+1)*T+2]};
 const enter65=enter;enter=d=>{migra65(d.id);ya65=false;enter65(d);const p=room&&room.p34;if(!p||!p.e65||esCasa()||world.cleared[d.id]||t42)return;
   // siempre hay alguien arriba la primera vez
@@ -7791,7 +7793,7 @@ const loot65=loot;loot=(kind,k)=>{const c=room&&room.d.kind==kind&&room.p34&&roo
   let l=[...CLASE60[c.c65]()];if(Math.random()<FASE65.extra)l.push(...CLASE60.varios());const q=par('bot');if(q<0)l=l.filter(()=>Math.random()>-q);else if(q>0)l=l.flatMap(i=>Math.random()<q?[i,i]:[i]);return l};
 // ---------- La cámara y lo que se ve: solo tu planta ----------
 const vista65=vista18;vista18=r=>{const p=r.p34;if(!p||!p.pl65)return vista65(r);const q=p.pl65[pl65(P,r)],x=P.x,y=P.y;P.x-=q.x*T;P.y-=q.y*T;oy65=q.y;let v;try{v=vista65({...r,w:q.w,h:q.h})}finally{P.x=x;P.y=y;oy65=0}return{x:v.x+q.x*T,y:v.y+q.y*T}};
-const indoor65=indoor;indoor=()=>{indoor65();const p=room&&room.p34;if(!p||!p.pl65)return;const q=p.pl65[1];if(pl65(P))R(ctx,'#15110e',view.x-8,q.h*T-4,can.width/S+16,room.h*T);else R(ctx,'#15110e',view.x-8,view.y-200,can.width/S+16,p.dy65*T-2-view.y+200)};
+const indoor65=indoor;indoor=()=>{indoor65();const p=room&&room.p34;if(!p||!p.pl65)return;const q=p.pl65[1];if(pl65(P))R(ctx,'#15110e',view.x-8,q.h*T-4,can.width/S+16,room.h*T);else R(ctx,'#15110e',view.x-8,view.y-200,can.width/S+16,p.dy65*T-(p.hue65?36:2)-view.y+200)};
 const nom65=r=>r.d.name+(r.p34&&r.p34.e65&&pl65(P,r)?' · planta de arriba':'');
 // una flechita sobre la escalera, como en las puertas de la calle
 const casa65=pintaCasa;pintaCasa=l=>{casa65(l);const e=room.p34&&room.p34.e65;if(!e||ya65)return;const i=pl65(P),q=e[i],d=Math.hypot(P.x-(q.x+1)*T,P.y-(q.y+1)*T);if(d>90)return;l.push({y:(q.y+2)*T+1,f:()=>{const x=(q.x+1)*T,y=Math.round((q.y-.55)*T+Math.sin(performance.now()/260)*2);for(const [c,g] of[[K34,1],['#f3e6c4',0]])for(let j=0;j<5;j++){const a=i?4-j:j;R(ctx,c,x-a-1-g,y+j-g,a*2+2+g*2,1+g*2)}}})};
@@ -7801,11 +7803,35 @@ const otra65=()=>room&&room.p34&&room.p34.e65&&zombies.length&&zombies.every(z=>
 GAN48.escalera=.8;REC48.escalera=(a,g,t)=>{REC48.madera(a,g,t);REC48.madera(a,g,t+.16);REC48.madera(a,g,t+.32)};
 // la vista solo cuenta las paredes y puertas de tu planta
 const lados65=ladosSala41;ladosSala41=r=>{const l=lados65(r);if(!r.p34||!r.p34.pl65)return l;const a=pl65(P,r);if(r.b65===l&&r.a65===a)return r.l65;const c=(r.p34.dy65-1)*T,n=[];for(let i=0;i<l.length;i+=4)if((l[i+1]<c)==!!a)n.push(l[i],l[i+1],l[i+2],l[i+3]);r.b65=l;r.a65=a;return r.l65=n};
+// ====================================================================
+//  FASE 67 · LO QUE HAY TRAS UNA PUERTA CERRADA NO SE VE HASTA ABRIRLA
+//  Las puertas parten el edificio en estancias. Una estancia se conoce cuando se llega a ella con las puertas abiertas, y ya no se olvida.
+//  world.sabe67[edificio] = lista de estancias conocidas, por su primera casilla. En tus bases y en el tutorial se conoce todo
+// ====================================================================
+let est67=null,sabe67=null,tapa67=null,sale67=null,zp67=-1;
+function estancias67(){const r=room,p=r.p34,{w,h}=r,e=new Int16Array(w*h),no=new Uint8Array(w*h),l=[null],dy=p.dy65||0;for(const q of r.pu60)for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j++)no[(q.y+j)*w+q.x+i]=1;
+  for(let i=0;i<w*h;i++){if(e[i]||no[i]||p.pared(i%w,i/w|0))continue;const n=l.length,c=[i];l.push({i,k:i%w+'_'+((i/w|0)-dy)});e[i]=n;while(c.length){const k=c.pop(),x=k%w,y=k/w|0;for(const [a,b] of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,j=Y*w+X;if(X<0||Y<0||X>=w||Y>=h||e[j]||no[j]||p.pared(X,Y))continue;e[j]=n;c.push(j)}}}
+  est67={e,l,todo:false}}
+function descubre67(){if(!est67||!zona60)return;const z=en60(P);zp67=z;if(est67.todo)return;const id=room.d.id,todo=es56(id)||typeof t42!='undefined'&&!!t42;let nuevo=!tapa67;if(todo){est67.todo=true;tapa67=null;return}
+  if(z)for(const q of est67.l)if(q&&!sabe67.has(q.k)&&zona60[q.i]==z){sabe67.add(q.k);nuevo=true}
+  if(nuevo){((world.sabe67||(world.sabe67={}))[id])=[...sabe67];if(tapa67)sale67={im:tapa67,t:performance.now()};tapa67=pinta67()}}
+function pinta67(){const r=room,p=r.p34,{w,h}=r,{e,l}=est67,F='#15110e';if(l.every(q=>!q||sabe67.has(q.k)))return'nada';const si=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(e[i])si[i]=sabe67.has(l[e[i]].k)?1:2;
+  // una puerta se ve desde cualquiera de sus lados conocidos
+  for(const q of r.pu60){let v=0;for(let i=-1;i<=q.w;i++)for(let j=-1;j<=q.h;j++)if((i<0||i==q.w)!=(j<0||j==q.h)&&si[(q.y+j)*w+q.x+i]==1)v=1;for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j++)si[(q.y+j)*w+q.x+i]=v?1:2}
+  return cv(w*T,h*T,c=>{c.fillStyle=F;c.fillRect(0,0,w*T,h*T);for(const f of[1,2])for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(si[y*w+x]!=f)continue;const m=p.pared(x,y-1)?24:0;if(f==1)c.clearRect(x*T-9,y*T-9-m,T+18,T+20+m);else c.fillRect(x*T,y*T-m,T,T+m)}})}
+const enter67=enter;enter=d=>{est67=tapa67=sale67=null;enter67(d);if(!room||!room.p34||!room.pu60)return;estancias67();sabe67=new Set((world.sabe67||{})[d.id]||[]);descubre67()};
+const leave67=leave;leave=()=>{leave67();if(!room)est67=tapa67=sale67=null};
+const cierra67=cierra60;cierra60=()=>{cierra67();descubre67()};
+const upd67=update;update=dt=>{upd67(dt);if(!room||!est67)return;if(!est67.todo&&(en60(P)!=zp67||es56(room.d.id)))descubre67()};
+const indoor67=indoor;indoor=()=>{indoor67();if(!est67||est67.todo)return;if(sale67){const a=1-(performance.now()-sale67.t)/260;if(a<=0||sale67.im=='nada')sale67=null;else{ctx.globalAlpha=a;ctx.drawImage(sale67.im,0,0);ctx.globalAlpha=1}}if(tapa67&&tapa67!='nada')ctx.drawImage(tapa67,0,0)};
+// ¿está a la vista esa casilla? Lo que no se conoce tampoco se puede tocar a través de la puerta
+const visto67=(x,y)=>{if(!est67||est67.todo)return true;const n=est67.e[Math.floor(y)*room.w+Math.floor(x)];return!n||sabe67.has(est67.l[n].k)};
+const target67=target;target=()=>{const t=target67();if(!t||!room||!est67||est67.todo)return t;const c=t.type=='box'?room.p34&&room.p34.cont[t.k]:t.type=='suelo46'?{x:t.o.x/T,y:t.o.y/T}:t.type=='casa'?t.m:null;return c&&!visto67(c.x,c.y)?null:t};
 {const q=document.getElementById('carga59');if(q)q.remove()}
 </script><script>
 // ---------- FASE 57 · versión a la vista en el inicio ----------
 {const s=document.createElement('style');s.textContent='#ver57{display:none;position:fixed;right:calc(8px + var(--d,0px));bottom:6px;z-index:10;font-size:11px;color:#f5ead2;background:#0008;padding:2px 6px;pointer-events:none}#portada18.va~#ver57{display:block}';document.head.appendChild(s);
- const d=document.createElement('div');d.id='ver57';d.textContent='Versión 65';document.body.appendChild(d)}
+ const d=document.createElement('div');d.id='ver57';d.textContent='Versión 67';document.body.appendChild(d)}
 </script><script>
 // ====================================================================
 //  APP INSTALABLE (solo en la versión de GitHub Pages)
