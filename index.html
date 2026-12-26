@@ -809,12 +809,13 @@ let fireOpen=null;
 const trees={};for(const p of props)if(p.type=='tree')trees[p.x+','+p.y]=p;
 function stump(key){const p=trees[key];if(!p)return;p.type='stump';solid[I(p.x,p.y)]=0}
 Object.keys(world.felled).forEach(stump);
+let tala69=0; // árboles talados en esta sesión
 function chop(){if(room||weapon!='hacha'&&weapon!='hachap')return;const G54=weapon=='hacha'?3:4;const [fx,fy]=facing(),x=P.x+fx*13,y=P.y+fy*13;
-  const p=Object.values(trees).find(p=>p.type=='tree'&&Math.hypot((p.x+.5)*T-x,(p.y+.5)*T-y)<14);if(!p)return;
-  p.hits=(p.hits||0)+1;if(p.hits<G54)return say(`Talando... ${p.hits}/${G54}`);
-  const key=p.x+','+p.y;world.felled[key]=1;stump(key);
-  let n=0;while(n<3&&weight()+1<=MAXW){inv.push({id:'madera',born:world.clock});n++}
-  say(n==3?'Consigues 3 de leña.':n?`Mochila casi llena: recoges ${n} de leña.`:'Mochila llena: la leña se pierde.');save()}
+  const p=Object.values(trees).find(p=>p.type=='tree'&&Math.hypot((p.x+.5)*T-x,(p.y+.5)*T-y)<14);if(!p)return arranca69(x,y);const g69=p.f69?2:G54,m69=p.f69?1:3;
+  p.hits=(p.hits||0)+1;if(p.hits<g69)return say(`Talando... ${p.hits}/${g69}`);
+  const key=p.x+','+p.y;tala69++;delete world.arboles69[key];if(p.f69)quita69(p);else{world.felled[key]=Math.round(world.clock);stump(key);brotes69.delete(key);semilla69(p)}
+  let n=0;while(n<m69&&weight()+1<=MAXW){inv.push({id:'madera',born:world.clock});n++}
+  say(n==m69?`Consigues ${n} de leña.`:n?`Mochila casi llena: recoges ${n} de leña.`:'Mochila llena: la leña se pierde.');save()}
 function spend(id,n){if(count(id)<n)return false;for(let k=inv.length-1;k>=0&&n;k--)if(inv[k].id==id){inv.splice(k,1);n--}return true}
 function buildFire(){if(room)return say('Mejor no encender fuego dentro.');const [fx,fy]=facing(),i=Math.floor((P.x+fx*18)/T),j=Math.floor((P.y+fy*18)/T);
   if(!inside(i,j)||solid[I(i,j)]||g[I(i,j)]==SEA||g[I(i,j)]==SHALLOW)return say('Aquí no puedes encender una hoguera.');
@@ -1014,7 +1015,7 @@ can.addEventListener('mousedown',e=>{if(!dead&&!panel&&!portada)shoot(toque20(e)
 const AJ={hambreDia:77,sedDia:91,energiaDia:63,correr:.22,golpe:.8,hacha:1.8,nocheHambre:12,nocheSed:15,vidaSinComer:.25,
   bidonMax:10,bidonDia:3,bebida:40,plazo:22,acostarse:18,despertar:7,maxZombis:34};
 Object.assign(ITEMS,{agua:{n:'Botella de agua',w:1.5,drink:AJ.bebida},vacia:{n:'Botella vacía',w:.2},
-  sem_r:{n:'Semillas de rabanitos',w:.1},sem_g:{n:'Semillas de grelos',w:.1},sem_p:{n:'Patatas de siembra',w:.2},
+  sem_r:{n:'Semillas de rabanitos',w:.1},sem_g:{n:'Semillas de grelos',w:.1},sem_p:{n:'Patatas de siembra',w:.2},sem_a:{n:'Semilla de árbol',w:.1},
   rabanito:{n:'Rabanitos',w:.5,food:14,life:4},grelo:{n:'Grelos',w:.5,food:12,life:4},patata:{n:'Patata',w:1,food:6,life:12},
   grelo_c:{n:'Caldo de grelos',w:1,food:38,life:3,sed:12},patata_c:{n:'Patatas asadas',w:1,food:46,life:4}});
 Object.assign(COOK,{grelo:'grelo_c',patata:'patata_c'});
@@ -1351,7 +1352,7 @@ const nec1=necesidades;necesidades=(dt,corre)=>{const h=hp;nec1(dt,corre);if(her
 const hit1=hit;hit=(z,dmg,dx,dy)=>{if(cuerpo&&++dados>(weapon=='hacha'?2:1))return;hit1(z,dmg*(1+.07*nh('combate')),dx,dy)};let cuerpo=false,dados=0;
 // los zombis a mano, del más próximo al más lejano, al principio de la lista; el resto se queda como está
 function delante59(){const R=Math.max(30,alcance43()+2),c=[],l=[];for(const z of zombies)(Math.hypot(z.x-P.x,z.y-P.y)<R?c:l).push(z);if(c.length<2&&zombies[0]===c[0]||!c.length)return;c.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));let n=0;for(const z of c)zombies[n++]=z;for(const z of l)zombies[n++]=z}
-const attack1=attack;attack=()=>{const s=swing,e=energia,f=Object.keys(world.felled).length;cuerpo=!fuego43();dados=0;delante59();attack1();cuerpo=false;if(swing>s&&!fuego43()){swing=Math.max(swing,.5);energia=Math.min(e,energia+(e-energia)*.08*nh('combate'));suena(msg.startsWith('Talando')&&msgT>3.4||Object.keys(world.felled).length>f?20:6)}};
+const attack1=attack;attack=()=>{const s=swing,e=energia,f=tala69;cuerpo=!fuego43();dados=0;delante59();attack1();cuerpo=false;if(swing>s&&!fuego43()){swing=Math.max(swing,.5);energia=Math.min(e,energia+(e-energia)*.08*nh('combate'));suena(msg.startsWith('Talando')&&msgT>3.4||tala69>f?20:6)}};
 const shoot1=shoot;shoot=(x,y)=>{const n=count('municion');shoot1(x,y);if(count('municion')<n)suena(75)};
 const espera=()=>{const p=world.pesca&&world.pesca.d==diaAbs()?world.pesca.n:0;return EQ.pez*(.8+Math.random()*.6)*Math.pow(EQ.pezMas,p)};
 const fish1=fish;fish=()=>{const n=count('pez');fish1();if(count('pez')>n){if(!world.pesca||world.pesca.d!=diaAbs())world.pesca={d:diaAbs(),n:0};world.pesca.n++;flota('+1 pescado','#8fd3ff');if(world.pesca.n==3)aviso('Cada vez pican menos por hoy.')}};
@@ -1385,7 +1386,7 @@ const MEJ={barr:{n:'Barricadas',niv:[{c:{madera:5},d:'Menos zombis junto a la pu
  luz:{n:'Luz',niv:[{c:{chatarra:2,tela:1,combustible:1},d:'Ves de noche dentro y en la puerta, pero atrae algo'}]}};
 const mejDe=id=>world.mej[id]=world.mej[id]||{},nivel=(k,id=foco56())=>id==null?0:mejDe(id)[k]||0,barr=()=>nivel('barr')&&mejDe(world.refugio).hp>0,barrMax=()=>nivel('barr')*100;
 Object.defineProperty(AJ,'bidonMax',{get:()=>EQ.bidonBase+EQ.bidonMas*nivel('bidon')});
-const capCofre=()=>Math.round(EQ.cofres[nivel('almacen')]/room.boxes.length);
+const capCofre=()=>Math.round(EQ.cofres[nivel('almacen')]/quedan68());
 const tengo=id=>{const l=deCasa(),a=amb59;let n=count(id);if(a&&a.lee){if(!a.n){a.n=new Map();for(const o of l)a.n.set(o.it.id,(a.n.get(o.it.id)||0)+1)}return n+(a.n.get(id)||0)}for(const o of l)if(o.it.id==id)n++;return n};
 function gasta(id,n){while(n-->0){if(count(id)){spend(id,1);continue}const o=deCasa().find(o=>o.it.id==id);if(!o)return;const l=world.opened[o.k];l.splice(l.indexOf(o.it),1)}}
 const falta=q=>Object.entries(q.c).filter(([k,n])=>tengo(k)<n).concat(q.h&&!tengo('herram')?[['herram',1]]:[]),sigue=k=>MEJ[k].niv[nivel(k)];
@@ -2536,7 +2537,7 @@ const repinta25=()=>{if(box)renderBox();else if(panel&&!fireOpen)renderInv()};
 renderBox=()=>{if(!box)return;const b=box,pasa=(de,a,max)=>(k,n)=>{transfer(de,a,max,k,n);renderBox();save()},coge=pasa(b.items,inv,MAXW),deja=pasa(inv,b.items,b.cap),bs=(t,f)=>(k,l)=>l.length>1?[[t+' 1',()=>f(k,1)],[t+' los '+l.length,()=>f(k,999)]]:[[t,()=>f(k,1)]];
   pinta25([{d:'c',n:b.name,l:b.items,max:b.cap,pasa:coge,hace:bs('Coger',coge)},{d:'m',n:'Tu mochila',l:inv,max:MAXW,pasa:deja,hace:bs('Dejar',deja)}],s=>[...(movil&&s?[]:[['Coger todo',b.items.length?()=>{sel25=null;for(const k of new Set(b.items.map(group)))transfer(b.items,inv,MAXW,k,999);renderBox();save()}:null,1]]),...(movil?[]:[['Cerrar (E)',closePanel,1]])])};
 renderInv=()=>{const usa=k=>()=>use(inv.findIndex(i=>group(i)==k)),tira=(k,n)=>()=>{for(let i=inv.length-1;i>=0&&n;i--)if(group(inv[i])==k){suelta46(inv.splice(i,1)[0]);n--}if(weapon&&!count(weapon))weapon=null;renderInv();save()};
-  pinta25([{d:'m',n:'Mochila',l:inv,max:MAXW,pie:'Habilidades: '+habTexto(),hace:(k,l)=>{const d=ITEMS[l[0].id];return[...(d.food?[['Comer',usa(k)]]:d.drink?[['Beber',usa(k)]]:d.est?[['Tomar',usa(k)]]:d.heal?[['Usar',usa(k)]]:d.tool||d.gun?[[weapon==l[0].id?'Guardar':'Empuñar',weapon==l[0].id?()=>{coge48(null);renderInv()}:usa(k)]]:[]),...fija44(k,l),...(k=='madera'?[[count('madera')<3?'Hoguera: 3 leñas':'Encender hoguera',count('madera')<3?null:()=>{buildFire();if(panel)closePanel()}]]:[]),[l.length>1?'Tirar 1':'Tirar',tira(k,1),1],...(l.length>1?[['Tirar los '+l.length,tira(k,999),1]]:[])]}}],()=>movil?[]:[['Cerrar (I)',closePanel,1]])};
+  pinta25([{d:'m',n:'Mochila',l:inv,max:MAXW,pie:'Habilidades: '+habTexto(),hace:(k,l)=>{const d=ITEMS[l[0].id];return[...(d.food?[['Comer',usa(k)]]:d.drink?[['Beber',usa(k)]]:d.est?[['Tomar',usa(k)]]:d.heal?[['Usar',usa(k)]]:d.tool||d.gun?[[weapon==l[0].id?'Guardar':'Empuñar',weapon==l[0].id?()=>{coge48(null);renderInv()}:usa(k)]]:[]),...fija44(k,l),...(k=='madera'?[[count('madera')<3?'Hoguera: 3 leñas':'Encender hoguera',count('madera')<3?null:()=>{buildFire();if(panel)closePanel()}]]:[]),...(k=='sem_a'?[['Plantar aquí',()=>{closePanel();planta69()}]]:[]),[l.length>1?'Tirar 1':'Tirar',tira(k,1),1],...(l.length>1?[['Tirar los '+l.length,tira(k,999),1]]:[])]}}],()=>movil?[]:[['Cerrar (I)',closePanel,1]])};
 const openBox25=openBox;openBox=k=>{sel25=null;openBox25(k)};const cierra25=closePanel;closePanel=()=>{sel25=null;cierra25()};
 new MutationObserver(()=>{bag.classList.toggle('c25',!!(bag.firstElementChild&&bag.firstElementChild.className.startsWith('inv25')))}).observe(bag,{childList:true});
 
@@ -4478,7 +4479,7 @@ const indoor34=indoor;indoor=()=>{const r=room,p=r.p34;if(!p)return indoor34();v
   const h=hora(),osc=h<6||h>=21?.8:h<8?(8-h)*.4:h>18?(h-18)*.27:0;if(osc>0)for(const [t,x,y] of p.d)if(t=='ventana'||t=='ventanal')R(ctx,`rgba(18,26,52,${osc})`,x*T+(t=='ventana'?7:3),y*T+(t=='ventana'?13:12),t=='ventana'?18:26,12);
   const list=[],casa=esCasa(),tg=!panel&&!dead&&target(),ya=new Set(casa?Object.values(p.r).filter(q=>q.ya).map(q=>q.x+','+q.y):[]),t=performance.now();
   for(const m of p.mob)if(!p.pl65||(m.y<p.dy65-1)==!!pl65(P))list.push({y:(m.y+m.h)*T-1,f:()=>{let e=0,falta=false;if(m.k!=null){const o=world.opened[r.d.id+':'+m.k],esta=box&&box.key==r.d.id+':'+m.k||busca&&busca.k==m.k;falta=!casa&&(!o||o.some(i=>i.nu));e=esta?(o&&!o.length?2:1):!casa&&o&&!o.some(i=>i.nu)?(o.length?1:2):0}
-    if(tg&&(tg.type=='box'&&tg.k==m.k&&m.k!=null||tg.type=='casa'&&tg.m.ya&&tg.m.x==m.x&&tg.m.y==m.y)){const q=M34[m.t];ctx.drawImage(sil34(m.t,e,m.v),m.x*T-1,m.y*T-q.a-1)}
+    if(tg&&(tg.type=='mueble68'&&tg.m==m||tg.type=='box'&&tg.k==m.k&&m.k!=null||tg.type=='casa'&&tg.m.ya&&tg.m.x==m.x&&tg.m.y==m.y)){const q=M34[m.t];ctx.drawImage(sil34(m.t,e,m.v),m.x*T-1,m.y*T-q.a-1)}
     pon34(m.t,m.x+sacude46(m,r),m.y,e,m.v);
     if(m.t=='chimenea'||m.t=='horno'&&casa||m.t=='lena34'&&casa){const q=(t/160|0)%3;if(m.t=='chimenea'){R(ctx,'#e0561f',m.x*T+11,m.y*T+3+q,10,9-q);R(ctx,'#ffd766',m.x*T+14,m.y*T+7,4,5)}}
     if(falta&&INTERIOR.brillo){const k=(t/1400+m.k*.37)%1;if(k<.32){const a=M34[m.t],X=(m.x+a.w*.72)*T|0,Y=m.y*T-a.a+4,s=k<.1||k>.22?1:2;R(ctx,'#fff3c4',X-s,Y,s*2+1,1);R(ctx,'#fff3c4',X,Y-s,1,s*2+1)}}}});
@@ -6175,8 +6176,8 @@ const ESP45={
   rua:{t:'#6b5a48',alto:20,copa:[[0,-26,11],[-6,-22,8],[6,-22,8],[0,-33,8]],c:['#4a3f1c','#7f7a30','#a88a34','#cf9f42'],h:'#5f7d38',s:[24,11]},
   pelado:{t:'#6a5a4c',alto:30,copa:[],c:['#5a4630','#8a6a34','#a8803c','#c09a50'],h:'#8a6a34',s:[24,8]}};
 const ESPN45=Object.keys(ESP45),AW45=72,AH45=100,AX45=36,AY45=88;
-function pintaArbol45(e,v){const E={...ESP45[e]};if(v==2&&(e=='carballo'||e=='castineiro'))Object.assign(E,{c:['#3a3f1e','#5f6a2c','#80853a','#a89a44'],h:'#a8742c'});const r=dado(v,ESPN45.indexOf(e),49),k=.9+v*.09;
-  const tronco=lienzo45(AW45,AH45,c=>{const g=e=='eucalipto'||e=='bidueiro'?3:e=='carballo'||e=='castineiro'?6:4,x=AX45-(g>>1),h=E.alto*k|0;R(c,tono45(E.t,-.45),x-1,AY45-h,g+2,h+1);R(c,E.t,x,AY45-h,g,h);R(c,tono45(E.t,.22),x,AY45-h,1,h);R(c,tono45(E.t,-.25),x+g-1,AY45-h,1,h);R(c,tono45(E.t,-.45),x-2,AY45-1,g+4,2);
+function pintaArbol45(e,v,f=1){const E={...ESP45[e]};if(v==2&&(e=='carballo'||e=='castineiro'))Object.assign(E,{c:['#3a3f1e','#5f6a2c','#80853a','#a89a44'],h:'#a8742c'});const r=dado(v,ESPN45.indexOf(e),49),k=(.9+v*.09)*f;
+  const tronco=lienzo45(AW45,AH45,c=>{const g=Math.max(f<.5?1:2,Math.round((e=='eucalipto'||e=='bidueiro'?3:e=='carballo'||e=='castineiro'?6:4)*f)),x=AX45-(g>>1),h=E.alto*k|0;R(c,tono45(E.t,-.45),x-1,AY45-h,g+2,h+1);R(c,E.t,x,AY45-h,g,h);R(c,tono45(E.t,.22),x,AY45-h,1,h);R(c,tono45(E.t,-.25),x+g-1,AY45-h,1,h);R(c,tono45(E.t,-.45),x-2,AY45-1,g+4,2);
     for(let i=0;i<h/4;i++)R(c,e=='bidueiro'?'#3a342e':tono45(E.t,-.3),x+(r()*(g-1)|0),AY45-(r()*h|0),e=='bidueiro'?2:1,1);
     if(e=='pelado'){const rama=(x,y,a,l,w)=>{if(l<3)return;const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;c.strokeStyle=tono45(E.t,-.12);c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();rama(X,Y,a-.35-r()*.35,l*.68,Math.max(1,w-.8));rama(X,Y,a+.3+r()*.4,l*.7,Math.max(1,w-.8))};for(const a of[-1.57,-2.3,-.85])rama(AX45,AY45-h+3,a+(r()-.5)*.3,13+r()*3,2.4);nitido45(c,AW45,AH45,90);for(let i=0;i<9;i++)R(c,E.c[2+(i&1)],AX45+(r()-.5)*34|0,AY45-34-(r()-.5)*28|0,2,1)}},90);
   const copa=lienzo45(AW45,AH45,c=>{if(!E.copa.length)return;const B=E.copa.map(([x,y,q])=>[AX45+(x+(r()-.5)*4)*k,AY45+y*k+(r()-.5)*3,q*k*(.9+r()*.2)]),m=(d,x,y,f)=>{for(const [a,b,q] of B){c.fillStyle=f;c.beginPath();c.arc(a+x,b+y,Math.max(1,q+d),0,7);c.fill()}};
@@ -6186,15 +6187,15 @@ function pintaArbol45(e,v){const E={...ESP45[e]};if(v==2&&(e=='carballo'||e=='ca
     for(let i=0,n=(x1-x0)*(y1-y0)/5;i<n;i++){const x=x0+r()*(x1-x0)|0,y=y0+r()*(y1-y0)|0;if(!im[(y*AW45+x)*4+3]||!im[((y+1)*AW45+x)*4+3]||!im[(y*AW45+x+1)*4+3])continue;const l=1-(y-y0)/(y1-y0)*.75-(x-x0)/(x1-x0)*.35+(r()-.5)*.5,q=r();R(c,q<.13?E.h:l>.62?E.c[3]:l>.36?E.c[2]:l>.08?E.c[1]:E.c[0],x,y,e=='pineiro'||e=='eucalipto'?1:2,e=='pineiro'?2:1)}
     if(e=='castineiro')for(let i=0;i<6;i++){const x=AX45+(r()-.5)*22|0,y=AY45-28+(r()-.5)*16|0;if(im[(y*AW45+x)*4+3])R(c,'#7d8a3a',x,y,2,2)}});
   return[tronco,copa]}
-const dibA45=new Map(),simple45=p=>p.type=='tree'&&!p.kind&&!p.l31&&!JARDI31(p)&&!JARDJ31[p.x+','+p.y];
+const dibA45=new Map(),simple45=p=>p.n69!=null||p.type=='tree'&&!p.kind&&!p.l31&&!JARDI31(p)&&!JARDJ31[p.x+','+p.y];
 function especie45(p){if(p.e45)return p.e45;const x=p.x,y=p.y,q=azar(x,y,50),v=azar(x,y,51)*3|0;let casas=0,arena=0;for(const [a,b] of[[4,0],[-4,0],[0,4],[0,-4],[3,3],[-3,3],[3,-3],[-3,-3]]){const m=mat((x+a)*T+8,(y+b)*T+8);if(m==1||m==2)casas++;if(m==5)arena++}
   let e;if(arena>1)e=q<.75?'pineiro':'loureiro';else if(casas>1)e=q<.5?'rua':q<.64?'bidueiro':q<.8?'loureiro':q<.92?'castineiro':'pelado';
   else{const n=ruidoS(x/17,y/17,52);e=n<.3?q<.8?'eucalipto':'loureiro':n<.44?q<.75?'pineiro':'carballo':n<.72?q<.55?'carballo':q<.8?'castineiro':q<.92?'bidueiro':'pelado':q<.45?'castineiro':q<.75?'loureiro':q<.9?'carballo':'pelado'}
   return p.e45=[e,v]}
-const sombraA45=p=>{if(!simple45(p))return[22,10,22];const s=ESP45[especie45(p)[0]].s;return[s[0],s[1],s[0]]};
+const sombraA45=p=>{if(!simple45(p))return[22,10,22];const s=ESP45[especie45(p)[0]].s,f=p.f69||1;return[s[0]*f,s[1]*f,s[0]*f]};
 // el viento: rachas que cruzan el pueblo. Lluvia, más; niebla, casi nada
 let ahora45=0,fuerza45=1;const racha45=x=>PUEBLO.viento*fuerza45*(.35+.65*Math.max(0,Math.sin(ahora45*.32-x/420))),mece45=(x,y,a)=>{const f=racha45(x);return Math.round((Math.sin(ahora45*(1.5+f*.6)+x*.05+y*.03)*.7+.5)*f*a*4)/4};
-const pieza45=drawProp;drawProp=(c,p,px,py)=>{if(p.type=='tree'&&simple45(p)){const [e,v]=especie45(p),k=e+v;let q=dibA45.get(k);if(!q)dibA45.set(k,q=pintaArbol45(e,v));const X=Math.round((px+8-AX45)*4)/4,Y=Math.round((py+14-AY45)*4)/4;c.drawImage(q[0],X,Y);c.drawImage(q[1],X+(c===ctx?mece45(px,py,e=='eucalipto'?2:1.2):0),Y);return}
+const pieza45=drawProp;drawProp=(c,p,px,py)=>{if(p.type=='tree'&&simple45(p)){const [e,v]=especie45(p),f=p.f69||1,k=e+v+'_'+f;let q=dibA45.get(k);if(!q)dibA45.set(k,q=pintaArbol45(e,v,f));const X=Math.round((px+8-AX45)*4)/4,Y=Math.round((py+14-AY45)*4)/4;c.drawImage(q[0],X,Y);c.drawImage(q[1],X+(c===ctx?mece45(px,py,(e=='eucalipto'?2:1.2)*f):0),Y);return}
   const f=COSA45[p.type];if(!f)return pieza45(c,p,px,py);const n=p.type+(p.v45||0)+(f.b&&abierto45(p)?'a':'');let im=hechas31[n];if(!im)im=hechas31[n]=lienzo45(96,64,q=>f.d(q,40,48,p.v45||0,f.b&&!!abierto45(p)),100);c.drawImage(im,Math.round(px)-40,Math.round(py)-48)};
 
 // ---------- Cosas de la playa y del abandono. Casi todas se pisan: solo adornan; b: se registran ----------
@@ -6440,19 +6441,19 @@ const dentro46=malDentro36;malDentro36=o=>{const D=OBRA[o.t];if(!D||!D.deco)retu
   if(PARED46[o.t]){if(!p.pared(o.x,o.y-1))return'Va en la pared: acércalo a una';if(world.obras.some(q=>q.r==o.r&&PARED46[q.t]&&q.y==o.y&&Math.abs(q.x-o.x)<1.5))return'Ya hay algo colgado';const X=(o.x+.5);if(p.d.some(([t,x,y])=>y+2==o.y&&X>x-.3&&X<x+D34[t].w+.3))return'Ya hay algo colgado';return''}
   if(room.solid.has(k))return'No cabe aquí';if(o.t=='alfombra46'&&[-1,0,1].some(i=>p.pared(o.x+i,o.y)||p.pared(o.x+i,o.y-1)))return'Necesita más sitio';if(D.paso)return world.obras.some(q=>q.r==o.r&&q.t!='alfombra46'&&!PARED46[q.t]&&q.x==o.x&&q.y==o.y)?'Ya hay algo aquí':'';if(world.obras.some(q=>q.r==o.r&&q.t=='cesta46'&&q.x==o.x&&q.y==o.y))return'Ya hay algo aquí';return dentro46(o)};
 function decora46(fila,j){const n=hogar46(),t=Object.keys(DECO46).length;elem25('p','',j,`Hogar: ${n} de ${t} adornos distintos${n?` · al dormir aquí, +${Math.min(HOGAR.tope,n*HOGAR.vida)} de vida`:'. Cada uno da un poco más de vida al dormir aquí'}.`);
-  fila('martillo','Mover y quitar','Coge un mueble o un adorno y ponlo en otro sitio. No cuesta nada',null,0,hay36,'Empezar',puedo56()?()=>{if(instala56())empiezaM46()}:null);
+  fila('martillo','Mover, quitar y desmontar','Coge un mueble o un adorno y ponlo en otro sitio. Con un martillo, también se desmonta',null,0,hay36,'Empezar',puedo56()?()=>{if(instala56())empiezaM46()}:null);
   for(const k in DECO46){const D=OBRA[k],h=world.obras.some(o=>o.r==foco56()&&o.t==k);fila(k,D.n+(h?' ✔':''),D.d,D.c,0,hay36,'Colocar',puedo56()&&!falta36(D.c).length?()=>empieza36(k):null)}}
 
 // ---------- Mover muebles ----------
 let mueve46=null; // {q cosa cogida, x, y, mal, punt}
 const FIJO46={nada65:1,chimenea:1,horno:1,lena34:1};
 function coloca46(p,id){const s=(world.sitio46||{})[id];if(p.ap46==null){p.ap46=1;for(const m of p.mob){m.x0=m.x;m.y0=m.y}for(const k in p.r){const q=p.r[k];q.x0=q.x;q.y0=q.y;q.mob=q.ya?p.mob.findIndex(m=>m.x0==q.x&&m.y0==q.y):-1}}
-  p.mob.forEach((m,i)=>{let v=s&&s.m&&s.m[i];if(v&&p.e65&&p.e65.some(e=>v[0]<e.x+2&&v[0]+m.w>e.x&&v[1]<e.y+2&&v[1]+m.h>e.y))v=0;m.x=v?v[0]:m.x0;m.y=v?v[1]:m.y0});for(const k in p.r){const q=p.r[k],v=s&&s.r&&s.r[k];if(q.mob>=0){q.x=p.mob[q.mob].x;q.y=p.mob[q.mob].y}else{q.x=v?v[0]:q.x0;q.y=v?v[1]:q.y0}}
+  aplica68(p,id);p.mob.forEach((m,i)=>{let v=!m.q68&&s&&s.m&&s.m[i];if(v&&p.e65&&p.e65.some(e=>v[0]<e.x+2&&v[0]+m.w>e.x&&v[1]<e.y+2&&v[1]+m.h>e.y))v=0;m.x=v?v[0]:m.x0;m.y=v?v[1]:m.y0});for(const k in p.r){const q=p.r[k],v=s&&s.r&&s.r[k];if(q.mob>=0){q.x=p.mob[q.mob].x;q.y=p.mob[q.mob].y}else{q.x=v?v[0]:q.x0;q.y=v?v[1]:q.y0}}
   p.solid.clear();for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)if(p.pared(x,y))p.solid.add(x+','+y);for(const m of p.mob)for(let a=0;a<m.w;a++)for(let b=0;b<m.h;b++)p.solid.add((m.x+a)+','+(m.y+b));return p}
 const listo46=new Set(),plano46=plano34;plano34=d=>{const p=plano46(d);if(p&&!listo46.has(d.id)){listo46.add(d.id);migra65(d.id);rellena46(p,d);piso65(p,d);coloca46(p,d.id)}return p};
 // lo sólido de la sala, sin la cosa que se lleva en la mano. Las mejoras (cama, bidón...) también ocupan
 function solidos46(sin){const r=room,p=r.p34,s=new Set();for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)if(p.pared(x,y))s.add(x+','+y);for(const q of cosas46())if(q!==sin&&!(sin&&q.id==sin.id)&&!q.paso)for(let a=0;a<q.w;a++)for(let b=0;b<q.h;b++)s.add((q.x+a)+','+(q.y+b));return s}
-function cosas46(){const r=room,p=r.p34,l=[];p.mob.forEach((m,i)=>l.push({id:'m'+i,c:'m',i,x:m.x,y:m.y,w:m.w,h:m.h,t:m.t,n:m.n||'',fijo:FIJO46[m.t]||p.fuego&&m.y==p.fuego[1]&&Math.abs(m.x-p.fuego[0])<1}));for(const m of muebles(r.d))if(!m.ya&&p.r[m.f])l.push({id:'r'+m.f,c:'r',k:m.f,x:m.x,y:m.y,w:m.w,h:m.h,t:{cama:'colchon',bidon:'bidon34',cocina:'hornillo'}[m.f]});
+function cosas46(){const r=room,p=r.p34,l=[];p.mob.forEach((m,i)=>m.q68||l.push({id:'m'+i,c:'m',i,x:m.x,y:m.y,w:m.w,h:m.h,t:m.t,n:m.n||'',fijo:FIJO46[m.t]||p.fuego&&m.y==p.fuego[1]&&Math.abs(m.x-p.fuego[0])<1}));for(const m of muebles(r.d))if(!m.ya&&p.r[m.f])l.push({id:'r'+m.f,c:'r',k:m.f,x:m.x,y:m.y,w:m.w,h:m.h,t:{cama:'colchon',bidon:'bidon34',cocina:'hornillo'}[m.f]});
   for(const o of world.obras)if(o.r==r.d.id)l.push({id:'o'+o.n,c:'o',o,x:o.x,y:o.y,w:1,h:1,t:o.t,paso:OBRA[o.t].paso,deco:OBRA[o.t].deco});return l}
 const rehace46=()=>{const r=room;coloca46(r.p34,r.d.id);r.boxes=r.p34.cont.map(c=>[c.x,c.y]);r.solid=solidos46();mk41.k=''};
 function empiezaM46(){if(!esCasa()||!room.p34)return;closePanel();fishing=null;pon36=null;mueve46={q:null};aviso(movil?'Acércate a un mueble y toca la mano.':'Acércate a un mueble y pulsa E para cogerlo.')}
@@ -6469,13 +6470,13 @@ function propM46(){const w=mueve46,q=w.q;if(!q)return;const [fx,fy]=facing();if(
   const X=Math.round(x/T-q.w/2),Y=Math.round(y/T-q.h/2),k=X+','+Y+','+(P.x/4|0)+','+(P.y/4|0);w.x=X;w.y=Y;if(w.k!=k){w.k=k;w.mal=X==q.x&&Y==q.y?'':valeM46(q,X,Y)}}
 function usa46(){const w=mueve46;if(!w.q){const q=cercaM46();if(!q)return say('Acércate más a un mueble.');w.q=q;w.k='';w.punt=null;suena(4);return}propM46();if(w.mal)return say(w.mal+'.');const q=w.q,id=room.d.id;
   if(q.c=='o'){q.o.x=w.x;q.o.y=w.y;geo36.delete(q.o.n)}else{const s=(world.sitio46=world.sitio46||{})[id]=world.sitio46[id]||{};if(q.c=='m')(s.m=s.m||{})[q.i]=[w.x,w.y];else(s.r=s.r||{})[q.k]=[w.x,w.y]}rehace46();w.q=null;suena(10);for(let i=0;i<6;i++)chispas.push({x:(w.x+q.w/2)*T+(Math.random()-.5)*q.w*T,y:(w.y+q.h)*T-2,vx:(Math.random()-.5)*30,vy:-8-Math.random()*10,t:.35,c:'#cbbfa6'});save()}
-function quita46(){const w=mueve46,q=w.q||cercaM46();if(!q||!q.deco)return say('Eso solo se puede mover.');world.obras.splice(world.obras.indexOf(q.o),1);geo36.delete(q.o.n);w.q=null;let f=0;for(const [k,n] of Object.entries(OBRA[q.t].c))for(let i=0;i<n;i++){if(weight()+ITEMS[k].w<=MAXW)inv.push({id:k,born:world.clock});else{suelta46({id:k,born:world.clock});f=1}}flota('Quitado','#ffe9a0');if(f)say('Lo que no te cabe queda en el suelo.');for(const t in GEN)previo[t]=cuenta(t);rehace46();save()}
+function quita46(){const w=mueve46,q=w.q||cercaM46();if(!q||!q.deco)return otro68(q);world.obras.splice(world.obras.indexOf(q.o),1);geo36.delete(q.o.n);w.q=null;let f=0;for(const [k,n] of Object.entries(OBRA[q.t].c))for(let i=0;i<n;i++){if(weight()+ITEMS[k].w<=MAXW)inv.push({id:k,born:world.clock});else{suelta46({id:k,born:world.clock});f=1}}flota('Quitado','#ffe9a0');if(f)say('Lo que no te cabe queda en el suelo.');for(const t in GEN)previo[t]=cuenta(t);rehace46();save()}
 addEventListener('keydown',e=>{if(!mueve46||e.repeat||dead||abierto||portada)return;if(e.code=='Escape'||e.code=='KeyX'){e.preventDefault();e.stopImmediatePropagation();if(mueve46.q)mueve46.q=null;else finM46()}},true);
 can.addEventListener('mousemove',e=>{if(mueve46&&mueve46.q&&!movil){const [x,y]=toque20(e);mueve46.punt={sx:x/pxCss,sy:y/pxCss}}});
 can.addEventListener('mousedown',e=>{if(mueve46&&!movil&&!portada&&!panel&&e.button==0)usa46()});
 can.addEventListener('pointerdown',e=>{if(mueve46&&mueve46.q&&movil&&e.pointerType!='mouse'){const [x,y]=toque20(e);mueve46.punt={x:x/pxCss/S+view.x,y:y/pxCss/S+view.y,px:P.x,py:P.y}}});
 const ataque46=attack;attack=()=>{if(mueve46)return;ataque46()};const dispara46=shoot;shoot=(x,y)=>{if(!mueve46)dispara46(x,y)};
-const hint46=hintAhora;hintAhora=t=>{hint46(t);if(!mueve46||dead||panel||wrap.style.display=='flex')return;const w=mueve46,q=w.q||cercaM46(),s=w.q?`E: poner aquí · X: dejarlo donde estaba${w.q.deco?' · F: quitar':''}${w.mal?' · '+w.mal:''}`:(q?`E: coger${q.deco?' · F: quitar':''} · `:'')+'X: terminar';hint.style.display='block';if(hint.textContent!=s)hint.textContent=s};
+const hint46=hintAhora;hintAhora=t=>{hint46(t);if(!mueve46||dead||panel||wrap.style.display=='flex')return;const w=mueve46,q=w.q||cercaM46(),s=w.q?`E: poner aquí · X: dejarlo donde estaba${quita68(w.q)}${w.mal?' · '+w.mal:''}`:(q?`E: coger${quita68(q)} · `:'')+'X: terminar';hint.style.display='block';if(hint.textContent!=s)hint.textContent=s};
 function silueta46(){const w=mueve46;ctx.setTransform(S,0,0,S,-Math.round(view.x*S),-Math.round(view.y*S));ctx.imageSmoothingEnabled=false;ctx.setLineDash([]);const marco=(q,x,y,c)=>{ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.strokeRect(x*T+.5,y*T+.5,q.w*T-1,q.h*T-1)};if(!w.q){const q=cercaM46();if(q)marco(q,q.x,q.y,'#ffd766');return}
   propM46();const q=w.q,c=w.mal?'#e8382c':'#58d85c';marco(q,q.x,q.y,'#ffffff66');ctx.globalAlpha=.85;if(q.deco)pintaD46(q.t,(w.x+.5)*T,(w.y+.8)*T+2,ctx);else if(q.t=='baul')ctx.drawImage(baul36(0,0),(w.x+.5)*T-20,Math.round((w.y+.8)*T)-30);else if(q.t&&M34[q.t])pon34(q.t,w.x,w.y,0,q.c=='m'?room.p34.mob[q.i].v:0);ctx.globalAlpha=.3;R(ctx,c,w.x*T,w.y*T,q.w*T,q.h*T);ctx.globalAlpha=1;marco(q,w.x,w.y,c)}
 {const e=enter;enter=d=>{mueve46=null;e(d)};const l=leave;leave=()=>{mueve46=null;l()};const m=die;die=()=>{mueve46=null;m()}}
@@ -6699,7 +6700,7 @@ let pas48=0,anim48=null,her48=0,inv48=null,cuer48=0,reb48=0,pes48='',car48=0,gem
 {const e=enter;enter=d=>{const r=room;e(d);if(room&&room!=r)toca48('puerta')};const l=leave;leave=()=>{const r=room;l();if(r&&!room)toca48('puerta')};
  const h=hit;hit=(z,d,x,y)=>{const a=z.hp;h(z,d,x,y);if(z.hp<a)toca48('golpe',{x:z.x,y:z.y})};
  const m=die;die=()=>{const d=dead;m();if(dead&&!d)toca48('muere')};
- const c=chop;chop=()=>{const k=Object.keys(world.felled).length,a=msg;msg='';c();if(Object.keys(world.felled).length>k)toca48('arbol');else if(/^Talando/.test(msg))toca48('tala');if(!msg)msg=a};
+ const c=chop;chop=()=>{const k=tala69,a=msg;msg='';c();if(tala69>k)toca48('arbol');else if(/^Talando/.test(msg))toca48('tala');if(!msg)msg=a};
  const g=golpe36;golpe36=a=>{g(a);toca48('martillo')};const q=premio;premio=(...a)=>{q(...a);toca48('logro')};const s=seco43;seco43=(...a)=>{toca48('seco');return s(...a)};
  const o=onda47;onda47=n=>{o(n);if(n==PUEBLO.suena||n==100)toca48('alarma')};const f=foto47;foto47=l=>{f(l);toca48('foto')};const u=suelta46;suelta46=i=>{u(i);toca48('suelta')};const am=amanecer;amanecer=(...a)=>{am(...a);toca48('dia')};}
 const upd48=update;update=dt=>{upd48(dt);const quieto=panel&&!box||portada||durmiendo||abierto;
@@ -7492,7 +7493,7 @@ else if(diaAbs()>world.alba)world.alba=diaAbs();
 // ---------- A. Partida: copia que no vale, no entra; y si deja de poder guardarse, se dice ----------
 const ob59=x=>!!x&&typeof x=='object'&&!Array.isArray(x),nu59=x=>typeof x=='number'&&Number.isFinite(x),en59=(x,a,b)=>Math.max(a,Math.min(b,x));
 // campo de la partida -> qué tiene que ser: o objeto, l lista, n número, a cualquiera de los que admite vacío
-const TIPO59={sabe67:'o',alt65:'o',puertas60:'o',cleared:'o',unlocked:'o',felled:'o',huertos:'o',bidon:'o',mej:'o',est:'o',par:'o',campo:'o',surcos:'o',picado54:'o',grifo54:'o',luces56:'o',album47:'o',guia33:'o',peces47:'o',sitio46:'o',vida44:'o',yo:'o',limpio:'o',objetivos:'o',evento:'o',prox:'o',player:'o',
+const TIPO59={arboles69:'o',dia69:'n',quita68:'o',sabe67:'o',alt65:'o',puertas60:'o',cleared:'o',unlocked:'o',felled:'o',huertos:'o',bidon:'o',mej:'o',est:'o',par:'o',campo:'o',surcos:'o',picado54:'o',grifo54:'o',luces56:'o',album47:'o',guia33:'o',peces47:'o',sitio46:'o',vida44:'o',yo:'o',limpio:'o',objetivos:'o',evento:'o',prox:'o',player:'o',
   fires:'l',obras:'l',mallas:'l',bases56:'l',cronica:'l',calor:'l',sangre50:'l',suelo:'l',inicio:'l',viejo37:'l',sellos61:'l',clock:'n',best:'n',nObra:'n',alba:'n'};
 const NOMBRE59={player:'el personaje',objetivos:'los encargos',obras:'las construcciones',mallas:'las construcciones',bases56:'las bases',mej:'las mejoras',campo:'el huerto',opened:'los muebles y baúles',par:'la dificultad'};
 // texto de una copia -> {v} si vale (ya arreglada) o {mal} con el motivo. No toca nada de lo guardado
@@ -7827,11 +7828,135 @@ const indoor67=indoor;indoor=()=>{indoor67();if(!est67||est67.todo)return;if(sal
 // ¿está a la vista esa casilla? Lo que no se conoce tampoco se puede tocar a través de la puerta
 const visto67=(x,y)=>{if(!est67||est67.todo)return true;const n=est67.e[Math.floor(y)*room.w+Math.floor(x)];return!n||sabe67.has(est67.l[n].k)};
 const target67=target;target=()=>{const t=target67();if(!t||!room||!est67||est67.todo)return t;const c=t.type=='box'?room.p34&&room.p34.cont[t.k]:t.type=='suelo46'?{x:t.o.x/T,y:t.o.y/T}:t.type=='casa'?t.m:null;return c&&!visto67(c.x,c.y)?null:t};
+// ====================================================================
+//  FASE 68 · DESMONTAR CUALQUIER MUEBLE DE TUS EDIFICIOS CON EL MARTILLO
+//  world.quita68[edificio] = números de los muebles desmontados. El mueble sigue en la lista, vacío y sin ocupar sitio:
+//  los contenedores van por número y no se pueden borrar. Se aplica en coloca46.
+// ====================================================================
+const FASE68={energia:2}; // además de la que gasta el golpe
+// lo que se aprovecha: por defecto, 1 de madera (2 si ocupa dos casillas o más)
+const SACA68={};for(const [l,c] of [
+  ['cama1 cama2 litera cuna camilla60 sofa sofaE sillon sillaE butacas60',{madera:1,tela:1}],['camacampo46 colcho46',{tela:2}],['colchon maletas60',{tela:1}],
+  ['archivador armero estmetal taquillas cajafuerte nevera nevexpo fogon lavadora moto reja jaula',{chatarra:2}],['horno lena34 coche',{chatarra:3}],
+  ['bascula bici carro carrito volcado46 ducha tele fotocop vending tragap cajareg foco60 lampara botiquin34 medicinas ruedas carreta46 futbolin bidones',{chatarra:1}],
+  ['cuerda46 nasas46 redes',{cuerda:1}],['planta water lavabo fregadero banera fuente sacos harina balones46 cajaspez',{}]])for(const t of l.split(' '))SACA68[t]=c;
+const saca68=m=>SACA68[m.t]||{madera:m.w*m.h>1?2:1};
+// la chimenea es de obra; la cama y la cocina de verdad dejan en su sitio el colchón y el hornillo, para no quedarte sin dormir ni guisar
+const sePuede68=m=>!!m&&!m.q68&&m.t!='nada65'&&m.t!='chimenea'&&!(m.t=='colchon'&&room.p34.r.cama&&room.p34.mob[room.p34.r.cama.mob]==m);
+const mob68=q=>q&&q.c=='m'?room.p34.mob[q.i]:null;
+// se llama al colocar los muebles de un edificio
+function aplica68(p,id){const l=(world.quita68||{})[id];if(!Array.isArray(l))return;for(const i of l){const m=p.mob[i];if(!m||m.q68)continue;
+  if(p.fuego&&m.y0==p.fuego[1]&&Math.abs(m.x0-p.fuego[0])<1)p.fuego=null;
+  for(const k in p.r){const q=p.r[k];if(q.mob!=i)continue;const s=M34[{cama:'colchon',cocina:'hornillo',bidon:'bidon34'}[k]];q.mob=-1;q.ya=0;if(s){q.w=s.w;q.h=s.h}}
+  m.q68=1;m.t='nada65';m.w=m.h=0;m.x0=m.y0=-99}}
+const quedan68=()=>room.p34?Math.max(1,room.p34.cont.filter(c=>!c.q68).length):room.boxes.length;
+// ---------- Qué mueble tienes delante con el martillo en la mano ----------
+const listo68=()=>weapon=='martillo'&&!!room&&!!room.p34&&esCasa()&&!dead&&!pon36&&!mueve46&&!t42;
+function cerca68(){const p=room.p34,[fx,fy]=facing(),px=P.x/T,py=P.y/T;let b=null,bs=1.3;for(const m of p.mob){if(!sePuede68(m)||Math.abs(m.x-px)>5||Math.abs(m.y-py)>5)continue;const d=lejos34(m,p);if(d>1.3)continue;const cx=m.x+m.w/2-px,cy=m.y+m.h/2-py,s=d-(cx*fx+cy*fy)/(Math.hypot(cx,cy)||1)*.35;if(s<bs){bs=s;b=m}}return b}
+// el mueble al que se refiere lo que ya señala el juego
+function de68(t){if(!t||!room||!room.p34)return null;const p=room.p34,m=t.type=='box'?p.cont[t.k]:t.type=='grifo54'||t.type=='mueble68'?t.m:t.type=='casa'&&t.m.ya&&p.r[t.m.f]?p.mob[p.r[t.m.f].mob]:null;return sePuede68(m)?m:null}
+// al mover muebles no se señala nada más: un grifo cercano se quedaba con E y F
+const target68=target;target=()=>{if(mueve46)return null;const t=target68();if(!listo68()||t&&!/^(box|casa|grifo54|exit|campo)$/.test(t.type))return t;const m=cerca68();if(!m)return t;
+  // lo que se abre o se usa tiene preferencia salvo que mires a otro mueble
+  if(t&&/^(box|casa|grifo54)$/.test(t.type)){const p=room.p34;if(de68(t)==m||m.k!=null||Object.values(p.r).some(q=>p.mob[q.mob]==m))return t}return{type:'mueble68',m}};
+let conf68=null;const seguro68=m=>conf68&&conf68.m==m&&conf68.t>performance.now();
+const verbo68=m=>{if(seguro68(m))return'confirmar desmontar';const c=saca68(m);return`desmontar (${Object.keys(c).length?'recuperas '+dice36(c):'no se aprovecha nada'})`};
+const pide68=pide;pide=t=>{const m=listo68()?de68(t):null;if(t.type=='mueble68')return m?'Q: '+verbo68(m):'';const s=pide68(t);return m?(s?s+' · ':'')+'Q: '+verbo68(m):s};
+function desmonta68(m){const r=room,p=r.p34,id=r.d.id,i=p.mob.indexOf(m);if(i<0||!esCasa()||t42)return;if(!sePuede68(m))return say('Eso no se puede desmontar.');if(!count('martillo'))return say('Para desmontarlo necesitas un martillo.');
+  if(m.k!=null){const l=world.opened[id+':'+m.k];if(!l)return say('Regístralo antes: puede haber algo dentro.');if(l.length)return say('Vacíalo antes: tiene cosas dentro.')}
+  if(cansado())return say('Estás agotado: no puedes desmontar.');if(swing>0)return;if(!seguro68(m)){conf68={m,t:performance.now()+3500};return}conf68=null;
+  const c=saca68(m),x=(m.x+m.w/2)*T,y=(m.y+m.h)*T,w=m.w*T,s=(world.sitio46=world.sitio46||{})[id]=world.sitio46[id]||{};
+  // lo que queda en lugar de la cama o la cocina, donde estaba ella
+  for(const k in p.r)if(p.r[k].mob==i)(s.r=s.r||{})[k]=[m.x,m.y];if(s.m)delete s.m[i];
+  const q=world.quita68=world.quita68||{};(q[id]=Array.isArray(q[id])?q[id]:[]).push(i);if(box)closePanel();if(mueve46)mueve46.q=null;rehace46();
+  golpe36(Math.atan2(y-8-P.y,x-P.x));energia=Math.max(0,energia-FASE68.energia);for(let n=-1;n<2;n++)astilla36(x+n*w/3,y,6,c.chatarra?'#9aa4aa':c.tela&&!c.madera?'#d8cbb0':'#c99a64');xp('construccion',.5);
+  let f=0;for(const [k,n] of Object.entries(c)){let g=0;for(let j=0;j<n;j++){if(weight()+ITEMS[k].w<=MAXW+1e-6){inv.push({id:k,born:world.clock});g++}else{suelta46({id:k,born:world.clock});f=1}}if(g)flota(`+${g} ${ITEMS[k].n}`,'#ffe9a0')}
+  if(!Object.keys(c).length)flota('Desmontado','#ffe9a0');if(f)say('Lo que no te cabe queda en el suelo.');for(const k in GEN)previo[k]=cuenta(k);save()}
+const interact68=interact;interact=()=>{if(!pon36&&!mueve46){const t=target();if(t&&t.type=='mueble68')return}interact68()};
+const rapido68=rapido;rapido=()=>{if(!box&&!pon36&&!mueve46){const t=target();if(t&&t.type=='mueble68')return}rapido68()};
+addEventListener('keydown',e=>{if(e.code!='KeyQ'||e.repeat||dead||abierto||durmiendo||portada||panel||wrap.style.display=='flex'||/^(TEXTAREA|INPUT)$/.test(e.target.tagName)||!listo68())return;const m=de68(target());if(m)desmonta68(m)},true);
+// ---------- En «Mover y quitar»: F desmonta también los muebles y los baúles ----------
+const quita68=q=>{if(q.deco)return' · F: quitar';if(q.c=='o')return` · F: ${conf36&&conf36.o==q.o&&conf36.t>performance.now()?'confirmar desmontar':'desmontar'}`;const m=mob68(q);return sePuede68(m)?' · F: '+verbo68(m):''};
+function otro68(q){const m=mob68(q);if(m)return desmonta68(m);if(!q||q.c!='o')return say(q?'Eso solo se puede mover.':'Acércate más a un mueble.');if(!count('martillo'))return say('Para desmontarlo necesitas un martillo.');desmonta36(q.o);if(!world.obras.includes(q.o)){mueve46.q=null;rehace46()}}
+// si algo del juego deja cosas en un mueble que ya no existe, pasan a otro; y si no queda ninguno, al suelo
+const enter68=enter;enter=d=>{conf68=null;enter68(d);if(!room||!room.p34||!(world.quita68||{})[d.id])return;const p=room.p34,v=p.cont.find(c=>!c.q68&&world.opened[d.id+':'+c.k]);for(const c of p.cont){if(!c.q68)continue;const k=d.id+':'+c.k,l=world.opened[k];if(l&&l.length){if(v)world.opened[d.id+':'+v.k].push(...l);else for(const i of l)suelta46(i)}world.opened[k]=[]}};
+// ====================================================================
+//  FASE 69 · EL MONTE CRECE: tocones que se van, semillas de árbol, plantar y árboles que se reproducen solos
+//  world.arboles69['x,y'] = [reloj en que brotó, especie*3+variante, 1 si lo plantaste tú]
+//  world.felled['x,y'] = reloj en que se taló; -1, árbol del mapa cuyo tocón ya no está
+// ====================================================================
+const FASE69={tocon:2,          // días que dura un tocón
+  etapas:[2,5,9],               // días para pasar de brote a arbolillo, a árbol joven (ya corta el paso) y a árbol entero
+  porte:[0,.36,.64],            // tamaño del dibujo de arbolillo y joven respecto al entero
+  semilla:.45,otra:.12,         // probabilidad de semilla al talar, y de que salga una segunda
+  cerca:45,nace:.06,lejos:.004,// casillas alrededor de ti y de tus bases; crías al día de cada árbol, cerca y lejos
+  vecinos:4,tope:1000,          // árboles como mucho a tres casillas de un brote nuevo, y nacidos en total
+  inicio:.03};                  // al estrenar la fase, parte de los árboles que ya tenían alguna cría a medio crecer
+if(!world.arboles69)world.arboles69={};
+const brotes69=new Map(),mapa69=new Set(Object.keys(trees)),rocas69=new Set();for(const [x,y] of ROCAS54)for(let a=-2;a<4;a++)for(let b=-2;b<3;b++)rocas69.add((x+a)+','+(y+b));
+const quita69=p=>{const i=props.indexOf(p),k=p.x+','+p.y;if(i>=0)props.splice(i,1);nP29=-1;if(p.type=='tree')solid[I(p.x,p.y)]=0;if(trees[k]===p)delete trees[k];brotes69.delete(k)};
+const etapa69=p=>{const d=(world.clock-p.n69)/DAY/(.88+azar(p.x,p.y,691)*.24),E=FASE69.etapas;return d<E[0]?0:d<E[1]?1:d<E[2]?2:3};
+// un árbol joven o entero ocupa su casilla: no se cierra sobre nadie
+const pisado69=p=>{const x=(p.x+.5)*T,y=(p.y+.5)*T,en=o=>!!o&&Math.abs(o.x-x)<13&&Math.abs(o.y-y)<12;return en(P)&&!room||en(outside)&&!!room||(room?outside&&outside.z||[]:zombies).some(en)};
+function viste69(p){let e=etapa69(p);if(e>1&&p.type!='tree'){if(solid[I(p.x,p.y)]||pisado69(p))e=1;else{p.type='tree';solid[I(p.x,p.y)]=1;trees[p.x+','+p.y]=p}}
+  if(e!=p.et69){p.et69=e;p.f69=FASE69.porte[e]||0}if(e==3)brotes69.delete(p.x+','+p.y)}
+function pon69(k){const [t,q,mio]=world.arboles69[k],[x,y]=k.split(',').map(Number),p={type:'brote69',x,y,w:1,h:1,c:0,n69:t,mio69:mio,e45:[ESPN45[q/3|0],q%3],et69:-1};props.push(p);nP29=-1;brotes69.set(k,p);viste69(p);return p}
+// ---------- Dónde cabe un árbol: siempre queda paso alrededor. Devuelve '' si cabe, o por qué no ----------
+function cabe69(i,j,solo){const k=i+','+j,s=suelo33(i,j);if(brotes69.has(k)||!s||world.campo[k]||solo&&(s!='verde'||world.campo[k]===0))return'Un árbol se planta en hierba o en tierra libre.';
+  for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(!inside(i+a,j+b)||solid[I(i+a,j+b)]||brotes69.has((i+a)+','+(j+b)))return'Aquí está demasiado junto: deja una casilla libre alrededor.';
+  const x=(i+.5)*T,y=(j+.5)*T,m=solo?4:2.5;if(doors.some(d=>Math.abs(d.x-i)<m&&j-d.y>-2&&j-d.y<m+1))return'Taparía la puerta.';
+  if(rocas69.has(k))return'Aquí hay demasiada piedra.';if(world.fires.some(f=>Math.hypot(f.x-i,f.y-j)<(solo?3:1.6))||fuera36.some(o=>dSeg36(g36(o),x,y)<(solo?44:20)))return'Está demasiado cerca de lo que has construido.';
+  if(solo&&(sitio69.has(k)||campo33.some(c=>Math.abs(c.i-i)<3&&Math.abs(c.j-j)<3)))return'no';return''}
+const sitio69=new Set(SITIOS27.flatMap(([x,y])=>[-1,0,1].flatMap(a=>[-1,0,1].map(b=>(x+a)+','+(y+b)))));
+const especie69=(x,y)=>{const e=especie45({x,y})[0];return e=='pelado'?'carballo':e};
+const nuevo69=(k,e,mio,t=world.clock)=>{world.arboles69[k]=[Math.round(t),ESPN45.indexOf(e)*3+(Math.random()*3|0),mio];return pon69(k)};
+// ---------- Reproducción: cada amanecer, algunos árboles enteros dejan una cría a pocos pasos ----------
+function cria69(p,t){for(let v=0;v<6;v++){const a=Math.random()*6.283,r=2+Math.random()*4,i=Math.round(p.x+Math.cos(a)*r),j=Math.round(p.y+Math.sin(a)*r);if(cabe69(i,j,1))continue;
+    let n=0;for(let b=-3;b<4;b++)for(let c=-3;c<4;c++){const k=(i+c)+','+(j+b);if(trees[k]||brotes69.has(k))n++}if(n>FASE69.vecinos)continue;
+    const e=simple45(p)&&Math.random()<.8?especie45(p)[0]:'pelado';nuevo69(i+','+j,e=='pelado'?especie69(i,j):e,0,t);return true}return false}
+function nacen69(q,edad){const o=room&&outside||P,c=[[o.x/T,o.y/T],...casas56().map(d=>[d.x,d.y])],l=Object.values(trees).filter(p=>p.type=='tree'&&!p.f69);let n=Object.values(world.arboles69).filter(a=>!a[2]).length,s=0;
+  const tira=(l,pr)=>{for(const p of l)if(n<FASE69.tope&&Math.random()<pr&&cria69(p,world.clock-(edad?Math.random()*edad*DAY:0))){n++;s++}};
+  if(q)tira(l,q);else{const cerca=p=>c.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<FASE69.cerca);tira(l.filter(cerca),FASE69.nace);tira(l.filter(p=>!cerca(p)),FASE69.lejos)}return s}
+// ---------- Tocones: duran un par de días y desaparecen ----------
+function tocones69(){for(const k in world.felled){const v=world.felled[k],p=trees[k];if(v===-1){if(p&&p.type=='stump')quita69(p);continue}if(world.clock-v<FASE69.tocon*DAY)continue;if(p&&p.type=='stump')quita69(p);if(mapa69.has(k))world.felled[k]=-1;else delete world.felled[k]}}
+// un brote que ha quedado en un huerto, bajo una obra o junto a una hoguera se quita
+function repasa69(){for(const p of[...brotes69.values()]){const k=p.x+','+p.y;if(p.type!='tree'&&(world.campo[k]!=null||world.fires.some(f=>f.x==p.x&&f.y==p.y)||fuera36.some(o=>dSeg36(g36(o),(p.x+.5)*T,(p.y+.5)*T)<8))){delete world.arboles69[k];quita69(p)}else viste69(p)}}
+let rev69=0,quieto69=0,px69=0,py69=0;const upd69=update;update=dt=>{upd69(dt);if(Math.abs(P.x-px69)+Math.abs(P.y-py69)>.3){quieto69=0;px69=P.x;py69=P.y}else quieto69+=dt;
+  if((rev69-=dt)>0||portada)return;rev69=1.5;tocones69();repasa69();const d=diaAbs();if(d>world.dia69){for(let n=Math.min(8,d-world.dia69);n>0;n--)nacen69();world.dia69=d}};
+// ---------- Al abrir la partida ----------
+for(const k in world.felled){if(world.felled[k]===1)world.felled[k]=Math.round(world.clock);const v=world.felled[k];if(!trees[k]&&v!==-1){const [x,y]=k.split(',').map(Number);if(inside(x,y)&&!solid[I(x,y)]){props.push(trees[k]={type:'stump',x,y,w:1,h:1,c:0});nP29=-1}}}
+tocones69();
+for(const k in world.arboles69){const a=world.arboles69[k],[x,y]=k.split(',').map(Number);if(!Array.isArray(a)||!nu59(a[0])||!ESPN45[a[1]/3|0]||!inside(x,y)||solid[I(x,y)]||brotes69.has(k)||trees[k])delete world.arboles69[k];else pon69(k)}
+if(!nu59(world.dia69)){world.dia69=diaAbs();nacen69(FASE69.inicio,10)}
+// ---------- Talar: semillas a veces; un brote se arranca de un hachazo ----------
+function semilla69(p){let n=Math.random()<FASE69.semilla?1:0;if(n&&Math.random()<FASE69.otra)n=2;if(!n)return;for(let i=0;i<n;i++)if(weight()+ITEMS.sem_a.w<=MAXW+1e-6)inv.push({id:'sem_a',born:world.clock});else deja46({id:'sem_a',born:world.clock},(p.x+.5)*T+i*5,(p.y+1)*T,null);
+  flota(`+${n} semilla${n>1?'s':''} de árbol`,'#b9e87a',9);if(!usos22.a69){aprende33('a69');aviso(movil?'¡Una semilla de árbol! Párate en la hierba y toca el arbolito para plantarla.':'¡Una semilla de árbol! Párate en la hierba y pulsa E para plantarla.','#9fdc7a')}}
+function arranca69(x,y){if(zombies.some(z=>z.hp>0&&Math.hypot(z.x-P.x,z.y-P.y)<48))return;for(const p of brotes69.values())if(p.type!='tree'&&Math.hypot((p.x+.5)*T-x,(p.y+.5)*T-y)<11){delete world.arboles69[p.x+','+p.y];quita69(p);say('Arrancas el brote.');return save()}}
+// ---------- Plantar: parado sobre una zona verde, con la semilla en la mochila ----------
+// un brote tuyo no se cava por error; uno silvestre, sí
+{const s=suelo33;suelo33=(i,j)=>{const p=brotes69.get(i+','+j);return p&&p.mio69?'':s(i,j)}}
+const mira69=()=>{const [fx,fy]=facing(),i=Math.floor((P.x+fx*13)/T),j=Math.floor((P.y-1+fy*(fy>0?11:13))/T);return{type:'semilla69',i,j,k:i+','+j}};
+function planta69(t=mira69()){if(room)return say('Los árboles se plantan fuera.');if(!count('sem_a'))return;const no=cabe69(t.i,t.j);if(no)return say(no);spend('sem_a',1);
+  if(world.campo[t.k]===0){delete world.campo[t.k];delete world.surcos[t.k];repasa33()}nuevo69(t.k,especie69(t.i,t.j),1);swing=.45;const [fx,fy]=facing();anim={kind:'melee',t:0,dur:.28,a:Math.atan2(fy,fx)};
+  for(let n=0;n<7;n++)chispas.push({x:(t.i+.5)*T,y:(t.j+.6)*T,vx:(Math.random()-.5)*50,vy:-20-Math.random()*30,t:.35,c:n%2?'#7a5638':'#5a3d26'});flota('Plantas un árbol','#b9e87a');toca48('rebusca');xp('cultivo',1);quieto69=0;save()}
+const target69=target;target=()=>{const t=target69();if(room||t&&!(t.type=='campo'&&!t.a)||quieto69<.35||pon36||mueve46||fishing||t42||dead||!count('sem_a')||zombies.some(z=>z.alert>0))return t;const m=mira69();return cabe69(m.i,m.j)?t:m};
+const pide69=pide;pide=t=>t.type=='semilla69'?'E: plantar un árbol':pide69(t);
+const usar69=interact;interact=()=>{if(!pon36&&!mueve46){const t=target();if(t&&t.type=='semilla69')return swing>0?undefined:planta69(t)}usar69()};
+{const r=rapido;rapido=()=>{if(!box&&!pon36&&!mueve46){const t=target();if(t&&t.type=='semilla69')return}r()}}
+// ---------- Dibujos ----------
+HOJA25.sem_a=['.....B......','....bB......','..BBBBBB....','.BbtbtbbB...','.BtbtbtbB...','..tTttttO...','..tTttttO...','..tTttttO...','...ttttO....','....ttO.....','.....O......'];
+ORDEN25.splice(ORDEN25.indexOf('sem_p')+1,0,'sem_a');PARA25.sem_a='Se planta en cualquier zona verde. No hace falta regarla: en unos 9 días es un árbol entero';
+GLI64.arbol69=['.....##.....','....####....','....####....','...######...','..########..','...######...','..########..','.##########.','.....##.....','.....##.....','.##########.'];ACC63.unshift([/^plantar un árbol/i,'arbol69']);
+// brote: dos hojas y luego un tallo con cuatro
+function brote69(c,x,y,p){const d=(world.clock-p.n69)/DAY>1,[a,b]=[ESP45[p.e45[0]].h,'#8fc455'];R(c,'#1a144033',x+4,y+13,8,2);if(p.mio69){R(c,'#5a3d26',x+4,y+12,8,3);R(c,'#7a5638',x+5,y+12,6,1)}
+  const h=d?7:4;R(c,'#33401f',x+7,y+13-h,2,h);R(c,'#7a6a3c',x+7,y+13-h,1,h);const hoja=(u,v,m)=>{R(c,'#2b3a1c',x+u-(m<0?1:0),y+v-1,4,3);R(c,m<0?b:a,x+u,y+v-1,3,2);R(c,'#b9dc7a',x+u,y+v-1,1,1)};hoja(3,13-h,-1);hoja(9,12-h,1);if(d){hoja(4,10-h,-1);hoja(8,9-h,1)}}
+const pieza69=drawProp;drawProp=(c,p,px,py)=>{if(p.type!='brote69')return pieza69(c,p,px,py);if(p.et69<1)return brote69(c,Math.round(px),Math.round(py),p);p.type='tree';try{pieza69(c,p,px,py)}finally{p.type='brote69'}};
+{const y=PANT21.ayuda;PANT21.ayuda=c=>{y(c);const l=[...c.querySelectorAll('details')].find(d=>/Cultivar/.test(d.textContent)),d=document.createElement('details');d.innerHTML=`<summary>${i52('sem_a')}<span>Árboles</span></summary><p>Con un hacha, un árbol da 3 de leña y a veces una semilla. El tocón desaparece a los dos días. Para plantar, párate en una zona verde con la semilla en la mochila${movil?' y toca el arbolito':' y pulsa E'}. No hay que regarlo: en unos 5 días es un árbol joven, que solo da 1 de leña, y en unos 9 está entero. Los árboles también se reproducen solos, poco a poco. Los brotes silvestres se quitan de un hachazo o cavando.</p>`;if(l)l.after(d);else c.append(d)}}
 {const q=document.getElementById('carga59');if(q)q.remove()}
 </script><script>
 // ---------- FASE 57 · versión a la vista en el inicio ----------
 {const s=document.createElement('style');s.textContent='#ver57{display:none;position:fixed;right:calc(8px + var(--d,0px));bottom:6px;z-index:10;font-size:11px;color:#f5ead2;background:#0008;padding:2px 6px;pointer-events:none}#portada18.va~#ver57{display:block}';document.head.appendChild(s);
- const d=document.createElement('div');d.id='ver57';d.textContent='Versión 67';document.body.appendChild(d)}
+ const d=document.createElement('div');d.id='ver57';d.textContent='Versión 69';document.body.appendChild(d)}
 </script><script>
 // ====================================================================
 //  APP INSTALABLE (solo en la versión de GitHub Pages)
